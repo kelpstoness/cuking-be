@@ -5,6 +5,10 @@ export class UserRepository {
     return 'users';
   }
 
+  static get defaultSelect() {
+    return ['id', 'name', 'email', 'role', 'bio', 'created_at', 'updated_at'];
+  }
+
   /**
    * Find all users with pagination
    * @param {number} limit
@@ -13,7 +17,7 @@ export class UserRepository {
   static async findAll({ limit = 10, offset = 0 } = {}) {
     const [users, totalCount] = await Promise.all([
       db(this.tableName)
-        .select('id', 'name', 'email', 'bio', 'created_at', 'updated_at')
+        .select(this.defaultSelect)
         .orderBy('created_at', 'desc')
         .limit(limit)
         .offset(offset),
@@ -27,22 +31,36 @@ export class UserRepository {
   }
 
   /**
-   * Find user by ID
+   * Find user by ID (excludes password)
    * @param {number} id
    */
   static async findById(id) {
     return db(this.tableName)
-      .select('id', 'name', 'email', 'bio', 'created_at', 'updated_at')
+      .select(this.defaultSelect)
       .where({ id })
       .first();
   }
 
   /**
-   * Find user by Email
+   * Find user by Email (excludes password)
    * @param {string} email
    */
   static async findByEmail(email) {
-    return db(this.tableName).where({ email }).first();
+    return db(this.tableName)
+      .select(this.defaultSelect)
+      .where({ email })
+      .first();
+  }
+
+  /**
+   * Find user by Email including password (internal use for authentication)
+   * @param {string} email
+   */
+  static async findByEmailWithPassword(email) {
+    return db(this.tableName)
+      .select([...this.defaultSelect, 'password'])
+      .where({ email })
+      .first();
   }
 
   /**
@@ -56,7 +74,7 @@ export class UserRepository {
         created_at: db.fn.now(),
         updated_at: db.fn.now(),
       })
-      .returning(['id', 'name', 'email', 'bio', 'created_at', 'updated_at']);
+      .returning(this.defaultSelect);
 
     return user;
   }
@@ -73,7 +91,7 @@ export class UserRepository {
         ...payload,
         updated_at: db.fn.now(),
       })
-      .returning(['id', 'name', 'email', 'bio', 'created_at', 'updated_at']);
+      .returning(this.defaultSelect);
 
     return updatedUser;
   }
@@ -86,4 +104,3 @@ export class UserRepository {
     return db(this.tableName).where({ id }).del();
   }
 }
-

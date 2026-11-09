@@ -12,6 +12,8 @@ Backend REST API siap produksi yang dibangun menggunakan **Express.js**, **Postg
 - **Query Builder & Migration**: [Knex.js](https://knexjs.org/)
 - **In-Memory Cache**: [Redis](https://redis.io/) via [ioredis](https://github.com/redis/ioredis)
 - **Validation**: [Zod](https://zod.dev/)
+- **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -24,6 +26,9 @@ BE/
 ├── database/                   # Migrasi & Seeder Database
 │   ├── migrations/             # Skema tabel Knex
 │   └── seeds/                  # Data awal database
+├── tests/                      # Automated Testing Suite (Vitest + Supertest)
+│   ├── integration/            # Integration / API Route Tests (health.test.js)
+│   └── unit/                   # Unit Tests (apiResponse, appError, validate, service)
 ├── src/
 │   ├── config/                 # Konfigurasi aplikasi & koneksi eksternal
 │   │   ├── database.js         # Inisialisasi Knex instance
@@ -37,6 +42,7 @@ BE/
 │   ├── middlewares/            # Middleware kustom
 │   │   ├── errorHandler.middleware.js # Global error handler
 │   │   ├── notFound.middleware.js     # 404 handler
+│   │   ├── rateLimiter.middleware.js  # Rate Limiter berbasis Redis
 │   │   └── validate.middleware.js     # Request validator via Zod
 │   ├── repositories/           # Data Access Layer (interaksi DB via Knex)
 │   │   └── user.repository.js
@@ -136,6 +142,8 @@ Aplikasi akan berjalan di `http://localhost:5000`.
 | :--- | :--- |
 | `npm start` | Menjalankan server dalam mode produksi |
 | `npm run dev` | Menjalankan server dalam mode development dengan nodemon |
+| `npm test` | Menjalankan suite test (unit & integration testing) via Vitest |
+| `npm run test:watch` | Menjalankan testing dalam mode interaktif watch |
 | `npm run migrate:make <nama>` | Membuat file migration baru |
 | `npm run migrate:latest` | Menjalankan seluruh migration database |
 | `npm run migrate:rollback` | Rollback batch migration terakhir |

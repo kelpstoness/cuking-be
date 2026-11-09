@@ -7,8 +7,12 @@ import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
 import { notFound } from './middlewares/notFound.middleware.js';
 import { errorHandler } from './middlewares/errorHandler.middleware.js';
+import { globalLimiter } from './middlewares/rateLimiter.middleware.js';
 
 const app = express();
+
+// Trust reverse proxy (Docker, Nginx, Heroku, etc.)
+app.set('trust proxy', 1);
 
 // Security Middlewares
 app.use(helmet());
@@ -38,8 +42,8 @@ app.get('/', (req, res) => {
   });
 });
 
-// Register API Routes
-app.use('/api/v1', routes);
+// Register API Routes with Global Rate Limiting
+app.use('/api/v1', globalLimiter, routes);
 
 // 404 Handler
 app.use(notFound);
