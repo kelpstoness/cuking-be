@@ -1,0 +1,23 @@
+import 'dotenv/config';
+
+export const env = {
+  NODE_ENV: process.env.NODE_ENV || 'development',
+  PORT: Number(process.env.PORT) || 5000,
+  CORS_ORIGIN: process.env.CORS_ORIGIN || '*',
+
+  DB: {
+    HOST: process.env.DB_HOST || '127.0.0.1',
+    PORT: Number(process.env.DB_PORT) || 5432,
+    USER: process.env.DB_USER || 'postgres',
+    PASSWORD: process.env.DB_PASSWORD || 'postgres',
+    NAME: process.env.DB_NAME || 'capstone_db',
+    SSL: process.env.DB_SSL === 'true',
+  },
+
+  REDIS: {
+    HOST: process.env.REDIS_HOST || '127.0.0.1',
+    PORT: Number(process.env.REDIS_PORT) || 6379,
+    PASSWORD: process.env.REDIS_PASSWORD || undefined,
+  },
+};
+
