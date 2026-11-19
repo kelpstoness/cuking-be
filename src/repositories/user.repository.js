@@ -6,7 +6,18 @@ export class UserRepository {
   }
 
   static get defaultSelect() {
-    return ['id', 'name', 'email', 'role', 'bio', 'created_at', 'updated_at'];
+    return [
+      'id',
+      'full_name',
+      'email',
+      'role',
+      'whatsapp_number',
+      'city_or_address',
+      'avatar_url',
+      'is_simulated',
+      'created_at',
+      'updated_at',
+    ];
   }
 
   /**
@@ -31,8 +42,8 @@ export class UserRepository {
   }
 
   /**
-   * Find user by ID (excludes password)
-   * @param {number} id
+   * Find user by ID (excludes password_hash)
+   * @param {string} id - UUID
    */
   static async findById(id) {
     return db(this.tableName)
@@ -42,7 +53,7 @@ export class UserRepository {
   }
 
   /**
-   * Find user by Email (excludes password)
+   * Find user by Email (excludes password_hash)
    * @param {string} email
    */
   static async findByEmail(email) {
@@ -53,13 +64,24 @@ export class UserRepository {
   }
 
   /**
-   * Find user by Email including password (internal use for authentication)
+   * Find user by Email including password_hash (internal use for authentication)
    * @param {string} email
    */
   static async findByEmailWithPassword(email) {
     return db(this.tableName)
-      .select([...this.defaultSelect, 'password'])
+      .select([...this.defaultSelect, 'password_hash'])
       .where({ email })
+      .first();
+  }
+
+  /**
+   * Find user by ID including password_hash (internal use for password change)
+   * @param {string} id
+   */
+  static async findByIdWithPassword(id) {
+    return db(this.tableName)
+      .select([...this.defaultSelect, 'password_hash'])
+      .where({ id })
       .first();
   }
 
@@ -81,7 +103,7 @@ export class UserRepository {
 
   /**
    * Update user by ID
-   * @param {number} id
+   * @param {string} id
    * @param {object} payload
    */
   static async update(id, payload) {
@@ -97,8 +119,22 @@ export class UserRepository {
   }
 
   /**
+   * Update password hash
+   * @param {string} id
+   * @param {string} password_hash
+   */
+  static async updatePassword(id, password_hash) {
+    return db(this.tableName)
+      .where({ id })
+      .update({
+        password_hash,
+        updated_at: db.fn.now(),
+      });
+  }
+
+  /**
    * Delete user by ID
-   * @param {number} id
+   * @param {string} id
    */
   static async delete(id) {
     return db(this.tableName).where({ id }).del();

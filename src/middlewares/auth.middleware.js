@@ -1,0 +1,72 @@
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env.js';
+import { AuthService } from '../services/auth.service.js';
+import { AppError } from '../utils/appError.js';
+import { HttpStatus } from '../constants/httpStatus.js';
+
+/**
+ * Authentication middleware
+ * Verifies Bearer JWT token and attaches user to req.user
+ */
+export const authenticate = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new AppError('Authentication token is missing or invalid', HttpStatus.UNAUTHORIZED);
+    }
+
+    const token = authHeader.split(' ')[1];
+
+    // Check if token is blacklisted (logged out)
+    const isBlacklisted = await AuthService.isTokenBlacklisted(token);
+    if (isBlacklisted) {
+      throw new AppError('Token is no longer valid. Please login again.', HttpStatus.UNAUTHORIZED);
+    }
+
+    // Verify token
+    let decoded;
+    try {
+      decoded = jwt.verify(token, env.JWT.SECRET);
+    } catch (err) {
+      if (err instanceof jwt.TokenExpiredError) {
+        throw new AppError('Token has expired. Please login again.', HttpStatus.UNAUTHORIZED);
+      }
+      throw new AppError('Invalid authentication token', HttpStatus.UNAUTHORIZED);
+    }
+
+    // Load active user profile (cached in Redis)
+    const user = await AuthService.getProfile(decoded.id);
+    if (!user) {
+      throw new AppError('User belonging to this token no longer exists', HttpStatus.UNAUTHORIZED);
+    }
+
+    req.user = user;
+    req.token = token;
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Role-based authorization middleware (RBAC)
+ * @param  {...string} roles - e.g. 'admin', 'user'
+ */
+export const authorize = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user) {
+      return next(new AppError('Unauthorized access', HttpStatus.UNAUTHORIZED));
+    }
+
+    if (!roles.includes(req.user.role)) {
+      return next(
+        new AppError(
+          `Forbidden: You do not have permission to perform this action (${req.user.role})`,
+          HttpStatus.FORBIDDEN
+        )
+      );
+    }
+
+    next();
+  };
+};

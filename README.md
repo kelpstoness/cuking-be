@@ -37,9 +37,11 @@ BE/
 │   ├── constants/              # HTTP Status & konstanta global
 │   │   └── httpStatus.js
 │   ├── controllers/            # Layer handler HTTP request & response
+│   │   ├── auth.controller.js  # Controller autentikasi (register, login, me, dll)
 │   │   ├── health.controller.js
 │   │   └── user.controller.js
 │   ├── middlewares/            # Middleware kustom
+│   │   ├── auth.middleware.js         # JWT Authentication & RBAC Authorization
 │   │   ├── errorHandler.middleware.js # Global error handler
 │   │   ├── notFound.middleware.js     # 404 handler
 │   │   ├── rateLimiter.middleware.js  # Rate Limiter berbasis Redis
@@ -47,16 +49,19 @@ BE/
 │   ├── repositories/           # Data Access Layer (interaksi DB via Knex)
 │   │   └── user.repository.js
 │   ├── routes/                 # Routing endpoint API
+│   │   ├── auth.route.js       # Route autentikasi (/api/v1/auth)
 │   │   ├── health.route.js
 │   │   ├── index.js            # Router aggregator (/api/v1)
 │   │   └── user.route.js
 │   ├── services/               # Business Logic Layer & Redis Caching
+│   │   ├── auth.service.js     # Logika bisnis autentikasi & password hashing
 │   │   └── user.service.js
 │   ├── utils/                  # Utility & helper function
 │   │   ├── apiResponse.js      # Standardized JSON response envelope
 │   │   ├── appError.js         # Custom AppError class
 │   │   └── logger.js           # Winston logger
 │   ├── validations/            # Skema validasi request (Zod)
+│   │   ├── auth.validation.js
 │   │   └── user.validation.js
 │   ├── app.js                  # Setup Express & middleware global
 │   └── server.js               # Entry point, koneksi DB/Redis & graceful shutdown
@@ -160,25 +165,58 @@ Semua endpoint diawali dengan prefix `/api/v1`.
 - **`GET /api/v1/health`**
   - Mengecek status server, koneksi PostgreSQL, dan koneksi Redis.
 
-### 2. User Management (CRUD dengan Caching)
-- **`GET /api/v1/users?page=1&limit=10`**
-  - Mengambil daftar user berhalaman (paginated).
-- **`GET /api/v1/users/:id`**
-  - Mengambil detail user (menggunakan Cache-Aside pattern via Redis).
-- **`POST /api/v1/users`**
-  - Membuat user baru.
+### 2. Authentication (`/api/v1/auth`)
+- **`POST /api/v1/auth/register`** *(Rate limited: 10 req / 15 min)*
+  - Mendaftarkan user baru (role default: `user`).
   - Body:
     ```json
     {
-      "name": "Alex Sander",
-      "email": "alex@example.com",
-      "bio": "Backend Engineer"
+      "full_name": "Adopter Baru",
+      "email": "adopter@example.com",
+      "password": "password123",
+      "whatsapp_number": "081234567890",
+      "city_or_address": "Jakarta"
     }
     ```
-- **`PUT /api/v1/users/:id`**
-  - Mengupdate data user dan menghapus cache terkait di Redis.
-- **`DELETE /api/v1/users/:id`**
-  - Menghapus user dan menginvalidasi cache di Redis.
+- **`POST /api/v1/auth/login`** *(Rate limited: 10 req / 15 min)*
+  - Login dan mendapatkan JWT Bearer Token.
+  - Body:
+    ```json
+    {
+      "email": "adopter@example.com",
+      "password": "password123"
+    }
+    ```
+- **`POST /api/v1/auth/google`** *(Rate limited: 10 req / 15 min)*
+  - Login / Register instan menggunakan Google OAuth (Role: strictly `user`).
+  - Frontend mengirimkan `id_token` dari Google Sign-In SDK (Google Identity Services / @react-oauth/google).
+  - Body:
+    ```json
+    {
+      "id_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+    }
+    ```
+  - Response: Mengembalikan profil user dan JWT token untuk akses ke sistem.
+- **`GET /api/v1/auth/me`** *(Header: `Authorization: Bearer <token>`)*
+  - Mengambil data profil user yang sedang login.
+- **`PUT /api/v1/auth/profile`** *(Header: `Authorization: Bearer <token>`)*
+  - Memperbarui data profil (nama, whatsapp, alamat, avatar).
+- **`PUT /api/v1/auth/change-password`** *(Header: `Authorization: Bearer <token>`)*
+  - Mengubah password user (`old_password`, `new_password`).
+- **`POST /api/v1/auth/logout`** *(Header: `Authorization: Bearer <token>`)*
+  - Menghapus sesi dan memasukkan token ke blacklist Redis.
+
+### 3. User Management (`/api/v1/users`) - Protected & RBAC
+- **`GET /api/v1/users`** *(Admin only)*
+  - Mengambil daftar user berhalaman (paginated).
+- **`GET /api/v1/users/:id`** *(Authenticated)*
+  - Mengambil detail user berdasarkan UUID.
+- **`POST /api/v1/users`** *(Admin only)*
+  - Membuat user baru langsung oleh admin.
+- **`PUT /api/v1/users/:id`** *(Authenticated)*
+  - Mengupdate data user.
+- **`DELETE /api/v1/users/:id`** *(Admin only)*
+  - Menghapus user.
 
 ---
 

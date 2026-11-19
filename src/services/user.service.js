@@ -1,10 +1,11 @@
+import bcrypt from 'bcryptjs';
 import { UserRepository } from '../repositories/user.repository.js';
 import { redis } from '../config/redis.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
 
-const CACHE_KEY_PREFIX = 'user:';
+const CACHE_KEY_PREFIX = 'user:profile:';
 const CACHE_TTL = 300; // 5 minutes
 
 export class UserService {
@@ -65,7 +66,7 @@ export class UserService {
   }
 
   /**
-   * Create a new user
+   * Create a new user (admin function)
    */
   static async createUser(userData) {
     const existing = await UserRepository.findByEmail(userData.email);
@@ -73,7 +74,14 @@ export class UserService {
       throw new AppError('Email already registered', HttpStatus.CONFLICT);
     }
 
-    return UserRepository.create(userData);
+    const { password, ...rest } = userData;
+    const password_hash = password ? await bcrypt.hash(password, 10) : undefined;
+
+    return UserRepository.create({
+      ...rest,
+      password_hash,
+      is_simulated: false,
+    });
   }
 
   /**
@@ -129,4 +137,3 @@ export class UserService {
     return true;
   }
 }
-

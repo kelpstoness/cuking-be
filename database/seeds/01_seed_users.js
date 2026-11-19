@@ -8,30 +8,39 @@ export const seed = async (knex) => {
   // Deletes ALL existing entries
   await knex('users').del();
 
-  const defaultPassword = await bcrypt.hash('password123', 10);
+  const defaultPasswordHash = await bcrypt.hash('password123', 10);
 
-  // Inserts seed entries
+  // Inserts seed entries matching the Cat Cafe / Adoption ERD
   await knex('users').insert([
     {
-      name: 'Admin User',
-      email: 'admin@example.com',
-      password: defaultPassword,
+      full_name: 'Admin Cat Cafe',
+      email: 'admin@catcafe.com',
+      password_hash: defaultPasswordHash,
       role: 'admin',
-      bio: 'System Administrator',
+      whatsapp_number: '081234567890',
+      city_or_address: 'Jakarta Selatan',
+      avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb',
+      is_simulated: false,
     },
     {
-      name: 'John Doe',
+      full_name: 'John Doe',
       email: 'john.doe@example.com',
-      password: defaultPassword,
+      password_hash: defaultPasswordHash,
       role: 'user',
-      bio: 'Software Engineer & Open Source Enthusiast',
+      whatsapp_number: '081298765432',
+      city_or_address: 'Bandung',
+      avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
+      is_simulated: false,
     },
     {
-      name: 'Jane Smith',
-      email: 'jane.smith@example.com',
-      password: defaultPassword,
+      full_name: 'Jane Adopter',
+      email: 'jane@example.com',
+      password_hash: defaultPasswordHash,
       role: 'user',
-      bio: 'Fullstack Developer & Tech Lead',
+      whatsapp_number: '081311223344',
+      city_or_address: 'Surabaya',
+      avatar_url: null,
+      is_simulated: false,
     },
   ]);
 };

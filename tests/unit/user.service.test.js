@@ -26,7 +26,7 @@ describe('UserService Unit Tests', () => {
 
       const result = await UserService.getUserById(1);
 
-      expect(redis.get).toHaveBeenCalledWith('user:1');
+      expect(redis.get).toHaveBeenCalledWith('user:profile:1');
       expect(UserRepository.findById).not.toHaveBeenCalled();
       expect(result).toEqual(cachedUser);
     });
@@ -38,9 +38,9 @@ describe('UserService Unit Tests', () => {
 
       const result = await UserService.getUserById(2);
 
-      expect(redis.get).toHaveBeenCalledWith('user:2');
+      expect(redis.get).toHaveBeenCalledWith('user:profile:2');
       expect(UserRepository.findById).toHaveBeenCalledWith(2);
-      expect(redis.set).toHaveBeenCalledWith('user:2', JSON.stringify(dbUser), 'EX', 300);
+      expect(redis.set).toHaveBeenCalledWith('user:profile:2', JSON.stringify(dbUser), 'EX', 300);
       expect(result).toEqual(dbUser);
     });
 
