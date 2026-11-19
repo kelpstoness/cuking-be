@@ -4,7 +4,11 @@ import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 import { logger } from './logger.js';
-import { buildOtpEmailHtml, LOGO_CID } from '../templates/otpEmail.template.js';
+import {
+  buildOtpEmailHtml,
+  buildOtpEmailText,
+  LOGO_CID,
+} from '../templates/otpEmail.template.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,21 +37,23 @@ const getTransporter = () => {
 };
 
 /**
- * Send 6-digit OTP email for Email Verification or Password Reset
+ * Send 6-digit OTP email (HTML + plain-text fallback) for Email Verification or Password Reset
  * Falls back to console logging when SMTP credentials are not configured
  * @param {object} params
  * @param {string} params.to
  * @param {string} params.fullName
  * @param {string} params.otp
  * @param {'verify_email' | 'reset_password'} params.purpose
+ * @param {number} [params.expiresMinutes=10]
  */
-export const sendOtpEmail = async ({ to, fullName, otp, purpose }) => {
+export const sendOtpEmail = async ({ to, fullName, otp, purpose, expiresMinutes = 10 }) => {
   const isVerify = purpose === 'verify_email';
   const subject = isVerify
     ? 'Kode OTP Verifikasi Email — Bilik Kucing'
-    : 'Kode OTP Reset Password — Bilik Kucing';
+    : 'Kode OTP Atur Ulang Kata Sandi — Bilik Kucing';
 
-  const html = buildOtpEmailHtml({ fullName, otp, purpose });
+  const html = buildOtpEmailHtml({ fullName, otp, purpose, expiresMinutes });
+  const text = buildOtpEmailText({ fullName, otp, purpose, expiresMinutes });
 
   if (env.NODE_ENV === 'test') {
     return true;
@@ -56,7 +62,7 @@ export const sendOtpEmail = async ({ to, fullName, otp, purpose }) => {
   const mailTransporter = getTransporter();
   if (!mailTransporter) {
     logger.info(
-      `[DEV MAILER] SMTP not configured. OTP (${purpose}) for ${to}: >>> ${otp} <<< (expires in 10m)`
+      `[DEV MAILER] SMTP not configured. OTP (${purpose}) for ${to}: >>> ${otp} <<< (expires in ${expiresMinutes}m)`
     );
     return true;
   }
@@ -75,6 +81,7 @@ export const sendOtpEmail = async ({ to, fullName, otp, purpose }) => {
     from: env.SMTP.FROM,
     to,
     subject,
+    text,
     html,
     attachments,
   });
@@ -82,3 +89,4 @@ export const sendOtpEmail = async ({ to, fullName, otp, purpose }) => {
   logger.info(`OTP email (${purpose}) sent to ${to}`);
   return true;
 };
+
