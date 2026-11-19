@@ -12,6 +12,7 @@ vi.mock('../../src/config/redis.js', () => ({
     get: vi.fn(),
     set: vi.fn(),
     del: vi.fn(),
+    ttl: vi.fn().mockResolvedValue(-2),
     scan: vi.fn().mockResolvedValue(['0', []]),
   },
 }));
@@ -289,6 +290,36 @@ describe('AuthService Unit Tests', () => {
       expect(UserRepository.updatePassword).toHaveBeenCalled();
       expect(redis.del).toHaveBeenCalledWith('otp:reset:verified@example.com');
       expect(res).toBe(true);
+    });
+
+    it('resendVerificationOtp should throw 429 with retry_after_seconds during 60s cooldown', async () => {
+      UserRepository.findByEmail.mockResolvedValueOnce({
+        id: 'uuid-c1',
+        full_name: 'Nadia',
+        email: 'nadia@example.com',
+        is_email_verified: false,
+      });
+      redis.ttl.mockResolvedValueOnce(42);
+
+      await expect(AuthService.resendVerificationOtp('nadia@example.com')).rejects.toMatchObject({
+        statusCode: 429,
+        errors: { retry_after_seconds: 42 },
+      });
+    });
+
+    it('resendVerificationOtp should send OTP and set 60s cooldown when cooldown has expired', async () => {
+      UserRepository.findByEmail.mockResolvedValueOnce({
+        id: 'uuid-c1',
+        full_name: 'Nadia',
+        email: 'nadia@example.com',
+        is_email_verified: false,
+      });
+      redis.ttl.mockResolvedValueOnce(-2);
+
+      const res = await AuthService.resendVerificationOtp('nadia@example.com');
+
+      expect(res).toBe(true);
+      expect(redis.set).toHaveBeenCalledWith('otp:cooldown:verify:nadia@example.com', '1', 'EX', 60);
     });
   });
 

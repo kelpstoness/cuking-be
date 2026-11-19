@@ -16,8 +16,10 @@ const TOKEN_BLACKLIST_PREFIX = 'token:blacklist:';
 const REFRESH_TOKEN_PREFIX = 'rt:';
 const OTP_VERIFY_PREFIX = 'otp:verify:';
 const OTP_RESET_PREFIX = 'otp:reset:';
+const OTP_COOLDOWN_PREFIX = 'otp:cooldown:';
 const USER_CACHE_TTL = 300; // 5 minutes
 const OTP_TTL_SECONDS = 10 * 60; // 10 minutes
+const OTP_COOLDOWN_SECONDS = 60; // 1 minute cooldown between OTP sends
 
 export const googleClient = new OAuth2Client(env.GOOGLE.CLIENT_ID);
 
@@ -102,6 +104,38 @@ export class AuthService {
   }
 
   /**
+   * Enforce 60-second per-email OTP send cooldown via Redis
+   * @param {'verify' | 'reset'} type
+   * @param {string} email
+   */
+  static async enforceOtpCooldown(type, email) {
+    if (redis.status !== 'ready') return;
+
+    const cooldownKey = `${OTP_COOLDOWN_PREFIX}${type}:${email}`;
+    const ttl = typeof redis.ttl === 'function' ? await redis.ttl(cooldownKey) : -2;
+
+    if (ttl > 0) {
+      throw new AppError(
+        `Please wait ${ttl} seconds before requesting a new OTP.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+        { retry_after_seconds: ttl }
+      );
+    }
+  }
+
+  /**
+   * Start 60-second per-email OTP cooldown in Redis
+   * @param {'verify' | 'reset'} type
+   * @param {string} email
+   */
+  static async setOtpCooldown(type, email) {
+    if (redis.status !== 'ready') return;
+
+    const cooldownKey = `${OTP_COOLDOWN_PREFIX}${type}:${email}`;
+    await redis.set(cooldownKey, '1', 'EX', OTP_COOLDOWN_SECONDS);
+  }
+
+  /**
    * Register a new user
    * Admin accounts are auto-verified; regular users receive a 6-digit email verification OTP
    * @param {object} userData
@@ -127,6 +161,7 @@ export class AuthService {
       const otp = this.generateOtp();
       if (redis.status === 'ready') {
         await redis.set(`${OTP_VERIFY_PREFIX}${user.email}`, otp, 'EX', OTP_TTL_SECONDS);
+        await this.setOtpCooldown('verify', user.email);
       }
       await sendOtpEmail({
         to: user.email,
@@ -374,7 +409,7 @@ export class AuthService {
   }
 
   /**
-   * Resend 6-digit email verification OTP
+   * Resend 6-digit email verification OTP (60-second per-email cooldown)
    * @param {string} email
    */
   static async resendVerificationOtp(email) {
@@ -387,9 +422,12 @@ export class AuthService {
       throw new AppError('Email is already verified', HttpStatus.BAD_REQUEST);
     }
 
+    await this.enforceOtpCooldown('verify', email);
+
     const otp = this.generateOtp();
     if (redis.status === 'ready') {
       await redis.set(`${OTP_VERIFY_PREFIX}${email}`, otp, 'EX', OTP_TTL_SECONDS);
+      await this.setOtpCooldown('verify', email);
     }
 
     await sendOtpEmail({
@@ -403,7 +441,7 @@ export class AuthService {
   }
 
   /**
-   * Request 6-digit OTP for forgot password
+   * Request 6-digit OTP for forgot password (60-second per-email cooldown)
    * Requires verified email and non-Google-only account
    * @param {string} email
    */
@@ -429,9 +467,12 @@ export class AuthService {
       );
     }
 
+    await this.enforceOtpCooldown('reset', email);
+
     const otp = this.generateOtp();
     if (redis.status === 'ready') {
       await redis.set(`${OTP_RESET_PREFIX}${email}`, otp, 'EX', OTP_TTL_SECONDS);
+      await this.setOtpCooldown('reset', email);
     }
 
     await sendOtpEmail({
