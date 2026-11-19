@@ -1,21 +1,45 @@
-# RESTful API Backend - Capstone Project
+# Bilik Kucing — Cat Cafe & Eatery (Backend REST API)
 
-Backend REST API siap produksi yang dibangun menggunakan **Express.js**, **PostgreSQL**, **Knex.js**, **Redis**, dan **Docker** dengan arsitektur berlapis (*layered architecture*) berstandar industri.
+Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eatery**, dibangun menggunakan **Express.js**, **PostgreSQL**, **Knex.js**, **Redis**, **Cloudinary**, **Nodemailer**, dan **Docker** dengan arsitektur berlapis (*Layered Architecture*) berstandar industri.
 
 ---
 
 ## 🚀 Tech Stack
 
-- **Runtime**: [Node.js](https://nodejs.org/) (v20+ / v24) - ES Modules (`import/export`)
+- **Runtime**: [Node.js](https://nodejs.org/) (v20+ / v24) — ES Modules (`import/export`)
 - **Web Framework**: [Express.js](https://expressjs.com/)
-- **Database**: [PostgreSQL](https://www.postgresql.org/)
+- **Database**: [PostgreSQL 16](https://www.postgresql.org/)
 - **Query Builder & Migration**: [Knex.js](https://knexjs.org/)
-- **In-Memory Cache**: [Redis](https://redis.io/) via [ioredis](https://github.com/redis/ioredis)
+- **In-Memory Cache & Session Store**: [Redis 7](https://redis.io/) via [ioredis](https://github.com/redis/ioredis)
+- **Authentication & OAuth**:
+  - JWT Access Token (`15m`) & `HttpOnly` Refresh Token (`7d`) via [`jsonwebtoken`](https://github.com/auth0/node-jsonwebtoken) + [`cookie-parser`](https://github.com/expressjs/cookie-parser)
+  - Password Hashing via [`bcryptjs`](https://github.com/dcodeIO/bcrypt.js)
+  - Google OAuth 2.0 via [`google-auth-library`](https://github.com/googleapis/google-auth-library-nodejs)
+- **Cloud Image Storage**: [Cloudinary](https://cloudinary.com/) + [Multer](https://github.com/expressjs/multer) (Memory Storage)
+- **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
-- **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest)
+- **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**8 test suites / 58 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
+
+---
+
+## 🌟 Fitur Utama yang Sudah Diimplementasikan
+
+1. **Alur Registrasi & Verifikasi Email Ketat (6-Digit OTP)**:
+   - Registrasi manual (`POST /api/v1/auth/register`) menyimpan user dengan `is_email_verified: false` dan **tidak langsung mengeluarkan token** sampai email diverifikasi.
+   - Mengirimkan OTP 6 digit ke email (disimpan di Redis `otp:verify:<email>` dengan TTL **10 menit**).
+   - Dilengkapi **cooldown 60 detik per email** di Redis (`otp:cooldown:*`) pada pengiriman ulang OTP & forgot password untuk mencegah spam inbox (mengembalikan `retry_after_seconds`).
+2. **Refresh Token Rotation & Reuse Detection**:
+   - Access Token berumur pendek (`15m`) dikirim melalui JSON body, sedangkan Refresh Token (`7d`) disimpan di **`HttpOnly` cookie** (`path: '/api/v1/auth'`) dan dicatat di Redis (`rt:<userId>:<jti>`) untuk mendukung *multi-device login*.
+   - Setiap `POST /api/v1/auth/refresh` merotasi Refresh Token lama. Jika token lama yang sudah terpakai digunakan kembali (*Reuse Detection*), seluruh sesi aktif user tersebut di semua perangkat langsung dicabut (`SCAN` + `DEL`).
+3. **Google OAuth 2.0 (Khusus Role `user`)**:
+   - Memverifikasi Google `id_token` secara kriptografis, otomatis mendaftarkan user baru dengan `role: 'user'` dan `is_email_verified: true`.
+4. **Upload Gambar Reusable ke Cloudinary**:
+   - Upload avatar (`PUT /api/v1/users/me/avatar`) memvalidasi tipe file (JPEG/PNG/WebP/GIF, maks 2MB), otomatis crop `500x500` WebP fokus wajah (`gravity: 'face'`), menghapus avatar lama di Cloudinary, dan menginvalidasi cache profil di Redis.
+5. **Template Email Transaksional Resmi Bilik Kucing**:
+   - Mengikuti *Design Guideline Bilik Kucing (Digital - 2024)* lengkap dengan logo resmi inline (`cid:bilik-kucing-logo`), kompatibilitas Outlook Desktop (MSO), dark mode, ergonomi copy-paste OTP satu baris, `aria-label` per digit untuk screen reader, serta fallback `text/plain`.
 
 ---
 
@@ -24,64 +48,135 @@ Backend REST API siap produksi yang dibangun menggunakan **Express.js**, **Postg
 ```text
 BE/
 ├── database/                   # Migrasi & Seeder Database
-│   ├── migrations/             # Skema tabel Knex
-│   └── seeds/                  # Data awal database
+│   ├── migrations/
+│   │   ├── 20261109000000_create_users_table.js
+│   │   └── 20261119000001_add_is_email_verified_to_users.js
+│   └── seeds/
+│       └── 01_seed_users.js    # Data awal user & admin Bilik Kucing
 ├── tests/                      # Automated Testing Suite (Vitest + Supertest)
-│   ├── integration/            # Integration / API Route Tests (health.test.js)
-│   └── unit/                   # Unit Tests (apiResponse, appError, validate, service)
+│   ├── integration/
+│   │   ├── auth.test.js        # Integration tests Auth, OTP, Refresh, RBAC & Avatar
+│   │   └── health.test.js      # Integration tests Health & 404
+│   └── unit/
+│       ├── apiResponse.test.js
+│       ├── appError.test.js
+│       ├── auth.service.test.js
+│       ├── otpEmail.template.test.js
+│       ├── user.service.test.js
+│       └── validate.test.js
 ├── src/
-│   ├── assets/                 # Aset statis (logo-white.png resmi Bilik Kucing untuk email)
+│   ├── assets/                 # Aset statis (logo-white.png resmi Bilik Kucing)
 │   ├── config/                 # Konfigurasi aplikasi & koneksi eksternal
 │   │   ├── cloudinary.js       # Helper upload & delete gambar Cloudinary
-│   │   ├── database.js         # Inisialisasi Knex instance
-│   │   ├── env.js              # Manajemen env variables
-│   │   └── redis.js            # Inisialisasi Redis client (ioredis)
+│   │   ├── database.js         # Inisialisasi Knex instance & health check
+│   │   ├── env.js              # Manajemen & validasi environment variables
+│   │   └── redis.js            # Inisialisasi Redis client (ioredis) & health check
 │   ├── constants/              # HTTP Status & konstanta global
 │   │   └── httpStatus.js
 │   ├── controllers/            # Layer handler HTTP request & response
 │   │   ├── auth.controller.js  # Controller autentikasi (register, login, OTP, refresh, dll)
 │   │   ├── health.controller.js
-│   │   └── user.controller.js
-│   ├── middlewares/            # Middleware kustom
+│   │   └── user.controller.js  # Controller profil (/me, /me/avatar) & manajemen user
+│   ├── middlewares/            # Middleware kustom Express
 │   │   ├── auth.middleware.js         # JWT Authentication & RBAC Authorization
-│   │   ├── errorHandler.middleware.js # Global error handler
-│   │   ├── notFound.middleware.js     # 404 handler
-│   │   ├── rateLimiter.middleware.js  # Rate Limiter berbasis Redis
+│   │   ├── errorHandler.middleware.js # Centralized error & malformed JSON handler
+│   │   ├── notFound.middleware.js     # 404 Not Found handler
+│   │   ├── rateLimiter.middleware.js  # Rate Limiter berbasis Redis (configurable via .env)
 │   │   ├── upload.middleware.js       # Reusable image upload middleware (Multer)
 │   │   └── validate.middleware.js     # Request validator via Zod
 │   ├── repositories/           # Data Access Layer (interaksi DB via Knex)
 │   │   └── user.repository.js
-│   ├── routes/                 # Routing endpoint API
+│   ├── routes/                 # Definisi routing endpoint API
 │   │   ├── auth.route.js       # Route autentikasi (/api/v1/auth)
-│   │   ├── health.route.js
+│   │   ├── health.route.js     # Route health check (/api/v1/health)
 │   │   ├── index.js            # Router aggregator (/api/v1)
-│   │   └── user.route.js       # Route profil (/me, /me/avatar) & manajemen user
+│   │   └── user.route.js       # Route profil & user (/api/v1/users)
 │   ├── services/               # Business Logic Layer & Redis Caching
 │   │   ├── auth.service.js     # Logika autentikasi, OTP Redis, Google OAuth & rotasi token
-│   │   └── user.service.js
-│   ├── templates/              # Template HTML Email Transaksional (Design Guide Bilik Kucing)
-│   │   ├── otp-email.html      # Raw HTML template email OTP
-│   │   └── otpEmail.template.js # Renderer HTML & plain-text fallback
-│   ├── utils/                  # Utility & helper function
+│   │   └── user.service.js     # Logika profil, upload avatar & Redis Cache-Aside
+│   ├── templates/              # Template Email Transaksional (Design Guide Bilik Kucing)
+│   │   ├── otp-email.html      # Raw HTML template email OTP (bisa dibuka di Live Server)
+│   │   └── otpEmail.template.js # Renderer HTML (escaped) & plain-text MIME fallback
+│   ├── utils/                  # Utility & helper functions
 │   │   ├── apiResponse.js      # Standardized JSON response envelope
-│   │   ├── appError.js         # Custom AppError class
+│   │   ├── appError.js         # Custom operational AppError class
 │   │   ├── cookie.js           # Helper HttpOnly cookie untuk refresh_token
-│   │   ├── logger.js           # Winston logger
-│   │   └── mailer.js           # Pengirim email SMTP via Nodemailer
+│   │   ├── logger.js           # Structured logger via Winston
+│   │   └── mailer.js           # Pengirim email SMTP via Nodemailer (+ dev fallback log)
 │   ├── validations/            # Skema validasi request (Zod)
 │   │   ├── auth.validation.js
 │   │   └── user.validation.js
-│   ├── app.js                  # Setup Express & middleware global
+│   ├── app.js                  # Setup Express, Helmet, CORS, Cookie Parser, Morgan
 │   └── server.js               # Entry point, koneksi DB/Redis & graceful shutdown
 ├── .dockerignore
 ├── .env.example
 ├── .gitignore
-├── Dockerfile                  # Multi-stage Docker build
-├── docker-compose.yml          # Setup service App, PostgreSQL, dan Redis
-├── knexfile.js                 # Konfigurasi Knex
+├── Dockerfile                  # Multi-stage Docker build (development & production)
+├── docker-compose.yml          # Container App, PostgreSQL 16, dan Redis 7
+├── knexfile.js                 # Konfigurasi Knex (development, test, production)
 ├── package.json
+├── PRODUCT.md                  # Dokumen konteks produk (Impeccable)
+├── vitest.config.js            # Konfigurasi Vitest
 └── README.md
 ```
+
+---
+
+## ⚙️ Konfigurasi Environment (`.env`)
+
+Salin `.env.example` menjadi `.env` dan sesuaikan nilainya:
+
+```env
+# Server Configuration
+NODE_ENV=development
+PORT=5000
+
+# PostgreSQL Configuration
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_NAME=capstone_db
+
+# Redis Configuration
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+
+# CORS
+CORS_ORIGIN=*
+
+# JWT Authentication
+JWT_SECRET=supersecretjwtsecretkeyreplaceinproduction123!
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_SECRET=supersecretrefreshsecretkeyreplaceinproduction456!
+JWT_REFRESH_EXPIRES_IN=7d
+
+# Google OAuth
+GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+GOOGLE_CALLBACK_URL=http://localhost:5000/api/v1/auth/google/callback
+
+# Cloudinary Configuration
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+
+# Email / SMTP Configuration (Nodemailer)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-gmail-app-password
+SMTP_FROM="Bilik Kucing - Cat Cafe & Eatery" <no-reply@bilikkucing.com>
+
+# Rate Limiter Configuration (window in minutes)
+RATE_LIMIT_GLOBAL_WINDOW_MINUTES=15
+RATE_LIMIT_GLOBAL_MAX=100
+RATE_LIMIT_AUTH_WINDOW_MINUTES=15
+RATE_LIMIT_AUTH_MAX=10
+```
+
+> **Catatan Mode Dev (SMTP)**: Jika `SMTP_USER` dan `SMTP_PASS` dikosongkan saat development lokal, pengiriman email tidak akan error melainkan otomatis mencetak kode OTP 6 digit di terminal server (`[DEV MAILER] ... >>> 123456 <<<`).
 
 ---
 
@@ -89,24 +184,21 @@ BE/
 
 ### Opsi 1: Menggunakan Docker Compose (Direkomendasikan)
 
-Semua service (API, PostgreSQL, Redis) akan dijalankan secara terisolasi di dalam container:
+Semua service (API, PostgreSQL, Redis) dijalankan di dalam container:
 
 1. **Salin file konfigurasi environment:**
    ```bash
    cp .env.example .env
    ```
-
-2. **Jalankan container via Docker Compose:**
+2. **Jalankan seluruh container:**
    ```bash
    docker compose up -d --build
    ```
-
 3. **Jalankan Migrasi & Seeder Database di container:**
    ```bash
    docker compose exec app npm run migrate:latest
    docker compose exec app npm run seed:run
    ```
-
 4. **Matikan container jika sudah selesai:**
    ```bash
    docker compose down
@@ -114,38 +206,41 @@ Semua service (API, PostgreSQL, Redis) akan dijalankan secara terisolasi di dala
 
 ---
 
-### Opsi 2: Menjalankan Secara Lokal (Node.js di Host)
+### Opsi 2: Menjalankan Database & Redis di Docker, API di Host Lokal
 
-Jika PostgreSQL & Redis Anda sudah berjalan lokal (atau dijalankan via Docker):
-
-1. **Jalankan hanya database & redis via Docker:**
+1. **Jalankan hanya PostgreSQL & Redis via Docker:**
    ```bash
    docker compose up -d postgres redis
    ```
-
-2. **Install dependencies:**
+2. **Install dependencies & siapkan `.env`:**
    ```bash
    npm install
-   ```
-
-3. **Salin `.env.example` ke `.env`:**
-   ```bash
    cp .env.example .env
    ```
-   *Pastikan `DB_HOST=localhost` dan `REDIS_HOST=localhost` di `.env`.*
-
-4. **Jalankan migrasi & seed:**
+   *(Pastikan `DB_HOST=localhost` dan `REDIS_HOST=localhost` di `.env`)*
+3. **Jalankan migrasi & seeder:**
    ```bash
    npm run migrate:latest
    npm run seed:run
    ```
-
-5. **Jalankan server dalam mode development:**
+4. **Jalankan server development:**
    ```bash
    npm run dev
    ```
 
-Aplikasi akan berjalan di `http://localhost:5000`.
+Server berjalan di `http://localhost:5000`.
+
+---
+
+### 👤 Akun Bawaan Seeder (`01_seed_users.js`)
+
+Setelah menjalankan `npm run seed:run`, akun berikut langsung tersedia untuk testing (semua menggunakan password **`password123`**):
+
+| Role | Email | Password | Status Verifikasi |
+| :--- | :--- | :--- | :--- |
+| **`admin`** | `admin@catcafe.com` | `password123` | `is_email_verified: true` (Siap login) |
+| **`user`** | `john.doe@example.com` | `password123` | `is_email_verified: true` (Siap login) |
+| **`user`** | `jane@example.com` | `password123` | `is_email_verified: false` (Untuk tes blokir login belum verifikasi) |
 
 ---
 
@@ -155,96 +250,73 @@ Aplikasi akan berjalan di `http://localhost:5000`.
 | :--- | :--- |
 | `npm start` | Menjalankan server dalam mode produksi |
 | `npm run dev` | Menjalankan server dalam mode development dengan nodemon |
-| `npm test` | Menjalankan suite test (unit & integration testing) via Vitest |
+| `npm test` | Menjalankan seluruh suite unit & integration test via Vitest |
 | `npm run test:watch` | Menjalankan testing dalam mode interaktif watch |
-| `npm run migrate:make <nama>` | Membuat file migration baru |
-| `npm run migrate:latest` | Menjalankan seluruh migration database |
+| `npm run migrate:make <nama>` | Membuat file migration baru di `database/migrations/` |
+| `npm run migrate:latest` | Menjalankan seluruh migration database terbaru |
 | `npm run migrate:rollback` | Rollback batch migration terakhir |
-| `npm run seed:make <nama>` | Membuat file seeder baru |
+| `npm run seed:make <nama>` | Membuat file seeder baru di `database/seeds/` |
 | `npm run seed:run` | Mengisi data awal ke database |
 
 ---
 
 ## 📡 API Endpoints
 
-Semua endpoint diawali dengan prefix `/api/v1`.
+Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimiter` (configurable via `.env`).
 
 ### 1. Health Check
-- **`GET /api/v1/health`**
-  - Mengecek status server, koneksi PostgreSQL, dan koneksi Redis.
+- **`GET /api/v1/health`** — Mengecek status server, koneksi PostgreSQL, dan koneksi Redis.
 
 ### 2. Authentication (`/api/v1/auth`)
-- **`POST /api/v1/auth/register`** *(Rate limited: 10 req / 15 min)*
-  - Mendaftarkan user baru (role default: `user`).
+- **`POST /api/v1/auth/register`** *(Protected by `authLimiter`)*
+  - Mendaftarkan user baru (`role` default: `'user'`, `is_email_verified: false`), mengirim OTP 6 digit ke email, dan mengaktifkan cooldown resend 60 detik. **Tidak mengeluarkan token sampai email diverifikasi.**
   - Body:
     ```json
     {
-      "full_name": "Adopter Baru",
-      "email": "adopter@example.com",
+      "full_name": "Nadia Adopter",
+      "email": "nadia@example.com",
       "password": "password123",
       "whatsapp_number": "081234567890",
       "city_or_address": "Jakarta"
     }
     ```
-- **`POST /api/v1/auth/login`** *(Rate limited: 10 req / 15 min)*
-  - Login dan mendapatkan JWT Bearer Token.
-  - Body:
-    ```json
-    {
-      "email": "adopter@example.com",
-      "password": "password123"
-    }
-    ```
-- **`POST /api/v1/auth/google`** *(Rate limited: 10 req / 15 min)*
-  - Login / Register instan menggunakan Google OAuth (Role: strictly `user`).
-  - Frontend mengirimkan `id_token` dari Google Sign-In SDK (Google Identity Services / @react-oauth/google).
-  - Body:
-    ```json
-    {
-      "id_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
-    }
-    ```
-  - Response: Mengembalikan profil user, short-lived access token (`15m`), dan mengeset `refresh_token` (`7d`) via `HttpOnly` cookie.
-- **`POST /api/v1/auth/refresh`** *(Cookie: `refresh_token`)*
-  - Menukar `refresh_token` (HttpOnly cookie) dengan Access Token baru + merotasi Refresh Token di Redis (*Refresh Token Rotation + Reuse Detection*).
-- **`POST /api/v1/auth/verify-email`** *(Rate limited: 10 req / 15 min)*
-  - Memverifikasi email user menggunakan OTP 6 digit dari Redis (`{ "email", "otp" }`).
-- **`POST /api/v1/auth/resend-verification`** *(Rate limited: 10 req / 15 min)*
+- **`POST /api/v1/auth/verify-email`** *(Protected by `authLimiter`)*
+  - Memverifikasi email user menggunakan OTP 6 digit (`{ "email", "otp" }`).
+- **`POST /api/v1/auth/resend-verification`** *(Protected by `authLimiter` + Cooldown 60 detik/email)*
   - Mengirim ulang OTP 6 digit verifikasi email (`{ "email" }`).
-- **`POST /api/v1/auth/forgot-password`** *(Rate limited: 10 req / 15 min)*
-  - Mengirim OTP 6 digit reset password ke email yang sudah terverifikasi (`{ "email" }`).
-- **`POST /api/v1/auth/reset-password`** *(Rate limited: 10 req / 15 min)*
-  - Mereset password dengan OTP 6 digit (`{ "email", "otp", "new_password" }`) dan mencabut semua sesi refresh token aktif.
+- **`POST /api/v1/auth/login`** *(Protected by `authLimiter`)*
+  - Login dengan `{ "email", "password" }`. Wajib `is_email_verified: true` (jika belum verified akan ditolak `403 Forbidden`).
+  - Mengembalikan Access Token (`15m`) di JSON `data.token` dan mengeset Refresh Token (`7d`) di `HttpOnly` cookie `refresh_token`.
+- **`POST /api/v1/auth/google`** *(Protected by `authLimiter`)*
+  - Login / Register instan dengan Google OAuth (`{ "id_token" }`). Otomatis `role: 'user'` dan `is_email_verified: true`.
+- **`POST /api/v1/auth/refresh`** *(Cookie: `refresh_token`)*
+  - Menukar `HttpOnly` cookie `refresh_token` dengan Access Token baru + merotasi Refresh Token di Redis (*Refresh Token Rotation & Reuse Detection*).
+- **`POST /api/v1/auth/forgot-password`** *(Protected by `authLimiter` + Cooldown 60 detik/email)*
+  - Mengirim OTP 6 digit reset kata sandi ke email yang sudah terverifikasi (`{ "email" }`).
+- **`POST /api/v1/auth/reset-password`** *(Protected by `authLimiter`)*
+  - Mereset kata sandi menggunakan OTP 6 digit (`{ "email", "otp", "new_password" }`) dan mencabut seluruh sesi refresh token aktif user tersebut.
 - **`GET /api/v1/auth/me`** *(Header: `Authorization: Bearer <token>`)*
   - Mengecek sesi & profil user yang sedang login.
 - **`PUT /api/v1/auth/change-password`** *(Header: `Authorization: Bearer <token>`)*
-  - Mengubah password user (`old_password`, `new_password`).
+  - Mengubah kata sandi (`{ "old_password", "new_password" }`), wajib email terverifikasi, dan mencabut seluruh sesi refresh token aktif.
 - **`POST /api/v1/auth/logout`** *(Header: `Authorization: Bearer <token>`)*
-  - Menghapus sesi dan memasukkan token ke blacklist Redis.
+  - Memasukkan Access Token ke blacklist Redis, mencabut Refresh Token device tersebut di Redis, dan menghapus cookie `refresh_token`.
 
-### 3. User Profile & Management (`/api/v1/users`) - Protected & RBAC
-- **`GET /api/v1/users/me`** *(Authenticated)*
-  - Mengambil profil user yang sedang login.
-- **`PUT /api/v1/users/me`** *(Authenticated)*
-  - Memperbarui profil diri sendiri (`full_name`, `whatsapp_number`, `city_or_address`, `avatar_url`).
-- **`PUT /api/v1/users/me/avatar`** *(Authenticated, Body: `form-data` key `avatar`)*
-  - Upload foto avatar ke Cloudinary (maks 2MB, format JPEG/PNG/WebP/GIF, otomatis crop 500x500 & hapus foto lama di Cloudinary).
-- **`GET /api/v1/users`** *(Admin only)*
-  - Mengambil daftar user berhalaman (paginated).
-- **`GET /api/v1/users/:id`** *(Authenticated)*
-  - Mengambil detail user berdasarkan UUID.
-- **`POST /api/v1/users`** *(Admin only)*
-  - Membuat user baru langsung oleh admin.
-- **`PUT /api/v1/users/:id`** *(Authenticated)*
-  - Mengupdate data user.
-- **`DELETE /api/v1/users/:id`** *(Admin only)*
-  - Menghapus user.
+### 3. User Profile & Management (`/api/v1/users`) — Protected & RBAC
+- **`GET /api/v1/users/me`** *(Authenticated)* — Mengambil profil diri sendiri.
+- **`PUT /api/v1/users/me`** *(Authenticated)* — Memperbarui profil diri sendiri (`full_name`, `whatsapp_number`, `city_or_address`, `avatar_url`).
+- **`PUT /api/v1/users/me/avatar`** *(Authenticated, Body: `form-data` key `avatar`)* — Upload & update foto avatar ke Cloudinary (maks 2MB, JPEG/PNG/WebP/GIF).
+- **`GET /api/v1/users?page=1&limit=10`** *(Admin only)* — Mengambil daftar seluruh user (paginated).
+- **`GET /api/v1/users/:id`** *(Authenticated)* — Mengambil detail user berdasarkan UUID (menggunakan *Redis Cache-Aside*).
+- **`POST /api/v1/users`** *(Admin only)* — Membuat user baru langsung oleh admin (otomatis `is_email_verified: true`).
+- **`PUT /api/v1/users/:id`** *(Authenticated)* — Mengupdate data user berdasarkan UUID & invalidasi cache Redis.
+- **`DELETE /api/v1/users/:id`** *(Admin only)* — Menghapus user berdasarkan UUID & invalidasi cache Redis.
 
 ---
 
 ## 📦 Standar Response API
 
-Format JSON seragam untuk seluruh endpoint:
+Seluruh endpoint mengembalikan format JSON seragam:
 
 ### Sukses:
 ```json
@@ -267,17 +339,14 @@ Format JSON seragam untuk seluruh endpoint:
 }
 ```
 
-### Error / Validasi Gagal:
+### Error / Validasi Gagal / Cooldown:
 ```json
 {
   "success": false,
-  "message": "Validation failed",
-  "errors": [
-    {
-      "field": "email",
-      "message": "Invalid email address"
-    }
-  ]
+  "message": "Please wait 42 seconds before requesting a new OTP.",
+  "errors": {
+    "retry_after_seconds": 42
+  }
 }
 ```
 
@@ -381,4 +450,3 @@ Untuk mendapatkan `id_token` asli Google tanpa menunggu aplikasi Frontend:
      "id_token": "eyJhbGciOiJSUzI1NiIs..."
    }
    ```
-
