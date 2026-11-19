@@ -49,5 +49,12 @@ export const env = {
     PASS: process.env.SMTP_PASS || '',
     FROM: process.env.SMTP_FROM || '"Bilik Kucing - Cat Cafe & Eatery" <no-reply@bilikkucing.com>',
   },
+
+  RATE_LIMIT: {
+    GLOBAL_WINDOW_MINUTES: Number(process.env.RATE_LIMIT_GLOBAL_WINDOW_MINUTES) || 15,
+    GLOBAL_MAX: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 100,
+    AUTH_WINDOW_MINUTES: Number(process.env.RATE_LIMIT_AUTH_WINDOW_MINUTES) || 15,
+    AUTH_MAX: Number(process.env.RATE_LIMIT_AUTH_MAX) || 10,
+  },
 };
 

@@ -43,23 +43,23 @@ export const createRateLimiter = ({
 
 /**
  * Global rate limiter (applied to all /api/v1 routes)
- * 100 requests per 15 minutes
+ * Configurable via RATE_LIMIT_GLOBAL_WINDOW_MINUTES & RATE_LIMIT_GLOBAL_MAX in .env
  */
 export const globalLimiter = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: 'Too many requests, please try again after 15 minutes.',
+  windowMs: env.RATE_LIMIT.GLOBAL_WINDOW_MINUTES * 60 * 1000,
+  max: env.RATE_LIMIT.GLOBAL_MAX,
+  message: `Too many requests, please try again after ${env.RATE_LIMIT.GLOBAL_WINDOW_MINUTES} minutes.`,
   prefix: 'rl:global:',
 });
 
 /**
- * Stricter rate limiter for authentication routes (login / register / forgot-password)
- * 10 requests per 15 minutes to prevent brute-force attacks
+ * Stricter rate limiter for authentication routes (login / register / OTP / forgot-password)
+ * Configurable via RATE_LIMIT_AUTH_WINDOW_MINUTES & RATE_LIMIT_AUTH_MAX in .env
  */
 export const authLimiter = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  message: 'Too many authentication attempts. Please try again after 15 minutes.',
+  windowMs: env.RATE_LIMIT.AUTH_WINDOW_MINUTES * 60 * 1000,
+  max: env.RATE_LIMIT.AUTH_MAX,
+  message: `Too many authentication attempts. Please try again after ${env.RATE_LIMIT.AUTH_WINDOW_MINUTES} minutes.`,
   prefix: 'rl:auth:',
 });
 
