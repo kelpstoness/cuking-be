@@ -39,3 +39,25 @@ export const changePasswordSchema = z.object({
     .min(6, 'New password must be at least 6 characters')
     .max(100),
 });
+
+export const verifyEmailSchema = z.object({
+  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+  otp: z
+    .string({ required_error: 'OTP is required' })
+    .regex(/^\d{6}$/, 'OTP must be a 6-digit number'),
+});
+
+export const emailOnlySchema = z.object({
+  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+  otp: z
+    .string({ required_error: 'OTP is required' })
+    .regex(/^\d{6}$/, 'OTP must be a 6-digit number'),
+  new_password: z
+    .string({ required_error: 'New password is required' })
+    .min(6, 'New password must be at least 6 characters')
+    .max(100),
+});

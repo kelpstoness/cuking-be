@@ -151,6 +151,7 @@ describe('AuthService Unit Tests', () => {
         email: 'existing@gmail.com',
         role: 'user',
         avatar_url: 'https://example.com/avatar.jpg',
+        is_email_verified: true,
       };
       UserRepository.findByEmail.mockResolvedValueOnce(existingUser);
 
@@ -163,11 +164,25 @@ describe('AuthService Unit Tests', () => {
   });
 
   describe('changePassword', () => {
+    it('should throw 403 if email is not verified', async () => {
+      const hashedPassword = await bcrypt.hash('currentPassword', 10);
+      UserRepository.findByIdWithPassword.mockResolvedValueOnce({
+        id: 'uuid-1',
+        password_hash: hashedPassword,
+        is_email_verified: false,
+      });
+
+      await expect(
+        AuthService.changePassword('uuid-1', 'currentPassword', 'newPass123')
+      ).rejects.toThrow(/verify your email/i);
+    });
+
     it('should throw 400 if current password is incorrect', async () => {
       const hashedPassword = await bcrypt.hash('currentPassword', 10);
       UserRepository.findByIdWithPassword.mockResolvedValueOnce({
         id: 'uuid-1',
         password_hash: hashedPassword,
+        is_email_verified: true,
       });
 
       await expect(
@@ -180,6 +195,7 @@ describe('AuthService Unit Tests', () => {
       UserRepository.findByIdWithPassword.mockResolvedValueOnce({
         id: 'uuid-1',
         password_hash: hashedPassword,
+        is_email_verified: true,
       });
       UserRepository.updatePassword.mockResolvedValueOnce(1);
 
@@ -187,6 +203,71 @@ describe('AuthService Unit Tests', () => {
 
       expect(UserRepository.updatePassword).toHaveBeenCalled();
       expect(result).toBe(true);
+    });
+  });
+
+  describe('OTP Email Verification & Password Reset', () => {
+    it('verifyEmail should mark user verified when OTP matches Redis', async () => {
+      UserRepository.findByEmail.mockResolvedValueOnce({
+        id: 'uuid-v1',
+        email: 'unverified@example.com',
+        is_email_verified: false,
+      });
+      redis.get.mockResolvedValueOnce('123456');
+      UserRepository.update.mockResolvedValueOnce({
+        id: 'uuid-v1',
+        email: 'unverified@example.com',
+        is_email_verified: true,
+      });
+
+      const updated = await AuthService.verifyEmail('unverified@example.com', '123456');
+
+      expect(UserRepository.update).toHaveBeenCalledWith('uuid-v1', { is_email_verified: true });
+      expect(redis.del).toHaveBeenCalledWith('otp:verify:unverified@example.com');
+      expect(updated.is_email_verified).toBe(true);
+    });
+
+    it('verifyEmail should throw 400 when OTP is invalid or expired', async () => {
+      UserRepository.findByEmail.mockResolvedValueOnce({
+        id: 'uuid-v1',
+        email: 'unverified@example.com',
+        is_email_verified: false,
+      });
+      redis.get.mockResolvedValueOnce('654321');
+
+      await expect(AuthService.verifyEmail('unverified@example.com', '000000')).rejects.toThrow(
+        /Invalid or expired OTP/i
+      );
+    });
+
+    it('forgotPassword should throw 403 if email is not verified yet', async () => {
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
+        id: 'uuid-f1',
+        email: 'unverified@example.com',
+        password_hash: 'hashed',
+        is_email_verified: false,
+      });
+
+      await expect(AuthService.forgotPassword('unverified@example.com')).rejects.toThrow(
+        /verify your email/i
+      );
+    });
+
+    it('resetPassword should update password and delete OTP when valid', async () => {
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
+        id: 'uuid-r1',
+        email: 'verified@example.com',
+        password_hash: 'old_hash',
+        is_email_verified: true,
+      });
+      redis.get.mockResolvedValueOnce('987654');
+      UserRepository.updatePassword.mockResolvedValueOnce(1);
+
+      const res = await AuthService.resetPassword('verified@example.com', '987654', 'newSecret123');
+
+      expect(UserRepository.updatePassword).toHaveBeenCalled();
+      expect(redis.del).toHaveBeenCalledWith('otp:reset:verified@example.com');
+      expect(res).toBe(true);
     });
   });
 

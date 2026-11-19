@@ -81,6 +81,7 @@ export class UserService {
     return UserRepository.create({
       ...rest,
       password_hash,
+      is_email_verified: true,
       is_simulated: false,
     });
   }

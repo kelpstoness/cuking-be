@@ -6,6 +6,7 @@ import { UserRepository } from '../repositories/user.repository.js';
 import { env } from '../config/env.js';
 import { redis } from '../config/redis.js';
 import { REFRESH_TOKEN_TTL_SECONDS } from '../utils/cookie.js';
+import { sendOtpEmail } from '../utils/mailer.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
@@ -13,7 +14,10 @@ import { logger } from '../utils/logger.js';
 const USER_CACHE_PREFIX = 'user:profile:';
 const TOKEN_BLACKLIST_PREFIX = 'token:blacklist:';
 const REFRESH_TOKEN_PREFIX = 'rt:';
+const OTP_VERIFY_PREFIX = 'otp:verify:';
+const OTP_RESET_PREFIX = 'otp:reset:';
 const USER_CACHE_TTL = 300; // 5 minutes
+const OTP_TTL_SECONDS = 10 * 60; // 10 minutes
 
 export const googleClient = new OAuth2Client(env.GOOGLE.CLIENT_ID);
 
@@ -91,7 +95,15 @@ export class AuthService {
   }
 
   /**
+   * Generate cryptographically secure 6-digit OTP
+   */
+  static generateOtp() {
+    return crypto.randomInt(100000, 1000000).toString();
+  }
+
+  /**
    * Register a new user
+   * Admin accounts are auto-verified; regular users receive a 6-digit email verification OTP
    * @param {object} userData
    */
   static async register(userData) {
@@ -102,12 +114,27 @@ export class AuthService {
 
     const { password, ...rest } = userData;
     const password_hash = await bcrypt.hash(password, 10);
+    const isEmailVerified = rest.role === 'admin';
 
     const user = await UserRepository.create({
       ...rest,
       password_hash,
+      is_email_verified: isEmailVerified,
       is_simulated: false,
     });
+
+    if (!isEmailVerified) {
+      const otp = this.generateOtp();
+      if (redis.status === 'ready') {
+        await redis.set(`${OTP_VERIFY_PREFIX}${user.email}`, otp, 'EX', OTP_TTL_SECONDS);
+      }
+      await sendOtpEmail({
+        to: user.email,
+        fullName: user.full_name,
+        otp,
+        purpose: 'verify_email',
+      });
+    }
 
     const token = this.generateToken({
       id: user.id,
@@ -185,18 +212,28 @@ export class AuthService {
     let isNewUser = false;
 
     if (!user) {
-      // Auto-register user with role: 'user'
+      // Auto-register user with role: 'user' and email automatically verified by Google
       user = await UserRepository.create({
         full_name: name || email.split('@')[0],
         email,
         password_hash: null,
         avatar_url: picture || null,
         role: 'user', // Enforce role user for Google OAuth
+        is_email_verified: true,
         is_simulated: false,
       });
       isNewUser = true;
-    } else if (!user.avatar_url && picture) {
-      user = await UserRepository.update(user.id, { avatar_url: picture });
+    } else {
+      const updates = {};
+      if (!user.avatar_url && picture) updates.avatar_url = picture;
+      if (!user.is_email_verified) updates.is_email_verified = true;
+
+      if (Object.keys(updates).length > 0) {
+        user = await UserRepository.update(user.id, updates);
+        if (redis.status === 'ready') {
+          await redis.del(`${USER_CACHE_PREFIX}${user.id}`);
+        }
+      }
     }
 
     const token = this.generateToken({
@@ -305,7 +342,142 @@ export class AuthService {
   }
 
   /**
+   * Verify user's email using 6-digit OTP stored in Redis
+   * @param {string} email
+   * @param {string} otp
+   */
+  static async verifyEmail(email, otp) {
+    const user = await UserRepository.findByEmail(email);
+    if (!user) {
+      throw new AppError('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (user.is_email_verified) {
+      throw new AppError('Email is already verified', HttpStatus.BAD_REQUEST);
+    }
+
+    const redisKey = `${OTP_VERIFY_PREFIX}${email}`;
+    const storedOtp = redis.status === 'ready' ? await redis.get(redisKey) : null;
+
+    if (!storedOtp || storedOtp !== otp) {
+      throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
+    }
+
+    const updatedUser = await UserRepository.update(user.id, { is_email_verified: true });
+
+    if (redis.status === 'ready') {
+      await redis.del(redisKey);
+      await redis.del(`${USER_CACHE_PREFIX}${user.id}`);
+    }
+
+    return updatedUser;
+  }
+
+  /**
+   * Resend 6-digit email verification OTP
+   * @param {string} email
+   */
+  static async resendVerificationOtp(email) {
+    const user = await UserRepository.findByEmail(email);
+    if (!user) {
+      throw new AppError('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (user.is_email_verified) {
+      throw new AppError('Email is already verified', HttpStatus.BAD_REQUEST);
+    }
+
+    const otp = this.generateOtp();
+    if (redis.status === 'ready') {
+      await redis.set(`${OTP_VERIFY_PREFIX}${email}`, otp, 'EX', OTP_TTL_SECONDS);
+    }
+
+    await sendOtpEmail({
+      to: user.email,
+      fullName: user.full_name,
+      otp,
+      purpose: 'verify_email',
+    });
+
+    return true;
+  }
+
+  /**
+   * Request 6-digit OTP for forgot password
+   * Requires verified email and non-Google-only account
+   * @param {string} email
+   */
+  static async forgotPassword(email) {
+    const user = await UserRepository.findByEmailWithPassword(email);
+
+    // Prevent email enumeration: silently succeed if email does not exist
+    if (!user) {
+      return true;
+    }
+
+    if (!user.password_hash) {
+      throw new AppError(
+        'This account uses Google Sign-In and does not have a password to reset.',
+        HttpStatus.BAD_REQUEST
+      );
+    }
+
+    if (!user.is_email_verified) {
+      throw new AppError(
+        'Please verify your email address before resetting your password.',
+        HttpStatus.FORBIDDEN
+      );
+    }
+
+    const otp = this.generateOtp();
+    if (redis.status === 'ready') {
+      await redis.set(`${OTP_RESET_PREFIX}${email}`, otp, 'EX', OTP_TTL_SECONDS);
+    }
+
+    await sendOtpEmail({
+      to: user.email,
+      fullName: user.full_name,
+      otp,
+      purpose: 'reset_password',
+    });
+
+    return true;
+  }
+
+  /**
+   * Reset password using 6-digit OTP from Redis and revoke all active refresh sessions
+   * @param {string} email
+   * @param {string} otp
+   * @param {string} newPassword
+   */
+  static async resetPassword(email, otp, newPassword) {
+    const user = await UserRepository.findByEmailWithPassword(email);
+    if (!user) {
+      throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
+    }
+
+    const redisKey = `${OTP_RESET_PREFIX}${email}`;
+    const storedOtp = redis.status === 'ready' ? await redis.get(redisKey) : null;
+
+    if (!storedOtp || storedOtp !== otp) {
+      throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
+    }
+
+    const newPasswordHash = await bcrypt.hash(newPassword, 10);
+    await UserRepository.updatePassword(user.id, newPasswordHash);
+
+    if (redis.status === 'ready') {
+      await redis.del(redisKey);
+    }
+
+    await this.revokeAllUserRefreshTokens(user.id);
+
+    return true;
+  }
+
+  /**
    * Change user password and revoke all active refresh sessions
+   * Requires verified email
    * @param {string} userId
    * @param {string} oldPassword
    * @param {string} newPassword
@@ -314,6 +486,13 @@ export class AuthService {
     const user = await UserRepository.findByIdWithPassword(userId);
     if (!user) {
       throw new AppError('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (!user.is_email_verified) {
+      throw new AppError(
+        'Please verify your email address before changing your password.',
+        HttpStatus.FORBIDDEN
+      );
     }
 
     if (!user.password_hash) {

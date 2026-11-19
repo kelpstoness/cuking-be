@@ -199,6 +199,14 @@ Semua endpoint diawali dengan prefix `/api/v1`.
   - Response: Mengembalikan profil user, short-lived access token (`15m`), dan mengeset `refresh_token` (`7d`) via `HttpOnly` cookie.
 - **`POST /api/v1/auth/refresh`** *(Cookie: `refresh_token`)*
   - Menukar `refresh_token` (HttpOnly cookie) dengan Access Token baru + merotasi Refresh Token di Redis (*Refresh Token Rotation + Reuse Detection*).
+- **`POST /api/v1/auth/verify-email`** *(Rate limited: 10 req / 15 min)*
+  - Memverifikasi email user menggunakan OTP 6 digit dari Redis (`{ "email", "otp" }`).
+- **`POST /api/v1/auth/resend-verification`** *(Rate limited: 10 req / 15 min)*
+  - Mengirim ulang OTP 6 digit verifikasi email (`{ "email" }`).
+- **`POST /api/v1/auth/forgot-password`** *(Rate limited: 10 req / 15 min)*
+  - Mengirim OTP 6 digit reset password ke email yang sudah terverifikasi (`{ "email" }`).
+- **`POST /api/v1/auth/reset-password`** *(Rate limited: 10 req / 15 min)*
+  - Mereset password dengan OTP 6 digit (`{ "email", "otp", "new_password" }`) dan mencabut semua sesi refresh token aktif.
 - **`GET /api/v1/auth/me`** *(Header: `Authorization: Bearer <token>`)*
   - Mengecek sesi & profil user yang sedang login.
 - **`PUT /api/v1/auth/change-password`** *(Header: `Authorization: Bearer <token>`)*

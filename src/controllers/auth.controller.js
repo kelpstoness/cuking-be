@@ -87,6 +87,75 @@ export class AuthController {
   }
 
   /**
+   * POST /api/v1/auth/verify-email
+   */
+  static async verifyEmail(req, res, next) {
+    try {
+      const { email, otp } = req.body;
+      const user = await AuthService.verifyEmail(email, otp);
+      return ApiResponse.success(res, 'Email verified successfully', user, HttpStatus.OK);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/v1/auth/resend-verification
+   */
+  static async resendVerification(req, res, next) {
+    try {
+      const { email } = req.body;
+      await AuthService.resendVerificationOtp(email);
+      return ApiResponse.success(
+        res,
+        'Verification OTP has been sent to your email',
+        null,
+        HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/v1/auth/forgot-password
+   */
+  static async forgotPassword(req, res, next) {
+    try {
+      const { email } = req.body;
+      await AuthService.forgotPassword(email);
+      return ApiResponse.success(
+        res,
+        'If the email is registered, a password reset OTP has been sent',
+        null,
+        HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/v1/auth/reset-password
+   */
+  static async resetPassword(req, res, next) {
+    try {
+      const { email, otp, new_password } = req.body;
+      await AuthService.resetPassword(email, otp, new_password);
+      clearRefreshTokenCookie(res);
+
+      return ApiResponse.success(
+        res,
+        'Password has been reset successfully. Please login with your new password.',
+        null,
+        HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * GET /api/v1/auth/me
    */
   static async getMe(req, res, next) {

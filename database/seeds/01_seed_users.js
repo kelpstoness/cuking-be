@@ -20,6 +20,7 @@ export const seed = async (knex) => {
       whatsapp_number: '081234567890',
       city_or_address: 'Jakarta Selatan',
       avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb',
+      is_email_verified: true,
       is_simulated: false,
     },
     {
@@ -30,6 +31,7 @@ export const seed = async (knex) => {
       whatsapp_number: '081298765432',
       city_or_address: 'Bandung',
       avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
+      is_email_verified: true,
       is_simulated: false,
     },
     {
@@ -40,6 +42,7 @@ export const seed = async (knex) => {
       whatsapp_number: '081311223344',
       city_or_address: 'Surabaya',
       avatar_url: null,
+      is_email_verified: false,
       is_simulated: false,
     },
   ]);

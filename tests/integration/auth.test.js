@@ -181,6 +181,49 @@ describe('Auth Endpoints Integration Tests', () => {
     });
   });
 
+  describe('POST /api/v1/auth/verify-email & /reset-password (OTP)', () => {
+    it('should return 422 when OTP is not a 6-digit number', async () => {
+      const res = await request(app).post('/api/v1/auth/verify-email').send({
+        email: 'user@example.com',
+        otp: '12ab',
+      });
+
+      expect(res.status).toBe(422);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should return 200 when email verification OTP is valid', async () => {
+      vi.spyOn(AuthService, 'verifyEmail').mockResolvedValueOnce({
+        id: 'verified-user-uuid',
+        full_name: 'Verified User',
+        email: 'user@example.com',
+        is_email_verified: true,
+      });
+
+      const res = await request(app).post('/api/v1/auth/verify-email').send({
+        email: 'user@example.com',
+        otp: '123456',
+      });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.is_email_verified).toBe(true);
+    });
+
+    it('should return 200 when reset password OTP is valid', async () => {
+      vi.spyOn(AuthService, 'resetPassword').mockResolvedValueOnce(true);
+
+      const res = await request(app).post('/api/v1/auth/reset-password').send({
+        email: 'user@example.com',
+        otp: '654321',
+        new_password: 'newStrongPassword123',
+      });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+    });
+  });
+
   describe('GET /api/v1/auth/me', () => {
     it('should return 401 if Authorization header is missing', async () => {
       const res = await request(app).get('/api/v1/auth/me');
