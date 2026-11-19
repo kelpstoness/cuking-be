@@ -34,13 +34,14 @@ describe('AuthService Unit Tests', () => {
       ).rejects.toThrow(AppError);
     });
 
-    it('should hash password, save user, and return token', async () => {
+    it('should hash password, save unverified user, send OTP, and NOT return tokens', async () => {
       UserRepository.findByEmail.mockResolvedValueOnce(null);
       const createdUser = {
         id: 'uuid-123',
         full_name: 'Cat Lover',
         email: 'cat@example.com',
         role: 'user',
+        is_email_verified: false,
       };
       UserRepository.create.mockResolvedValueOnce(createdUser);
 
@@ -52,7 +53,9 @@ describe('AuthService Unit Tests', () => {
 
       expect(UserRepository.create).toHaveBeenCalled();
       expect(result.user).toEqual(createdUser);
-      expect(typeof result.token).toBe('string');
+      expect(result.requires_verification).toBe(true);
+      expect(result).not.toHaveProperty('token');
+      expect(result).not.toHaveProperty('refreshToken');
     });
   });
 
@@ -72,11 +75,28 @@ describe('AuthService Unit Tests', () => {
         email: 'user@example.com',
         password_hash: hashedPassword,
         role: 'user',
+        is_email_verified: true,
       });
 
       await expect(
         AuthService.login('user@example.com', 'wrongPassword')
       ).rejects.toThrow(AppError);
+    });
+
+    it('should throw 403 if email is not verified yet', async () => {
+      const hashedPassword = await bcrypt.hash('secretPass123', 10);
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
+        id: 'uuid-unverified',
+        full_name: 'Unverified User',
+        email: 'unverified@example.com',
+        password_hash: hashedPassword,
+        role: 'user',
+        is_email_verified: false,
+      });
+
+      await expect(
+        AuthService.login('unverified@example.com', 'secretPass123')
+      ).rejects.toThrow(/not verified/i);
     });
 
     it('should return user without password_hash and a valid token upon valid credentials', async () => {
@@ -87,6 +107,7 @@ describe('AuthService Unit Tests', () => {
         email: 'user@example.com',
         password_hash: hashedPassword,
         role: 'user',
+        is_email_verified: true,
       });
 
       const result = await AuthService.login('user@example.com', 'secretPass123');

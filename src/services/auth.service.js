@@ -136,18 +136,11 @@ export class AuthService {
       });
     }
 
-    const token = this.generateToken({
-      id: user.id,
-      email: user.email,
-      role: user.role,
-    });
-    const refreshToken = await this.generateRefreshToken(user.id);
-
-    return { user, token, refreshToken };
+    return { user, requires_verification: !isEmailVerified };
   }
 
   /**
-   * Login user
+   * Login user (requires verified email)
    * @param {string} email
    * @param {string} password
    */
@@ -167,6 +160,13 @@ export class AuthService {
     const isPasswordValid = await bcrypt.compare(password, user.password_hash);
     if (!isPasswordValid) {
       throw new AppError('Invalid email or password', HttpStatus.UNAUTHORIZED);
+    }
+
+    if (!user.is_email_verified) {
+      throw new AppError(
+        'Email is not verified yet. Please verify your email using the OTP sent to your inbox before logging in.',
+        HttpStatus.FORBIDDEN
+      );
     }
 
     // eslint-disable-next-line no-unused-vars

@@ -13,13 +13,16 @@ export class AuthController {
    */
   static async register(req, res, next) {
     try {
-      const { user, token, refreshToken } = await AuthService.register(req.body);
-      setRefreshTokenCookie(res, refreshToken);
+      const { user, requires_verification } = await AuthService.register(req.body);
+
+      const message = requires_verification
+        ? 'Registration successful. Please verify your email using the OTP sent to your inbox before logging in.'
+        : 'User registered successfully. You may now log in.';
 
       return ApiResponse.success(
         res,
-        'User registered successfully',
-        { user, token },
+        message,
+        { user, requires_verification },
         HttpStatus.CREATED
       );
     } catch (error) {

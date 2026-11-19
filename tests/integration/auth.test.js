@@ -40,13 +40,14 @@ import { AuthService } from '../../src/services/auth.service.js';
 
 describe('Auth Endpoints Integration Tests', () => {
   describe('POST /api/v1/auth/register', () => {
-    it('should register a new user successfully and return 201', async () => {
+    it('should register a new user without issuing tokens until email is verified', async () => {
       UserRepository.findByEmail.mockResolvedValueOnce(null);
       const mockCreatedUser = {
         id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
         full_name: 'Adopter New',
         email: 'newadopter@example.com',
         role: 'user',
+        is_email_verified: false,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
@@ -61,7 +62,9 @@ describe('Auth Endpoints Integration Tests', () => {
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
       expect(res.body.data.user.email).toBe('newadopter@example.com');
-      expect(res.body.data).toHaveProperty('token');
+      expect(res.body.data.requires_verification).toBe(true);
+      expect(res.body.data).not.toHaveProperty('token');
+      expect(res.headers['set-cookie']).toBeUndefined();
     });
 
     it('should return 422 if input validation fails', async () => {
@@ -77,7 +80,7 @@ describe('Auth Endpoints Integration Tests', () => {
   });
 
   describe('POST /api/v1/auth/login', () => {
-    it('should login and return 200 with JWT token for valid credentials', async () => {
+    it('should login and return 200 with JWT token for verified user with valid credentials', async () => {
       const hashedPassword = await bcrypt.hash('secretPass123', 10);
       UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
         id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
@@ -85,6 +88,7 @@ describe('Auth Endpoints Integration Tests', () => {
         email: 'login@example.com',
         password_hash: hashedPassword,
         role: 'user',
+        is_email_verified: true,
       });
 
       const res = await request(app).post('/api/v1/auth/login').send({
@@ -101,6 +105,27 @@ describe('Auth Endpoints Integration Tests', () => {
       expect(setCookie).toBeDefined();
       expect(setCookie[0]).toContain('refresh_token=');
       expect(setCookie[0]).toContain('HttpOnly');
+    });
+
+    it('should return 403 if user email is not verified yet', async () => {
+      const hashedPassword = await bcrypt.hash('secretPass123', 10);
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
+        id: 'unverified-uuid',
+        full_name: 'Unverified Adopter',
+        email: 'unverified@example.com',
+        password_hash: hashedPassword,
+        role: 'user',
+        is_email_verified: false,
+      });
+
+      const res = await request(app).post('/api/v1/auth/login').send({
+        email: 'unverified@example.com',
+        password: 'secretPass123',
+      });
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.headers['set-cookie']).toBeUndefined();
     });
 
     it('should return 401 if credentials are invalid', async () => {
