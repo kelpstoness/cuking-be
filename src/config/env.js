@@ -47,7 +47,7 @@ export const env = {
     PORT: Number(process.env.SMTP_PORT) || 587,
     USER: process.env.SMTP_USER || '',
     PASS: process.env.SMTP_PASS || '',
-    FROM: process.env.SMTP_FROM || '"Cat Cafe Adoption" <no-reply@catcafe.com>',
+    FROM: process.env.SMTP_FROM || '"Bilik Kucing - Cat Cafe & Eatery" <no-reply@bilikkucing.com>',
   },
 };
 

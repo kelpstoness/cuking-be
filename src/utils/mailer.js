@@ -1,6 +1,14 @@
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 import { logger } from './logger.js';
+import { buildOtpEmailHtml, LOGO_CID } from '../templates/otpEmail.template.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const WHITE_LOGO_PATH = path.resolve(__dirname, '../assets/logo-white.png');
 
 let transporter = null;
 
@@ -36,25 +44,10 @@ const getTransporter = () => {
 export const sendOtpEmail = async ({ to, fullName, otp, purpose }) => {
   const isVerify = purpose === 'verify_email';
   const subject = isVerify
-    ? 'Kode OTP Verifikasi Email - Cat Cafe Adoption'
-    : 'Kode OTP Reset Password - Cat Cafe Adoption';
+    ? 'Kode OTP Verifikasi Email — Bilik Kucing'
+    : 'Kode OTP Reset Password — Bilik Kucing';
 
-  const heading = isVerify ? 'Verifikasi Alamat Email Anda' : 'Permintaan Reset Password';
-  const description = isVerify
-    ? 'Terima kasih telah mendaftar! Masukkan kode OTP 6 digit di bawah ini untuk memverifikasi email Anda:'
-    : 'Kami menerima permintaan untuk mereset password akun Anda. Masukkan kode OTP 6 digit di bawah ini:';
-
-  const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 8px;">
-      <h2 style="color: #333; margin-top: 0;">${heading}</h2>
-      <p style="color: #555;">Halo <strong>${fullName || 'Pengguna'}</strong>,</p>
-      <p style="color: #555;">${description}</p>
-      <div style="background: #f4f6f8; padding: 16px; text-align: center; border-radius: 6px; margin: 20px 0;">
-        <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #111;">${otp}</span>
-      </div>
-      <p style="color: #777; font-size: 13px;">Kode OTP ini berlaku selama <strong>10 menit</strong>. Jangan bagikan kode ini kepada siapa pun.</p>
-    </div>
-  `;
+  const html = buildOtpEmailHtml({ fullName, otp, purpose });
 
   if (env.NODE_ENV === 'test') {
     return true;
@@ -68,11 +61,22 @@ export const sendOtpEmail = async ({ to, fullName, otp, purpose }) => {
     return true;
   }
 
+  const attachments = fs.existsSync(WHITE_LOGO_PATH)
+    ? [
+        {
+          filename: 'logo-white.png',
+          path: WHITE_LOGO_PATH,
+          cid: LOGO_CID,
+        },
+      ]
+    : [];
+
   await mailTransporter.sendMail({
     from: env.SMTP.FROM,
     to,
     subject,
     html,
+    attachments,
   });
 
   logger.info(`OTP email (${purpose}) sent to ${to}`);
