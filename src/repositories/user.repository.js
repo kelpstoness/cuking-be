@@ -5,6 +5,21 @@ export class UserRepository {
     return 'users';
   }
 
+  static get defaultSelect() {
+    return [
+      'id',
+      'full_name',
+      'email',
+      'role',
+      'whatsapp_number',
+      'city_or_address',
+      'avatar_url',
+      'is_simulated',
+      'created_at',
+      'updated_at',
+    ];
+  }
+
   /**
    * Find all users with pagination
    * @param {number} limit
@@ -13,7 +28,7 @@ export class UserRepository {
   static async findAll({ limit = 10, offset = 0 } = {}) {
     const [users, totalCount] = await Promise.all([
       db(this.tableName)
-        .select('id', 'name', 'email', 'bio', 'created_at', 'updated_at')
+        .select(this.defaultSelect)
         .orderBy('created_at', 'desc')
         .limit(limit)
         .offset(offset),
@@ -27,22 +42,47 @@ export class UserRepository {
   }
 
   /**
-   * Find user by ID
-   * @param {number} id
+   * Find user by ID (excludes password_hash)
+   * @param {string} id - UUID
    */
   static async findById(id) {
     return db(this.tableName)
-      .select('id', 'name', 'email', 'bio', 'created_at', 'updated_at')
+      .select(this.defaultSelect)
       .where({ id })
       .first();
   }
 
   /**
-   * Find user by Email
+   * Find user by Email (excludes password_hash)
    * @param {string} email
    */
   static async findByEmail(email) {
-    return db(this.tableName).where({ email }).first();
+    return db(this.tableName)
+      .select(this.defaultSelect)
+      .where({ email })
+      .first();
+  }
+
+  /**
+   * Find user by Email including password_hash (internal use for authentication)
+   * @param {string} email
+   */
+  static async findByEmailWithPassword(email) {
+    return db(this.tableName)
+      .select([...this.defaultSelect, 'password_hash'])
+      .where({ email })
+      .first();
+  }
+
+  /**
+   * Find user by ID including password_hash (internal use for password change)
+   * @param {string} id
+   */
+  static async findByIdWithPassword(id) {
+    return db(this.tableName)
+      .select([...this.defaultSelect, 'password_hash'])
+      .where({ id })
+      .first();
   }
 
   /**
@@ -56,14 +96,14 @@ export class UserRepository {
         created_at: db.fn.now(),
         updated_at: db.fn.now(),
       })
-      .returning(['id', 'name', 'email', 'bio', 'created_at', 'updated_at']);
+      .returning(this.defaultSelect);
 
     return user;
   }
 
   /**
    * Update user by ID
-   * @param {number} id
+   * @param {string} id
    * @param {object} payload
    */
   static async update(id, payload) {
@@ -73,17 +113,30 @@ export class UserRepository {
         ...payload,
         updated_at: db.fn.now(),
       })
-      .returning(['id', 'name', 'email', 'bio', 'created_at', 'updated_at']);
+      .returning(this.defaultSelect);
 
     return updatedUser;
   }
 
   /**
+   * Update password hash
+   * @param {string} id
+   * @param {string} password_hash
+   */
+  static async updatePassword(id, password_hash) {
+    return db(this.tableName)
+      .where({ id })
+      .update({
+        password_hash,
+        updated_at: db.fn.now(),
+      });
+  }
+
+  /**
    * Delete user by ID
-   * @param {number} id
+   * @param {string} id
    */
   static async delete(id) {
     return db(this.tableName).where({ id }).del();
   }
 }
-

@@ -19,5 +19,18 @@ export const env = {
     PORT: Number(process.env.REDIS_PORT) || 6379,
     PASSWORD: process.env.REDIS_PASSWORD || undefined,
   },
+
+  JWT: {
+    SECRET: process.env.JWT_SECRET || 'supersecretjwtsecretkeyreplaceinproduction123!',
+    EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',
+  },
+
+  GOOGLE: {
+    CLIENT_ID: process.env.GOOGLE_CLIENT_ID || '',
+    CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || '',
+    CALLBACK_URL:
+      process.env.GOOGLE_CALLBACK_URL ||
+      'http://localhost:5000/api/v1/auth/google/callback',
+  },
 };
 

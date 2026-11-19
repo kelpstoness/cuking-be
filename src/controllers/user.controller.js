@@ -24,7 +24,7 @@ export class UserController {
   static async getById(req, res, next) {
     try {
       const { id } = req.params;
-      const user = await UserService.getUserById(Number(id));
+      const user = await UserService.getUserById(id);
       return ApiResponse.success(res, 'User retrieved successfully', user, HttpStatus.OK);
     } catch (error) {
       next(error);
@@ -49,7 +49,7 @@ export class UserController {
   static async update(req, res, next) {
     try {
       const { id } = req.params;
-      const updatedUser = await UserService.updateUser(Number(id), req.body);
+      const updatedUser = await UserService.updateUser(id, req.body);
       return ApiResponse.success(res, 'User updated successfully', updatedUser, HttpStatus.OK);
     } catch (error) {
       next(error);
@@ -62,7 +62,7 @@ export class UserController {
   static async delete(req, res, next) {
     try {
       const { id } = req.params;
-      await UserService.deleteUser(Number(id));
+      await UserService.deleteUser(id);
       return ApiResponse.success(res, 'User deleted successfully', null, HttpStatus.OK);
     } catch (error) {
       next(error);
