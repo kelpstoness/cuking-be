@@ -32,13 +32,6 @@ export const googleAuthSchema = z.object({
   id_token: z.string({ required_error: 'Google ID token is required' }).min(1),
 });
 
-export const updateProfileSchema = z.object({
-  full_name: z.string().min(2).max(150).optional(),
-  whatsapp_number: z.string().max(30).optional(),
-  city_or_address: z.string().optional(),
-  avatar_url: z.string().url('Avatar URL must be a valid URL').optional().or(z.literal('')),
-});
-
 export const changePasswordSchema = z.object({
   old_password: z.string({ required_error: 'Old password is required' }).min(1),
   new_password: z

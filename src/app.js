@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
 import routes from './routes/index.js';
 import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
@@ -23,9 +24,10 @@ app.use(
   })
 );
 
-// Body Parsers
+// Body & Cookie Parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // HTTP Request Logger
 const morganStream = {

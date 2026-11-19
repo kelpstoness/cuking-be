@@ -1,8 +1,66 @@
 import { UserService } from '../services/user.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
+import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 
 export class UserController {
+  /**
+   * GET /api/v1/users/me
+   */
+  static async getMe(req, res, next) {
+    try {
+      return ApiResponse.success(
+        res,
+        'User profile retrieved successfully',
+        req.user,
+        HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * PUT /api/v1/users/me
+   */
+  static async updateProfile(req, res, next) {
+    try {
+      const updatedUser = await UserService.updateProfile(req.user.id, req.body);
+      return ApiResponse.success(
+        res,
+        'Profile updated successfully',
+        updatedUser,
+        HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * PUT /api/v1/users/me/avatar
+   */
+  static async updateAvatar(req, res, next) {
+    try {
+      if (!req.file) {
+        throw new AppError(
+          'Avatar image file is required (field name: avatar)',
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      const updatedUser = await UserService.updateAvatar(req.user.id, req.file.buffer);
+      return ApiResponse.success(
+        res,
+        'Avatar updated successfully',
+        updatedUser,
+        HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
   /**
    * GET /api/v1/users
    */

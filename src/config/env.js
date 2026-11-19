@@ -22,7 +22,10 @@ export const env = {
 
   JWT: {
     SECRET: process.env.JWT_SECRET || 'supersecretjwtsecretkeyreplaceinproduction123!',
-    EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',
+    EXPIRES_IN: process.env.JWT_EXPIRES_IN || '15m',
+    REFRESH_SECRET:
+      process.env.JWT_REFRESH_SECRET || 'supersecretrefreshsecretkeyreplaceinproduction456!',
+    REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
 
   GOOGLE: {
@@ -31,6 +34,12 @@ export const env = {
     CALLBACK_URL:
       process.env.GOOGLE_CALLBACK_URL ||
       'http://localhost:5000/api/v1/auth/google/callback',
+  },
+
+  CLOUDINARY: {
+    CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || '',
+    API_KEY: process.env.CLOUDINARY_API_KEY || '',
+    API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
   },
 };
 

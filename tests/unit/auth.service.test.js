@@ -12,6 +12,7 @@ vi.mock('../../src/config/redis.js', () => ({
     get: vi.fn(),
     set: vi.fn(),
     del: vi.fn(),
+    scan: vi.fn().mockResolvedValue(['0', []]),
   },
 }));
 
@@ -186,6 +187,45 @@ describe('AuthService Unit Tests', () => {
 
       expect(UserRepository.updatePassword).toHaveBeenCalled();
       expect(result).toBe(true);
+    });
+  });
+
+  describe('refreshAccessToken (Rotation & Reuse Detection)', () => {
+    it('should throw 401 if refresh token is missing', async () => {
+      await expect(AuthService.refreshAccessToken(undefined)).rejects.toThrow(AppError);
+    });
+
+    it('should rotate refresh token and issue new access token when valid', async () => {
+      const initialRefresh = await AuthService.generateRefreshToken('uuid-rot-1');
+      redis.get.mockResolvedValueOnce('valid');
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'uuid-rot-1',
+        full_name: 'Rot User',
+        email: 'rot@example.com',
+        role: 'user',
+      });
+
+      const result = await AuthService.refreshAccessToken(initialRefresh);
+
+      expect(redis.del).toHaveBeenCalledTimes(1); // Old token consumed
+      expect(redis.set).toHaveBeenCalledTimes(2); // Initial + rotated token stored
+      expect(typeof result.token).toBe('string');
+      expect(typeof result.refreshToken).toBe('string');
+      expect(result.refreshToken).not.toBe(initialRefresh);
+    });
+
+    it('should detect refresh token reuse and revoke all user sessions', async () => {
+      const stolenRefresh = await AuthService.generateRefreshToken('uuid-reuse-1');
+      // Simulate token already consumed (missing in Redis)
+      redis.get.mockResolvedValueOnce(null);
+      redis.scan.mockResolvedValueOnce(['0', ['rt:uuid-reuse-1:other-device-jti']]);
+
+      await expect(AuthService.refreshAccessToken(stolenRefresh)).rejects.toThrow(
+        /reuse detected/i
+      );
+
+      expect(redis.scan).toHaveBeenCalled();
+      expect(redis.del).toHaveBeenCalledWith('rt:uuid-reuse-1:other-device-jti');
     });
   });
 });

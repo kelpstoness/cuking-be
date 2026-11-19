@@ -18,6 +18,7 @@ vi.mock('../../src/config/redis.js', () => ({
     get: vi.fn().mockResolvedValue(null),
     set: vi.fn().mockResolvedValue('OK'),
     del: vi.fn().mockResolvedValue(1),
+    scan: vi.fn().mockResolvedValue(['0', []]),
     call: vi.fn().mockResolvedValue([1, 1]),
     quit: vi.fn(),
   },
@@ -25,6 +26,13 @@ vi.mock('../../src/config/redis.js', () => ({
 }));
 
 vi.mock('../../src/repositories/user.repository.js');
+vi.mock('../../src/config/cloudinary.js', () => ({
+  uploadImageBuffer: vi.fn().mockResolvedValue({
+    url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/avatars/test.webp',
+    public_id: 'cat-cafe/avatars/test',
+  }),
+  deleteImageByUrl: vi.fn().mockResolvedValue(true),
+}));
 
 import { UserRepository } from '../../src/repositories/user.repository.js';
 import app from '../../src/app.js';
@@ -87,7 +95,12 @@ describe('Auth Endpoints Integration Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data).toHaveProperty('token');
+      expect(res.body.data).not.toHaveProperty('refreshToken');
       expect(res.body.data.user.email).toBe('login@example.com');
+      const setCookie = res.headers['set-cookie'];
+      expect(setCookie).toBeDefined();
+      expect(setCookie[0]).toContain('refresh_token=');
+      expect(setCookie[0]).toContain('HttpOnly');
     });
 
     it('should return 401 if credentials are invalid', async () => {
@@ -120,6 +133,7 @@ describe('Auth Endpoints Integration Tests', () => {
           role: 'user',
         },
         token: 'mocked-google-jwt-token',
+        refreshToken: 'mocked-google-refresh-token',
         is_new_user: true,
       });
 
@@ -131,6 +145,39 @@ describe('Auth Endpoints Integration Tests', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.user.role).toBe('user');
       expect(res.body.data).toHaveProperty('token');
+      expect(res.headers['set-cookie'][0]).toContain('refresh_token=');
+    });
+  });
+
+  describe('POST /api/v1/auth/refresh', () => {
+    it('should return 401 when refresh_token cookie is missing', async () => {
+      const res = await request(app).post('/api/v1/auth/refresh');
+
+      expect(res.status).toBe(401);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should rotate refresh_token cookie and return a new access token', async () => {
+      vi.spyOn(AuthService, 'refreshAccessToken').mockResolvedValueOnce({
+        user: {
+          id: 'refresh-user-uuid',
+          full_name: 'Refreshed User',
+          email: 'refresh@example.com',
+          role: 'user',
+        },
+        token: 'new-access-jwt-token',
+        refreshToken: 'new-rotated-refresh-token',
+      });
+
+      const res = await request(app)
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', ['refresh_token=old-valid-refresh-token']);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.token).toBe('new-access-jwt-token');
+      expect(res.headers['set-cookie'][0]).toContain('refresh_token=new-rotated-refresh-token');
+      expect(res.headers['set-cookie'][0]).toContain('HttpOnly');
     });
   });
 
@@ -187,6 +234,80 @@ describe('Auth Endpoints Integration Tests', () => {
 
       expect(res.status).toBe(403);
       expect(res.body.success).toBe(false);
+    });
+  });
+
+  describe('PUT /api/v1/users/me/avatar', () => {
+    const validToken = AuthService.generateToken({
+      id: 'avatar-user-uuid',
+      email: 'avatar@example.com',
+      role: 'user',
+    });
+
+    it('should return 400 when no avatar file is attached', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'avatar-user-uuid',
+        full_name: 'Avatar User',
+        email: 'avatar@example.com',
+        role: 'user',
+      });
+
+      const res = await request(app)
+        .put('/api/v1/users/me/avatar')
+        .set('Authorization', `Bearer ${validToken}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should return 400 when an unsupported file type is uploaded', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'avatar-user-uuid',
+        full_name: 'Avatar User',
+        email: 'avatar@example.com',
+        role: 'user',
+      });
+
+      const res = await request(app)
+        .put('/api/v1/users/me/avatar')
+        .set('Authorization', `Bearer ${validToken}`)
+        .attach('avatar', Buffer.from('plain text'), {
+          filename: 'note.txt',
+          contentType: 'text/plain',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should upload avatar and return 200 with updated user profile', async () => {
+      const mockUser = {
+        id: 'avatar-user-uuid',
+        full_name: 'Avatar User',
+        email: 'avatar@example.com',
+        role: 'user',
+        avatar_url: null,
+      };
+      // Called once by authenticate middleware, once by UserService.updateAvatar
+      UserRepository.findById.mockResolvedValueOnce(mockUser).mockResolvedValueOnce(mockUser);
+      UserRepository.update.mockResolvedValueOnce({
+        ...mockUser,
+        avatar_url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/avatars/test.webp',
+      });
+
+      const res = await request(app)
+        .put('/api/v1/users/me/avatar')
+        .set('Authorization', `Bearer ${validToken}`)
+        .attach('avatar', Buffer.from('fake-png-content'), {
+          filename: 'avatar.png',
+          contentType: 'image/png',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.avatar_url).toBe(
+        'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/avatars/test.webp'
+      );
     });
   });
 });

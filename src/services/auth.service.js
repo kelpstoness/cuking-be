@@ -1,28 +1,93 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import { UserRepository } from '../repositories/user.repository.js';
 import { env } from '../config/env.js';
 import { redis } from '../config/redis.js';
+import { REFRESH_TOKEN_TTL_SECONDS } from '../utils/cookie.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
 
 const USER_CACHE_PREFIX = 'user:profile:';
 const TOKEN_BLACKLIST_PREFIX = 'token:blacklist:';
+const REFRESH_TOKEN_PREFIX = 'rt:';
 const USER_CACHE_TTL = 300; // 5 minutes
 
 export const googleClient = new OAuth2Client(env.GOOGLE.CLIENT_ID);
 
 export class AuthService {
   /**
-   * Generate JWT Token
+   * Generate short-lived Access JWT Token
    * @param {object} payload
    */
   static generateToken(payload) {
     return jwt.sign(payload, env.JWT.SECRET, {
       expiresIn: env.JWT.EXPIRES_IN,
     });
+  }
+
+  /**
+   * Generate long-lived Refresh JWT Token and store its JTI in Redis
+   * @param {string} userId
+   */
+  static async generateRefreshToken(userId) {
+    const jti = crypto.randomUUID();
+    const refreshToken = jwt.sign({ id: userId, jti }, env.JWT.REFRESH_SECRET, {
+      expiresIn: env.JWT.REFRESH_EXPIRES_IN,
+    });
+
+    const redisKey = `${REFRESH_TOKEN_PREFIX}${userId}:${jti}`;
+    try {
+      if (redis.status === 'ready') {
+        await redis.set(redisKey, 'valid', 'EX', REFRESH_TOKEN_TTL_SECONDS);
+      }
+    } catch (err) {
+      logger.warn(`Redis set refresh token error: ${err.message}`);
+    }
+
+    return refreshToken;
+  }
+
+  /**
+   * Revoke a single refresh token in Redis
+   * @param {string} userId
+   * @param {string} jti
+   */
+  static async revokeRefreshToken(userId, jti) {
+    try {
+      if (redis.status === 'ready') {
+        await redis.del(`${REFRESH_TOKEN_PREFIX}${userId}:${jti}`);
+      }
+    } catch (err) {
+      logger.warn(`Redis del refresh token error: ${err.message}`);
+    }
+  }
+
+  /**
+   * Revoke ALL refresh tokens for a user (used on reuse detection & password change)
+   * Uses non-blocking Redis SCAN
+   * @param {string} userId
+   */
+  static async revokeAllUserRefreshTokens(userId) {
+    try {
+      if (redis.status !== 'ready' || typeof redis.scan !== 'function') {
+        return;
+      }
+
+      const pattern = `${REFRESH_TOKEN_PREFIX}${userId}:*`;
+      let cursor = '0';
+      do {
+        const [nextCursor, keys] = await redis.scan(cursor, 'MATCH', pattern, 'COUNT', 100);
+        cursor = nextCursor;
+        if (keys.length > 0) {
+          await redis.del(...keys);
+        }
+      } while (cursor !== '0');
+    } catch (err) {
+      logger.warn(`Redis revoke all refresh tokens error: ${err.message}`);
+    }
   }
 
   /**
@@ -49,8 +114,9 @@ export class AuthService {
       email: user.email,
       role: user.role,
     });
+    const refreshToken = await this.generateRefreshToken(user.id);
 
-    return { user, token };
+    return { user, token, refreshToken };
   }
 
   /**
@@ -84,8 +150,9 @@ export class AuthService {
       email: safeUser.email,
       role: safeUser.role,
     });
+    const refreshToken = await this.generateRefreshToken(safeUser.id);
 
-    return { user: safeUser, token };
+    return { user: safeUser, token, refreshToken };
   }
 
   /**
@@ -107,7 +174,10 @@ export class AuthService {
     }
 
     if (!payload || !payload.email) {
-      throw new AppError('Google token does not contain a valid email address', HttpStatus.BAD_REQUEST);
+      throw new AppError(
+        'Google token does not contain a valid email address',
+        HttpStatus.BAD_REQUEST
+      );
     }
 
     const { email, name, picture } = payload;
@@ -125,11 +195,8 @@ export class AuthService {
         is_simulated: false,
       });
       isNewUser = true;
-    } else {
-      // If user exists and doesn't have an avatar, update avatar from Google
-      if (!user.avatar_url && picture) {
-        user = await UserRepository.update(user.id, { avatar_url: picture });
-      }
+    } else if (!user.avatar_url && picture) {
+      user = await UserRepository.update(user.id, { avatar_url: picture });
     }
 
     const token = this.generateToken({
@@ -137,8 +204,70 @@ export class AuthService {
       email: user.email,
       role: user.role,
     });
+    const refreshToken = await this.generateRefreshToken(user.id);
 
-    return { user, token, is_new_user: isNewUser };
+    return { user, token, refreshToken, is_new_user: isNewUser };
+  }
+
+  /**
+   * Rotate refresh token and issue a fresh access token + refresh token pair.
+   * Implements Refresh Token Reuse Detection: if a cryptographically valid
+   * refresh token is missing from Redis (already rotated/used), all sessions
+   * for that user are immediately revoked.
+   * @param {string} incomingRefreshToken
+   */
+  static async refreshAccessToken(incomingRefreshToken) {
+    if (!incomingRefreshToken) {
+      throw new AppError('Refresh token is missing', HttpStatus.UNAUTHORIZED);
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(incomingRefreshToken, env.JWT.REFRESH_SECRET);
+    } catch (err) {
+      if (err instanceof jwt.TokenExpiredError) {
+        throw new AppError('Refresh token has expired. Please login again.', HttpStatus.UNAUTHORIZED);
+      }
+      throw new AppError('Invalid refresh token', HttpStatus.UNAUTHORIZED);
+    }
+
+    const { id: userId, jti } = decoded;
+    if (!userId || !jti) {
+      throw new AppError('Invalid refresh token payload', HttpStatus.UNAUTHORIZED);
+    }
+
+    // Check Redis store for rotation & reuse detection
+    if (redis.status === 'ready') {
+      const redisKey = `${REFRESH_TOKEN_PREFIX}${userId}:${jti}`;
+      const stored = await redis.get(redisKey);
+
+      if (!stored) {
+        // Reuse detection: valid signature but already consumed -> revoke all sessions!
+        logger.warn(`Refresh token reuse detected for user ${userId}. Revoking all sessions.`);
+        await this.revokeAllUserRefreshTokens(userId);
+        throw new AppError(
+          'Refresh token reuse detected. All sessions have been revoked. Please login again.',
+          HttpStatus.UNAUTHORIZED
+        );
+      }
+
+      // Consume old refresh token (Rotation)
+      await redis.del(redisKey);
+    }
+
+    const user = await UserRepository.findById(userId);
+    if (!user) {
+      throw new AppError('User no longer exists', HttpStatus.UNAUTHORIZED);
+    }
+
+    const token = this.generateToken({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
+    const newRefreshToken = await this.generateRefreshToken(user.id);
+
+    return { user, token, refreshToken: newRefreshToken };
   }
 
   /**
@@ -176,32 +305,7 @@ export class AuthService {
   }
 
   /**
-   * Update profile
-   * @param {string} userId
-   * @param {object} profileData
-   */
-  static async updateProfile(userId, profileData) {
-    const user = await UserRepository.findById(userId);
-    if (!user) {
-      throw new AppError('User not found', HttpStatus.NOT_FOUND);
-    }
-
-    const updated = await UserRepository.update(userId, profileData);
-
-    // Invalidate Redis Cache
-    try {
-      if (redis.status === 'ready') {
-        await redis.del(`${USER_CACHE_PREFIX}${userId}`);
-      }
-    } catch (err) {
-      logger.warn(`Redis del profile error: ${err.message}`);
-    }
-
-    return updated;
-  }
-
-  /**
-   * Change user password
+   * Change user password and revoke all active refresh sessions
    * @param {string} userId
    * @param {string} oldPassword
    * @param {string} newPassword
@@ -226,32 +330,50 @@ export class AuthService {
 
     const newPasswordHash = await bcrypt.hash(newPassword, 10);
     await UserRepository.updatePassword(userId, newPasswordHash);
+    await this.revokeAllUserRefreshTokens(userId);
 
     return true;
   }
 
   /**
-   * Logout user and blacklist current token in Redis
-   * @param {string} token
+   * Logout user: blacklist access token and revoke current refresh token in Redis
+   * @param {string} accessToken
+   * @param {string} [refreshToken]
    */
-  static async logout(token) {
+  static async logout(accessToken, refreshToken) {
     try {
-      const decoded = jwt.decode(token);
+      const decoded = jwt.decode(accessToken);
       if (decoded && decoded.exp) {
         const remainingSeconds = Math.max(1, decoded.exp - Math.floor(Date.now() / 1000));
         if (redis.status === 'ready') {
-          await redis.set(`${TOKEN_BLACKLIST_PREFIX}${token}`, 'blacklisted', 'EX', remainingSeconds);
+          await redis.set(
+            `${TOKEN_BLACKLIST_PREFIX}${accessToken}`,
+            'blacklisted',
+            'EX',
+            remainingSeconds
+          );
         }
       }
     } catch (err) {
       logger.warn(`Redis blacklist token error: ${err.message}`);
     }
 
+    if (refreshToken) {
+      try {
+        const decodedRefresh = jwt.verify(refreshToken, env.JWT.REFRESH_SECRET);
+        if (decodedRefresh?.id && decodedRefresh?.jti) {
+          await this.revokeRefreshToken(decodedRefresh.id, decodedRefresh.jti);
+        }
+      } catch {
+        // Ignore expired/invalid refresh token on logout
+      }
+    }
+
     return true;
   }
 
   /**
-   * Check if token is blacklisted
+   * Check if access token is blacklisted
    * @param {string} token
    */
   static async isTokenBlacklisted(token) {

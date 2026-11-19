@@ -27,6 +27,13 @@ export const updateUserSchema = z.object({
   avatar_url: z.string().url().optional().or(z.literal('')),
 });
 
+export const updateProfileSchema = z.object({
+  full_name: z.string().min(2).max(150).optional(),
+  whatsapp_number: z.string().max(30).optional(),
+  city_or_address: z.string().optional(),
+  avatar_url: z.string().url('Avatar URL must be a valid URL').optional().or(z.literal('')),
+});
+
 export const userIdParamSchema = z.object({
   id: z.string().uuid('User ID must be a valid UUID'),
 });

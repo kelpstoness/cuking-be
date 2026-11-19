@@ -196,17 +196,23 @@ Semua endpoint diawali dengan prefix `/api/v1`.
       "id_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
     }
     ```
-  - Response: Mengembalikan profil user dan JWT token untuk akses ke sistem.
+  - Response: Mengembalikan profil user, short-lived access token (`15m`), dan mengeset `refresh_token` (`7d`) via `HttpOnly` cookie.
+- **`POST /api/v1/auth/refresh`** *(Cookie: `refresh_token`)*
+  - Menukar `refresh_token` (HttpOnly cookie) dengan Access Token baru + merotasi Refresh Token di Redis (*Refresh Token Rotation + Reuse Detection*).
 - **`GET /api/v1/auth/me`** *(Header: `Authorization: Bearer <token>`)*
-  - Mengambil data profil user yang sedang login.
-- **`PUT /api/v1/auth/profile`** *(Header: `Authorization: Bearer <token>`)*
-  - Memperbarui data profil (nama, whatsapp, alamat, avatar).
+  - Mengecek sesi & profil user yang sedang login.
 - **`PUT /api/v1/auth/change-password`** *(Header: `Authorization: Bearer <token>`)*
   - Mengubah password user (`old_password`, `new_password`).
 - **`POST /api/v1/auth/logout`** *(Header: `Authorization: Bearer <token>`)*
   - Menghapus sesi dan memasukkan token ke blacklist Redis.
 
-### 3. User Management (`/api/v1/users`) - Protected & RBAC
+### 3. User Profile & Management (`/api/v1/users`) - Protected & RBAC
+- **`GET /api/v1/users/me`** *(Authenticated)*
+  - Mengambil profil user yang sedang login.
+- **`PUT /api/v1/users/me`** *(Authenticated)*
+  - Memperbarui profil diri sendiri (`full_name`, `whatsapp_number`, `city_or_address`, `avatar_url`).
+- **`PUT /api/v1/users/me/avatar`** *(Authenticated, Body: `form-data` key `avatar`)*
+  - Upload foto avatar ke Cloudinary (maks 2MB, format JPEG/PNG/WebP/GIF, otomatis crop 500x500 & hapus foto lama di Cloudinary).
 - **`GET /api/v1/users`** *(Admin only)*
   - Mengambil daftar user berhalaman (paginated).
 - **`GET /api/v1/users/:id`** *(Authenticated)*
