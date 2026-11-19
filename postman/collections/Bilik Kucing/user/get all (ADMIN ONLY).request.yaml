@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/users"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 1000
