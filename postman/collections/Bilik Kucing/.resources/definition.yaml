@@ -5,3 +5,4 @@ variables:
   CUKING_TOKEN: ""
   CUKING_ADMIN: ""
   ID_USER: ""
+  ID_SHELTER: ""

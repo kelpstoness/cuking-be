@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/shelters/{{ID_SHELTER}}/photo"
+method: PUT
+body:
+  type: formdata
+  content:
+    - type: file
+      key: photo
+      src:
+        - /F:/belajar 2.0/Season 7/Asah/Capstone/WhatsApp Image 2026-11-11 at 15.18.45.jpeg
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5000
