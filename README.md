@@ -312,6 +312,20 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`PUT /api/v1/users/:id`** *(Authenticated)* — Mengupdate data user berdasarkan UUID & invalidasi cache Redis.
 - **`DELETE /api/v1/users/:id`** *(Admin only)* — Menghapus user berdasarkan UUID & invalidasi cache Redis.
 
+### 4. Partner Shelters (`/api/v1/shelters`) — Public Read & Admin CRUD
+- **`GET /api/v1/shelters?page=1&limit=10&is_active=true&search=bandung`** *(Public)*
+  - Mengambil daftar shelter partner berhalaman (mendukung filter `is_active` dan pencarian nama `search`).
+- **`GET /api/v1/shelters/:id`** *(Public)*
+  - Mengambil detail shelter berdasarkan UUID (menggunakan *Redis Cache-Aside*).
+- **`POST /api/v1/shelters`** *(Admin only — mendukung JSON atau `multipart/form-data` dengan file `photo`)*
+  - Menambahkan shelter partner baru (`name`, `story`, `contact_info`, `is_active`, opsional `photo` / `photo_url`).
+- **`PUT /api/v1/shelters/:id`** *(Admin only — mendukung JSON atau `multipart/form-data` dengan file `photo`)*
+  - Memperbarui data shelter, menghapus foto lama di Cloudinary jika diganti, dan menginvalidasi cache Redis.
+- **`PUT /api/v1/shelters/:id/photo`** *(Admin only — `form-data` key `photo`)*
+  - Upload/ganti foto shelter ke Cloudinary (maks 3MB, JPEG/PNG/WebP/GIF).
+- **`DELETE /api/v1/shelters/:id`** *(Admin only)*
+  - Menghapus shelter, membersihkan foto di Cloudinary, dan menginvalidasi cache Redis.
+
 ---
 
 ## 📦 Standar Response API
