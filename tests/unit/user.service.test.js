@@ -2,9 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { UserService } from '../../src/services/user.service.js';
 import { UserRepository } from '../../src/repositories/user.repository.js';
 import { redis } from '../../src/config/redis.js';
+import { uploadImageBuffer, deleteImageByUrl } from '../../src/config/cloudinary.js';
 import { AppError } from '../../src/utils/appError.js';
 
 vi.mock('../../src/repositories/user.repository.js');
+vi.mock('../../src/config/cloudinary.js', () => ({
+  uploadImageBuffer: vi.fn(),
+  deleteImageByUrl: vi.fn(),
+}));
 vi.mock('../../src/config/redis.js', () => ({
   redis: {
     status: 'ready',
@@ -68,6 +73,34 @@ describe('UserService Unit Tests', () => {
 
       const result = await UserService.createUser({ name: 'New User', email: 'new@example.com' });
       expect(result).toEqual(newUser);
+    });
+  });
+
+  describe('updateAvatar', () => {
+    it('should upload avatar to Cloudinary, update DB, delete old avatar, and invalidate cache', async () => {
+      const oldAvatar = 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/avatars/old.webp';
+      const newAvatar = 'https://res.cloudinary.com/demo/image/upload/v2/cat-cafe/avatars/new.webp';
+
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'uuid-1',
+        full_name: 'User One',
+        avatar_url: oldAvatar,
+      });
+      uploadImageBuffer.mockResolvedValueOnce({ url: newAvatar, public_id: 'cat-cafe/avatars/new' });
+      UserRepository.update.mockResolvedValueOnce({
+        id: 'uuid-1',
+        full_name: 'User One',
+        avatar_url: newAvatar,
+      });
+
+      const fakeBuffer = Buffer.from('fake-image-bytes');
+      const result = await UserService.updateAvatar('uuid-1', fakeBuffer);
+
+      expect(uploadImageBuffer).toHaveBeenCalledWith(fakeBuffer, expect.objectContaining({ folder: 'cat-cafe/avatars' }));
+      expect(UserRepository.update).toHaveBeenCalledWith('uuid-1', { avatar_url: newAvatar });
+      expect(deleteImageByUrl).toHaveBeenCalledWith(oldAvatar);
+      expect(redis.del).toHaveBeenCalledWith('user:profile:uuid-1');
+      expect(result.avatar_url).toBe(newAvatar);
     });
   });
 });

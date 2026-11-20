@@ -32,15 +32,30 @@ export const googleAuthSchema = z.object({
   id_token: z.string({ required_error: 'Google ID token is required' }).min(1),
 });
 
-export const updateProfileSchema = z.object({
-  full_name: z.string().min(2).max(150).optional(),
-  whatsapp_number: z.string().max(30).optional(),
-  city_or_address: z.string().optional(),
-  avatar_url: z.string().url('Avatar URL must be a valid URL').optional().or(z.literal('')),
-});
-
 export const changePasswordSchema = z.object({
   old_password: z.string({ required_error: 'Old password is required' }).min(1),
+  new_password: z
+    .string({ required_error: 'New password is required' })
+    .min(6, 'New password must be at least 6 characters')
+    .max(100),
+});
+
+export const verifyEmailSchema = z.object({
+  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+  otp: z
+    .string({ required_error: 'OTP is required' })
+    .regex(/^\d{6}$/, 'OTP must be a 6-digit number'),
+});
+
+export const emailOnlySchema = z.object({
+  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+  otp: z
+    .string({ required_error: 'OTP is required' })
+    .regex(/^\d{6}$/, 'OTP must be a 6-digit number'),
   new_password: z
     .string({ required_error: 'New password is required' })
     .min(6, 'New password must be at least 6 characters')

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}"
+method: GET
+order: 4000

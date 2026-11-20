@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/auth/logout"
+method: POST
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 8000

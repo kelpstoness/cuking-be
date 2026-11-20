@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { UserRepository } from '../repositories/user.repository.js';
 import { redis } from '../config/redis.js';
+import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
@@ -80,6 +81,7 @@ export class UserService {
     return UserRepository.create({
       ...rest,
       password_hash,
+      is_email_verified: true,
       is_simulated: false,
     });
   }
@@ -106,6 +108,69 @@ export class UserService {
     try {
       if (redis.status === 'ready') {
         await redis.del(`${CACHE_KEY_PREFIX}${id}`);
+      }
+    } catch (err) {
+      logger.warn(`Redis del error: ${err.message}`);
+    }
+
+    return updated;
+  }
+
+  /**
+   * Update authenticated user's own profile and invalidate cache
+   * @param {string} userId
+   * @param {object} profileData
+   */
+  static async updateProfile(userId, profileData) {
+    const user = await UserRepository.findById(userId);
+    if (!user) {
+      throw new AppError('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    const updated = await UserRepository.update(userId, profileData);
+
+    try {
+      if (redis.status === 'ready') {
+        await redis.del(`${CACHE_KEY_PREFIX}${userId}`);
+      }
+    } catch (err) {
+      logger.warn(`Redis del error: ${err.message}`);
+    }
+
+    return updated;
+  }
+
+  /**
+   * Upload and update user avatar via Cloudinary
+   * Automatically deletes previous Cloudinary avatar and invalidates Redis cache
+   * @param {string} userId
+   * @param {Buffer} fileBuffer
+   */
+  static async updateAvatar(userId, fileBuffer) {
+    const user = await UserRepository.findById(userId);
+    if (!user) {
+      throw new AppError('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    const oldAvatarUrl = user.avatar_url;
+
+    const { url } = await uploadImageBuffer(fileBuffer, {
+      folder: 'cat-cafe/avatars',
+      transformation: [
+        { width: 500, height: 500, crop: 'fill', gravity: 'face' },
+        { quality: 'auto' },
+      ],
+    });
+
+    const updated = await UserRepository.update(userId, { avatar_url: url });
+
+    if (oldAvatarUrl) {
+      await deleteImageByUrl(oldAvatarUrl);
+    }
+
+    try {
+      if (redis.status === 'ready') {
+        await redis.del(`${CACHE_KEY_PREFIX}${userId}`);
       }
     } catch (err) {
       logger.warn(`Redis del error: ${err.message}`);

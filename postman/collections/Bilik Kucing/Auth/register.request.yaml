@@ -1,0 +1,51 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/auth/register"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \      \"full_name\": \"Danen\",\r
+
+    \      \"email\": \"pr.endra48@gmail.com\",\r
+
+    \      \"password\": \"password123\",\r
+
+    \      \"whatsapp_number\": \"081234567890\",\r
+
+    \      \"city_or_address\": \"Jakarta\"\r
+
+    \    }"
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 200) {\r
+
+      \    const res = pm.response.json();\r
+
+      \    const token = res?.data?.token;\r
+
+      \    const role = res?.data?.user?.role;\r
+
+      \r
+
+      \    if (token) {\r
+
+      \        if (role === \"admin\") {\r
+
+      \            pm.environment.set(\"CUKING_ADMIN\", token);\r
+
+      \            console.log(\"Token disimpan ke CUKING_ADMIN\");\r
+
+      \        } else if (role === \"user\") {\r
+
+      \            pm.environment.set(\"CUKING_TOKEN\", token);\r
+
+      \            console.log(\"Token disimpan ke CUKING_TOKEN\");\r
+
+      \        }\r
+
+      \    }\r
+
+      }"
+    language: text/javascript
+order: 1000

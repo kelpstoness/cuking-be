@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/users/me/avatar"
+method: PUT
+body:
+  type: formdata
+  content:
+    - type: file
+      key: avatar
+      src:
+        - /F:/belajar 2.0/Season 7/Asah/Capstone/WhatsApp Image 2026-11-11 at 15.18.45.jpeg
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 5000

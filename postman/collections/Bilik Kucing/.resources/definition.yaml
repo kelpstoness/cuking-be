@@ -1,0 +1,7 @@
+$kind: collection
+description: ""
+variables:
+  LOCAL_BILIK: ""
+  CUKING_TOKEN: ""
+  CUKING_ADMIN: ""
+  ID_USER: ""

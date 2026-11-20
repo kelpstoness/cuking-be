@@ -25,13 +25,13 @@ redis.on('error', (err) => {
 
 export const checkRedisConnection = async () => {
   try {
-    if (redis.status !== 'ready') {
+    if (redis.status === 'wait') {
       await redis.connect();
     }
     const pong = await redis.ping();
     return pong === 'PONG';
   } catch (error) {
-    logger.error('Redis connection check failed:', error.message);
+    logger.error(`Redis connection check failed: ${error.message}`);
     return false;
   }
 };

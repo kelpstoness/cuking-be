@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/users/{{ID_USER}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 200) {\r
+
+      \    const res = pm.response.json();\r
+
+      \    const token = res?.data?.token;\r
+
+      \    const role = res?.data?.user?.role;\r
+
+      \r
+
+      \    if (token) {\r
+
+      \        if (role === \"admin\") {\r
+
+      \            pm.environment.set(\"CUKING_ADMIN\", token);\r
+
+      \            console.log(\"Token disimpan ke CUKING_ADMIN\");\r
+
+      \        } else if (role === \"user\") {\r
+
+      \            pm.environment.set(\"CUKING_TOKEN\", token);\r
+
+      \            console.log(\"Token disimpan ke CUKING_TOKEN\");\r
+
+      \        }\r
+
+      \    }\r
+
+      }"
+    language: text/javascript
+order: 7000

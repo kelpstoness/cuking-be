@@ -14,7 +14,7 @@ export const checkDbConnection = async () => {
     logger.info('Database connection established successfully');
     return true;
   } catch (error) {
-    logger.error('Database connection failed:', error.message);
+    logger.error(`Database connection failed: ${error.message}`);
     return false;
   }
 };

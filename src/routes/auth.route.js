@@ -7,8 +7,10 @@ import {
   registerSchema,
   loginSchema,
   googleAuthSchema,
-  updateProfileSchema,
   changePasswordSchema,
+  verifyEmailSchema,
+  emailOnlySchema,
+  resetPasswordSchema,
 } from '../validations/auth.validation.js';
 
 const router = Router();
@@ -17,10 +19,31 @@ const router = Router();
 router.post('/register', authLimiter, validate(registerSchema, 'body'), AuthController.register);
 router.post('/login', authLimiter, validate(loginSchema, 'body'), AuthController.login);
 router.post('/google', authLimiter, validate(googleAuthSchema, 'body'), AuthController.googleLogin);
+router.post('/refresh', AuthController.refresh);
 
-// Protected routes (Requires valid JWT Bearer token)
+// Email Verification & Password Reset via 6-digit OTP
+router.post('/verify-email', authLimiter, validate(verifyEmailSchema, 'body'), AuthController.verifyEmail);
+router.post(
+  '/resend-verification',
+  authLimiter,
+  validate(emailOnlySchema, 'body'),
+  AuthController.resendVerification
+);
+router.post(
+  '/forgot-password',
+  authLimiter,
+  validate(emailOnlySchema, 'body'),
+  AuthController.forgotPassword
+);
+router.post(
+  '/reset-password',
+  authLimiter,
+  validate(resetPasswordSchema, 'body'),
+  AuthController.resetPassword
+);
+
+// Protected auth routes (Requires valid JWT Bearer token)
 router.get('/me', authenticate, AuthController.getMe);
-router.put('/profile', authenticate, validate(updateProfileSchema, 'body'), AuthController.updateProfile);
 router.put(
   '/change-password',
   authenticate,

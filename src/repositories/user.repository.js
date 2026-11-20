@@ -14,6 +14,7 @@ export class UserRepository {
       'whatsapp_number',
       'city_or_address',
       'avatar_url',
+      'is_email_verified',
       'is_simulated',
       'created_at',
       'updated_at',
