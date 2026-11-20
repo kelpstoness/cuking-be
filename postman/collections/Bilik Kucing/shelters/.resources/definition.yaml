@@ -1,2 +1,17 @@
 $kind: collection
+description: |-
+  # Partner Shelters (`/api/v1/shelters`)
+
+  Modul pengelolaan data shelter partner tempat asal kucing-kucing yang dirawat dan siap diadopsi di **Bilik Kucing**.
+
+  ## Hak Akses & Fitur
+  - **Publik (`GET /shelters` & `GET /shelters/:id`)**:
+    - Mendukung pagination (`?page=1&limit=10`), filter status aktif (`?is_active=true`), dan pencarian nama (`?search=bandung`).
+    - Detail shelter di-cache di Redis (`shelter:detail:<id>`, TTL 5 menit).
+    - Otomatis menyimpan UUID shelter ke variabel `{{ID_SHELTER}}`.
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`POST /shelters`**: Menambah shelter baru (mendukung JSON maupun `multipart/form-data` dengan file `photo`).
+    - **`PUT /shelters/{{ID_SHELTER}}`**: Memperbarui informasi shelter & invalidasi cache Redis.
+    - **`PUT /shelters/{{ID_SHELTER}}/photo`**: Upload/ganti foto shelter ke Cloudinary (`form-data` key `photo`, maks 3MB, otomatis hapus foto lama).
+    - **`DELETE /shelters/{{ID_SHELTER}}`**: Menghapus shelter beserta fotonya di Cloudinary.
 order: 5000
