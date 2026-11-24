@@ -4,6 +4,8 @@ method: GET
 queryParams:
   - key: format
     value: xlsx
+    disabled: false
+    description: xlsx, csv
 auth:
   type: bearer
   credentials:
