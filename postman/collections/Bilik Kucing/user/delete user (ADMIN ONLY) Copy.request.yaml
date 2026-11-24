@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Hapus User (`DELETE /api/v1/users/:id`)
+
+  Menghapus user berdasarkan UUID dan menginvalidasi cache Redis.
+
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/users/{{ID_USER}}"
 method: DELETE
 auth:

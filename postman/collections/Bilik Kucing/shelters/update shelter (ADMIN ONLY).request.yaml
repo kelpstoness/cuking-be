@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Update Shelter (`PUT /api/v1/shelters/:id`)
+
+  Memperbarui data teks shelter dan (opsional) mengganti list foto `photo_urls`.
+
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/shelters/{{ID_SHELTER}}"
 method: PUT
 body:
@@ -16,10 +22,12 @@ body:
     - key: is_active
       type: text
       value: "true"
+      description: "Pilihan: true | false"
     - key: photos
       type: file
       src: ""
       disabled: true
+      description: "Centang untuk mengganti list foto shelter (1-5 file)"
 auth:
   type: bearer
   credentials:

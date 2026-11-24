@@ -1,0 +1,38 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/promos?page=1&limit=10&is_active=true"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Promos retrieved successfully",
+        "data": [
+          {
+            "id": "222deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+            "title": "Diskon 20% Weekday Catroom Pass",
+            "description": "Potongan 20% untuk Paket Catroom setiap Selasa - Kamis pukul 10.00 - 15.00 WIB.",
+            "image_urls": [
+              "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/promos/p1.webp"
+            ],
+            "start_date": "2026-01-01",
+            "end_date": "2026-12-31",
+            "is_active": true,
+            "created_at": "2026-11-24T10:00:00.000Z",
+            "updated_at": "2026-11-24T10:00:00.000Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 10,
+          "total": 1,
+          "totalPages": 1
+        }
+      }
+order: 2000

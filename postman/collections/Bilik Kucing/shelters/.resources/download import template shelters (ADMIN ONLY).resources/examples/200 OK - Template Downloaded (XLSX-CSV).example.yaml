@@ -1,0 +1,14 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/shelters/import/template?format=xlsx"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  body:
+    type: text
+    content: |-
+      <Binary XLSX or CSV file stream>
+order: 2000

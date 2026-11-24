@@ -1,11 +1,18 @@
 $kind: http-request
+description: |-
+  # Konfirmasi & Alokasi Meja (`PUT /api/v1/reservations/:id`)
+
+  Mengubah status reservasi, mengalokasikan `table_number`, atau menjadwal ulang jam kedatangan.
+
+  - **Akses**: **Admin Only**
+  - **Enum `status`**: `Menunggu Konfirmasi` | `Dikonfirmasi` | `Selesai` | `Dibatalkan` | `Tidak Hadir`
 url: "{{LOCAL_BILIK}}api/v1/reservations/{{ID_RESERVATION}}"
 method: PUT
 body:
   type: json
   content: |-
     {
-      "status": "Dikonfirmasi",
+      "status": "Dikonfirmasi", // Pilihan: Menunggu Konfirmasi | Dikonfirmasi | Selesai | Dibatalkan | Tidak Hadir
       "table_number": "Meja 04",
       "admin_notes": "Sudah dikonfirmasi via WhatsApp"
     }

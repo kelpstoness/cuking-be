@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Tambah Promo Baru (`POST /api/v1/promos`)
+
+  Membuat promo baru beserta 1-5 poster (`images`) via `form-data`.
+
+  - **Akses**: **Admin Only**
+  - **Validasi Tanggal**: `end_date >= start_date` (format `YYYY-MM-DD`).
 url: "{{LOCAL_BILIK}}api/v1/promos"
 method: POST
 body:
@@ -13,15 +20,19 @@ body:
     - key: start_date
       type: text
       value: "2026-01-01"
+      description: "Format: YYYY-MM-DD"
     - key: end_date
       type: text
       value: "2026-12-31"
+      description: "Format: YYYY-MM-DD (wajib >= start_date)"
     - key: is_active
       type: text
       value: "true"
+      description: "Pilihan: true | false"
     - key: images
       type: file
       src: ""
+      description: "Upload 1-5 file poster promo (JPEG/PNG/WebP/GIF, maks 3MB/file)"
 auth:
   type: bearer
   credentials:

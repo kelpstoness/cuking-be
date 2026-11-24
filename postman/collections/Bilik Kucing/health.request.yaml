@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Health Check (`GET /api/v1/health`)
+
+  Memeriksa status operasional server API, koneksi **PostgreSQL**, dan koneksi **Redis**.
+
+  - **Akses**: Publik
+  - **Status Codes**: `200 OK`, `503 Service Unavailable`
 url: "{{LOCAL_BILIK}}api/v1/health"
 method: GET
 order: 3000

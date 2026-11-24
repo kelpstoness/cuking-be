@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/auth/google"
+  method: POST
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Validation failed",
+        "errors": [
+          {
+            "field": "id_token",
+            "message": "Google ID token is required"
+          }
+        ]
+      }
+order: 4000

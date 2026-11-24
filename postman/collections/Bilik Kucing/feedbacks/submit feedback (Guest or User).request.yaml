@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Kirim Ulasan Pelanggan (`POST /api/v1/feedbacks`)
+
+  Mengirim ulasan kafe & rating bintang (`1 - 5`). Mendukung **Guest (`user_id: null`)** maupun **User Login**.
+
+  - **Akses**: Publik / Optional Auth
 url: "{{LOCAL_BILIK}}api/v1/feedbacks"
 method: POST
 body:
@@ -6,7 +12,7 @@ body:
   content: |-
     {
       "customer_name": "Rina Wijaya",
-      "rating": 5,
+      "rating": 5, // Pilihan: 1 | 2 | 3 | 4 | 5
       "comment": "Tempatnya bersih, kucing-kucingnya ramah dan terawat, minuman Catpuccino enak sekali!"
     }
 scripts:

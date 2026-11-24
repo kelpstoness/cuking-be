@@ -1,4 +1,12 @@
 $kind: http-request
+description: |-
+  # Daftar Artikel Edukasi (`GET /api/v1/articles`)
+
+  Mengambil daftar artikel edukasi perawatan kucing.
+
+  - **Akses**: Publik
+  - **Enum `status`**: `Draft` | `Published`
+  - **Enum `category`**: `Edukasi` | `Perawatan` | `Kesehatan` | `Kisah Adopsi` | `Tips`
 url: "{{LOCAL_BILIK}}api/v1/articles?page=1&limit=10&status=Published"
 method: GET
 queryParams:
@@ -8,9 +16,11 @@ queryParams:
     value: "10"
   - key: status
     value: "Published"
+    description: "Pilihan: Draft | Published"
   - key: category
     value: "Edukasi"
     disabled: true
+    description: "Pilihan: Edukasi | Perawatan | Kesehatan | Kisah Adopsi | Tips"
   - key: search
     value: ""
     disabled: true

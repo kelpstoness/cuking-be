@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Cek Sesi & Profil Aktif (`GET /api/v1/auth/me`)
+
+  Mengambil profil user yang sedang login berdasarkan Bearer Token.
+
+  - **Akses**: Authenticated (`{{CUKING_TOKEN}}` atau `{{CUKING_ADMIN}}`)
 url: "{{LOCAL_BILIK}}api/v1/auth/me"
 method: GET
 auth:

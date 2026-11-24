@@ -1,4 +1,18 @@
 $kind: http-request
+description: |-
+  # Login Email & Password (`POST /api/v1/auth/login`)
+
+  Autentikasi akun **User (Adopter)** maupun **Admin**.
+
+  ## Akun Seeder Default (Password: `password123`)
+  - **Admin**: `admin@catcafe.com` ➔ Post-response script otomatis menyimpan token ke `{{CUKING_ADMIN}}`.
+  - **User (Verified)**: `john.doe@example.com` ➔ Post-response script otomatis menyimpan token ke `{{CUKING_TOKEN}}`.
+  - **User (Unverified)**: `jane@example.com` ➔ Akan mengembalikan `403 Forbidden` (untuk uji blokir email belum verifikasi).
+
+  ## Mekanisme Token
+  - Mengembalikan **Access Token JWT (`15m`)** di `data.token`.
+  - Mengeset **Refresh Token (`7d`)** pada `HttpOnly` cookie `refresh_token`.
+  - Lihat tab **Examples** di bawah untuk contoh lengkap **Login User** & **Login Admin**!
 url: "{{LOCAL_BILIK}}api/v1/auth/login"
 method: POST
 body:
@@ -50,4 +64,5 @@ scripts:
           pm.expect(jsonData.data.user).to.have.property("email", "admin@catcafe.com");
       });
     language: text/javascript
+examples: .resources/login.resources/examples
 order: 2000

@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Upload Avatar Profil (`PUT /api/v1/users/me/avatar`)
+
+  Upload foto profil ke Cloudinary (otomatis crop `500x500` WebP fokus wajah, maks **2MB**, tipe JPEG/PNG/WebP/GIF) dan hapus avatar lama.
+
+  - **Akses**: Authenticated
+  - **Body**: `form-data` key `avatar` (File)
 url: "{{LOCAL_BILIK}}api/v1/users/me/avatar"
 method: PUT
 body:

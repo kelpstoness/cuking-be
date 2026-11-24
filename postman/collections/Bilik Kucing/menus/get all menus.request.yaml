@@ -1,4 +1,12 @@
 $kind: http-request
+description: |-
+  # Daftar Menu Kafe (`GET /api/v1/menus`)
+
+  Mengambil daftar menu makanan, minuman, snack, dan paket Catroom.
+
+  - **Akses**: Publik
+  - **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`
+  - **Enum `is_available`**: `true` | `false`
 url: "{{LOCAL_BILIK}}api/v1/menus?page=1&limit=10&is_available=true"
 method: GET
 queryParams:
@@ -8,9 +16,11 @@ queryParams:
     value: "10"
   - key: is_available
     value: "true"
+    description: "Pilihan: true | false"
   - key: category
     value: "Minuman"
     disabled: true
+    description: "Pilihan: Makanan | Minuman | Snack | Paket Catroom"
   - key: search
     value: ""
     disabled: true

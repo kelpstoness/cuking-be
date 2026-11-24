@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Tambah Shelter Partner (`POST /api/v1/shelters`)
+
+  Menambahkan mitra shelter baru. Mendukung upload **1-5 foto sekaligus** (`photos`) via `form-data`.
+
+  - **Akses**: **Admin Only**
+  - **Enum `is_active`**: `true` | `false`
 url: "{{LOCAL_BILIK}}api/v1/shelters"
 method: POST
 body:
@@ -16,9 +23,11 @@ body:
     - key: is_active
       type: text
       value: "true"
+      description: "Pilihan: true | false"
     - key: photos
       type: file
       src: ""
+      description: "Upload 1-5 file foto shelter (JPEG/PNG/WebP/GIF, maks 3MB/file)"
 auth:
   type: bearer
   credentials:

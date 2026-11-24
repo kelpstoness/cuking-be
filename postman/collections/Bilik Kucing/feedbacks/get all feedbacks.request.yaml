@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Daftar Ulasan Pelanggan (`GET /api/v1/feedbacks`)
+
+  Mengambil daftar ulasan pelanggan dengan filter `rating` (`1-5`), `sentiment_label` (`Positif` | `Netral` | `Negatif`), dan `search`.
+
+  - **Akses**: Publik
 url: "{{LOCAL_BILIK}}api/v1/feedbacks?page=1&limit=10"
 method: GET
 queryParams:
@@ -9,9 +15,11 @@ queryParams:
   - key: rating
     value: "5"
     disabled: true
+    description: "Pilihan: 1 | 2 | 3 | 4 | 5"
   - key: sentiment_label
     value: "Negatif"
     disabled: true
+    description: "Pilihan: Positif | Netral | Negatif"
 scripts:
   - type: afterResponse
     code: |-

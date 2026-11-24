@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Bulk Import Promos via Excel/CSV (`POST /api/v1/promos/import`)
+
+  Mengunggah file `.xlsx`, `.xls`, atau `.csv` (key `file`) untuk menambah banyak promo sekaligus.
+
+  - **Kolom Header**: `title`, `description`, `start_date`, `end_date`, `is_active`, `image_urls`.
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/promos/import"
 method: POST
 body:

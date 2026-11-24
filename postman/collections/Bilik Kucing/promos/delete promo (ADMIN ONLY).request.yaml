@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Hapus Promo (`DELETE /api/v1/promos/:id`)
+
+  Menghapus promo beserta seluruh posternya di Cloudinary.
+
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/promos/{{ID_PROMO}}"
 method: DELETE
 auth:

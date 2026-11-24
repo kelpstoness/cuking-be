@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Profil Diri Sendiri (`GET /api/v1/users/me`)
+
+  Mengambil detail profil akun yang sedang login (Redis Cache-Aside).
+
+  - **Akses**: Authenticated
 url: "{{LOCAL_BILIK}}api/v1/users/me"
 method: GET
 auth:

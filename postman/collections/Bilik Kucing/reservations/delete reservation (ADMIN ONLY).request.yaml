@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Hapus Reservasi Meja (`DELETE /api/v1/reservations/:id`)
+
+  Menghapus data reservasi meja berdasarkan UUID.
+
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/reservations/{{ID_RESERVATION}}"
 method: DELETE
 auth:

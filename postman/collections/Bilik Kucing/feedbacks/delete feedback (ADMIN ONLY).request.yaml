@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Hapus Ulasan (`DELETE /api/v1/feedbacks/:id`)
+
+  Menghapus ulasan spam atau tidak pantas.
+
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}"
 method: DELETE
 auth:

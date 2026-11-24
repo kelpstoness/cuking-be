@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Update Profil Sendiri (`PUT /api/v1/users/me`)
+
+  Memperbarui `full_name`, `whatsapp_number`, `city_or_address`, atau `avatar_url` akun yang sedang login.
+
+  - **Akses**: Authenticated
 url: "{{LOCAL_BILIK}}api/v1/users/me"
 method: PUT
 body:

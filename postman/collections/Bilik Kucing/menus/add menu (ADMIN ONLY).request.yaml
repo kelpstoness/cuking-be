@@ -1,4 +1,12 @@
 $kind: http-request
+description: |-
+  # Tambah Menu Baru (`POST /api/v1/menus`)
+
+  Menambahkan menu kafe baru dengan upload **1-5 gambar** (`images`) via `form-data`.
+
+  - **Akses**: **Admin Only**
+  - **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`
+  - **Enum `is_available`**: `true` | `false`
 url: "{{LOCAL_BILIK}}api/v1/menus"
 method: POST
 body:
@@ -10,18 +18,22 @@ body:
     - key: category
       type: text
       value: "Minuman"
+      description: "Pilihan: Makanan | Minuman | Snack | Paket Catroom"
     - key: description
       type: text
       value: "Espresso dengan susu segar, sirup vanilla, dan saus karamel berbentuk jejak kaki kucing."
     - key: price
       type: text
       value: "30000"
+      description: "Harga dalam Rupiah (integer >= 0)"
     - key: is_available
       type: text
       value: "true"
+      description: "Pilihan: true | false"
     - key: images
       type: file
       src: ""
+      description: "Upload 1-5 file gambar (JPEG/PNG/WebP/GIF, maks 3MB/file)"
 auth:
   type: bearer
   credentials:

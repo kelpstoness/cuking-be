@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Logout (`POST /api/v1/auth/logout`)
+
+  Memasukkan Access Token ke Redis blacklist, menghapus Refresh Token sesi perangkat ini di Redis, dan membersihkan cookie `refresh_token`.
+
+  - **Akses**: Authenticated
+  - **Body**: `none`
 url: "{{LOCAL_BILIK}}api/v1/auth/logout"
 method: POST
 body:

@@ -1,4 +1,22 @@
 $kind: http-request
+description: |-
+  # Register User Baru (`POST /api/v1/auth/register`)
+
+  Mendaftarkan akun calon adopter baru (`role: "user"`, `is_email_verified: false`).
+
+  ## Alur & Aturan
+  - **Tidak langsung mengeluarkan token JWT** sebelum email diverifikasi dengan OTP 6 digit.
+  - Sistem otomatis mengirim email OTP 6 digit (TTL **10 menit** di Redis) & mengaktifkan cooldown resend **60 detik**.
+  - **Rate Limit**: Dilindungi `authLimiter`.
+
+  ## Field Body (JSON)
+  | Field | Wajib | Aturan |
+  | :--- | :---: | :--- |
+  | `full_name` | Ya | Min 2, maks 100 karakter |
+  | `email` | Ya | Format email valid & unik |
+  | `password` | Ya | Min 6 karakter |
+  | `whatsapp_number` | Opsional | Maks 30 karakter |
+  | `city_or_address` | Opsional | Teks alamat / domisili |
 url: "{{LOCAL_BILIK}}api/v1/auth/register"
 method: POST
 body:

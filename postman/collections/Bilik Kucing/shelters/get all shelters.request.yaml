@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Daftar Partner Shelters (`GET /api/v1/shelters`)
+
+  Mengambil daftar mitra shelter Bilik Kucing berhalaman.
+
+  - **Akses**: Publik
+  - **Query Params**: `page`, `limit`, `is_active` (`true` | `false`), `search`
 url: "{{LOCAL_BILIK}}api/v1/shelters?page=1&limit=10&is_active=true"
 method: GET
 queryParams:

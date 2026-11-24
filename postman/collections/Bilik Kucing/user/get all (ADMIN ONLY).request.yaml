@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Daftar Seluruh User (`GET /api/v1/users`)
+
+  Mengambil daftar user berhalaman (`?page=1&limit=10`).
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
 url: "{{LOCAL_BILIK}}api/v1/users"
 method: GET
 auth:

@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Detail Menu (`GET /api/v1/menus/:id`)
+
+  Mengambil detail menu berdasarkan UUID (Redis Cache-Aside).
+
+  - **Akses**: Publik
 url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}"
 method: GET
 order: 2000

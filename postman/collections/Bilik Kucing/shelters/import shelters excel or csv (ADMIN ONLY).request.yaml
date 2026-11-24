@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Bulk Import Shelters via Excel/CSV (`POST /api/v1/shelters/import`)
+
+  Mengunggah file `.xlsx`, `.xls`, atau `.csv` (maks 5MB, key `file`) untuk menambah banyak shelter sekaligus.
+
+  - **Kolom Header**: `name`, `story`, `contact_info`, `is_active`, `photo_urls` (pisahkan beberapa URL dengan `;` atau `,`).
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/shelters/import"
 method: POST
 body:

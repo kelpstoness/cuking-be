@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/auth/register"
+  method: POST
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Validation failed",
+        "errors": [
+          {
+            "field": "email",
+            "message": "Invalid email address"
+          }
+        ]
+      }
+order: 4000

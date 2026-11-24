@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Update Artikel (`PUT /api/v1/articles/:id`)
+
+  Memperbarui artikel dan (opsional) mengganti gambar artikel.
+
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/articles/{{ID_ARTICLE}}"
 method: PUT
 body:
@@ -10,13 +16,16 @@ body:
     - key: category
       type: text
       value: "Perawatan"
+      description: "Pilihan: Edukasi | Perawatan | Kesehatan | Kisah Adopsi | Tips"
     - key: status
       type: text
       value: "Published"
+      description: "Pilihan: Draft | Published"
     - key: images
       type: file
       src: ""
       disabled: true
+      description: "Centang untuk mengganti list foto artikel (1-5 file)"
 auth:
   type: bearer
   credentials:

@@ -1,4 +1,12 @@
 $kind: http-request
+description: |-
+  # Tambah Artikel Baru (`POST /api/v1/articles`)
+
+  Membuat artikel baru. Otomatis menghasilkan `slug` unik dari `title` dan mengisi `published_at` jika `status = Published`.
+
+  - **Akses**: **Admin Only**
+  - **Enum `category`**: `Edukasi` | `Perawatan` | `Kesehatan` | `Kisah Adopsi` | `Tips`
+  - **Enum `status`**: `Draft` | `Published`
 url: "{{LOCAL_BILIK}}api/v1/articles"
 method: POST
 body:
@@ -10,6 +18,7 @@ body:
     - key: category
       type: text
       value: "Tips"
+      description: "Pilihan: Edukasi | Perawatan | Kesehatan | Kisah Adopsi | Tips"
     - key: excerpt
       type: text
       value: "Panduan bertahap memperkenalkan kucing adopsi baru agar akur dan tidak berkelahi dengan kucing lama di rumahmu."
@@ -19,6 +28,7 @@ body:
     - key: status
       type: text
       value: "Published"
+      description: "Pilihan: Draft | Published"
     - key: meta_title
       type: text
       value: "Cara Mengenalkan Kucing Baru dengan Kucing Lama | Bilik Kucing"

@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Update Pengaturan Situs (`PUT /api/v1/site-settings`)
+
+  Memperbarui profil kafe, nomor WA Admin, Google Maps URL, email kontak, dan Knowledge Base Chatbot.
+
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/site-settings"
 method: PUT
 body:

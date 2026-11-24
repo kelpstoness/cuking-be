@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Daftar Promo Kafe (`GET /api/v1/promos`)
+
+  Mengambil daftar promo kafe. Gunakan `?active_now=true` untuk menampilkan hanya promo yang berlaku hari ini.
+
+  - **Akses**: Publik
 url: "{{LOCAL_BILIK}}api/v1/promos?page=1&limit=10&is_active=true"
 method: GET
 queryParams:

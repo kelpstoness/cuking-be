@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Ganti Poster Promo (`PUT /api/v1/promos/:id/images`)
+
+  Mengganti seluruh list poster promo di Cloudinary.
+
+  - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/promos/{{ID_PROMO}}/images"
 method: PUT
 body:
