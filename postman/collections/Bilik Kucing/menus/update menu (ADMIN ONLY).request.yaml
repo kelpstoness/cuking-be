@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "name": "Caramel Paw Macchiato (Special Edition)",
+      "category": "Minuman",
+      "description": "Espresso double shot dengan susu segar dan saus karamel.",
+      "price": 32000,
+      "is_available": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

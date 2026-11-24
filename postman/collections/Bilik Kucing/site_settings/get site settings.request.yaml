@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/site-settings"
+method: GET
+order: 1000

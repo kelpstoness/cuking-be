@@ -1,0 +1,17 @@
+$kind: collection
+description: |-
+  # Educational Articles & Blog (`/api/v1/articles`)
+
+  Modul pengelolaan artikel edukasi perawatan kucing dan berita adopsi di **Bilik Kucing — Cat Cafe & Eatery**.
+  Foto sampul & galeri artikel disimpan sebagai **list URL (`image_urls` — JSONB Array)**, dan mendukung pencarian detail berdasarkan **UUID** maupun **SEO Slug**.
+
+  ## Hak Akses & Fitur
+  - **Publik (`GET /articles` & `GET /articles/:idOrSlug`)**:
+    - Mendukung pagination (`?page=1&limit=10`), filter kategori (`?category=Edukasi`), filter status (`?status=Published`), dan pencarian (`?search=kitten`).
+    - Otomatis menyimpan UUID artikel ke `{{ID_ARTICLE}}` dan slug ke `{{SLUG_ARTICLE}}`.
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`POST /articles`**: Membuat artikel baru (auto-generate `slug` unik dari `title` dan auto-set `published_at` jika `status = Published`).
+    - **`PUT /articles/{{ID_ARTICLE}}`**: Memperbarui artikel.
+    - **`PUT /articles/{{ID_ARTICLE}}/images`**: Upload/ganti list foto artikel ke Cloudinary (`form-data` key `images`).
+    - **`DELETE /articles/{{ID_ARTICLE}}`**: Menghapus artikel beserta gambarnya di Cloudinary.
+order: 8000

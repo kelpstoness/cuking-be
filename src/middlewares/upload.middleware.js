@@ -81,3 +81,43 @@ export const uploadMultipleImages = (fieldName, { maxCount = 5, maxSizeMB = 5 } 
     });
   };
 };
+
+/**
+ * Middleware that accepts single or multiple images under one or more field names
+ * (e.g. 'images' or 'image', 'photos' or 'photo') and normalizes them into `req.imageBuffers`
+ * @param {string[]} fieldNames
+ * @param {object} [options]
+ * @param {number} [options.maxCount=5]
+ * @param {number} [options.maxSizeMB=5]
+ */
+export const uploadImageList = (
+  fieldNames = ['images', 'image'],
+  { maxCount = 5, maxSizeMB = 5 } = {}
+) => {
+  const fieldsConfig = fieldNames.map((name) => ({ name, maxCount }));
+  const upload = createMulterInstance(maxSizeMB).fields(fieldsConfig);
+
+  return (req, res, next) => {
+    upload(req, res, (err) => {
+      if (err) {
+        return handleMulterError(err, maxSizeMB, next);
+      }
+
+      const files = [];
+      if (req.files && typeof req.files === 'object') {
+        for (const name of fieldNames) {
+          if (Array.isArray(req.files[name])) {
+            files.push(...req.files[name]);
+          }
+        }
+      }
+
+      req.uploadedFiles = files;
+      req.imageBuffers = files.map((f) => f.buffer);
+      if (files.length > 0 && !req.file) {
+        req.file = files[0];
+      }
+      next();
+    });
+  };
+};

@@ -3,6 +3,10 @@ import healthRoute from './health.route.js';
 import userRoute from './user.route.js';
 import authRoute from './auth.route.js';
 import shelterRoute from './shelter.route.js';
+import menuRoute from './menu.route.js';
+import promoRoute from './promo.route.js';
+import articleRoute from './article.route.js';
+import siteSettingRoute from './siteSetting.route.js';
 
 const router = Router();
 
@@ -11,6 +15,9 @@ router.use('/health', healthRoute);
 router.use('/auth', authRoute);
 router.use('/users', userRoute);
 router.use('/shelters', shelterRoute);
+router.use('/menus', menuRoute);
+router.use('/promos', promoRoute);
+router.use('/articles', articleRoute);
+router.use('/site-settings', siteSettingRoute);
 
 export default router;
-

@@ -8,14 +8,16 @@ import { logger } from '../utils/logger.js';
 const CACHE_KEY_PREFIX = 'shelter:detail:';
 const CACHE_TTL = 300; // 5 minutes
 
+const normalizeBuffers = (fileOrBuffers) => {
+  if (!fileOrBuffers) return [];
+  if (Buffer.isBuffer(fileOrBuffers)) return [fileOrBuffers];
+  if (Array.isArray(fileOrBuffers)) return fileOrBuffers.filter((b) => Buffer.isBuffer(b));
+  return [];
+};
+
 export class ShelterService {
   /**
    * Get paginated shelters with optional is_active & search filters
-   * @param {object} params
-   * @param {number} [params.page=1]
-   * @param {number} [params.limit=10]
-   * @param {boolean} [params.isActive]
-   * @param {string} [params.search]
    */
   static async getShelters({ page = 1, limit = 10, isActive, search } = {}) {
     const offset = (page - 1) * limit;
@@ -39,7 +41,6 @@ export class ShelterService {
 
   /**
    * Get shelter by ID (with Redis Cache-Aside)
-   * @param {string} id
    */
   static async getShelterById(id) {
     const cacheKey = `${CACHE_KEY_PREFIX}${id}`;
@@ -73,55 +74,85 @@ export class ShelterService {
   }
 
   /**
-   * Create a new shelter (with optional photo buffer upload to Cloudinary)
+   * Create a new shelter (supports single buffer or array of buffers for photo_urls list)
    * @param {object} shelterData
-   * @param {Buffer} [fileBuffer]
+   * @param {Buffer|Buffer[]} [fileOrBuffers]
    */
-  static async createShelter(shelterData, fileBuffer) {
-    let photoUrl = shelterData.photo_url || null;
+  static async createShelter(shelterData, fileOrBuffers) {
+    const buffers = normalizeBuffers(fileOrBuffers);
+    let photoUrls = Array.isArray(shelterData.photo_urls)
+      ? [...shelterData.photo_urls]
+      : shelterData.photo_url
+        ? [shelterData.photo_url]
+        : [];
 
-    if (fileBuffer) {
-      const uploaded = await uploadImageBuffer(fileBuffer, {
-        folder: 'cat-cafe/shelters',
-        transformation: [{ width: 1200, height: 800, crop: 'limit' }, { quality: 'auto' }],
-      });
-      photoUrl = uploaded.url;
+    if (buffers.length > 0) {
+      const uploadedList = await Promise.all(
+        buffers.map((buf) =>
+          uploadImageBuffer(buf, {
+            folder: 'cat-cafe/shelters',
+            transformation: [{ width: 1200, height: 800, crop: 'limit' }, { quality: 'auto' }],
+          })
+        )
+      );
+      photoUrls = uploadedList.map((u) => u.url);
     }
+
+    const primaryPhoto = photoUrls[0] || null;
 
     return ShelterRepository.create({
       ...shelterData,
-      photo_url: photoUrl,
+      photo_url: primaryPhoto,
+      photo_urls: JSON.stringify(photoUrls),
     });
   }
 
   /**
-   * Update existing shelter (with optional photo upload & cache invalidation)
+   * Update existing shelter (with optional photo list upload & cache invalidation)
    * @param {string} id
    * @param {object} updateData
-   * @param {Buffer} [fileBuffer]
+   * @param {Buffer|Buffer[]} [fileOrBuffers]
    */
-  static async updateShelter(id, updateData, fileBuffer) {
+  static async updateShelter(id, updateData, fileOrBuffers) {
     const existing = await ShelterRepository.findById(id);
     if (!existing) {
       throw new AppError('Shelter not found', HttpStatus.NOT_FOUND);
     }
 
+    const buffers = normalizeBuffers(fileOrBuffers);
     const payload = { ...updateData };
-    let oldPhotoToDelete = null;
+    let oldPhotosToDelete = [];
 
-    if (fileBuffer) {
-      const uploaded = await uploadImageBuffer(fileBuffer, {
-        folder: 'cat-cafe/shelters',
-        transformation: [{ width: 1200, height: 800, crop: 'limit' }, { quality: 'auto' }],
-      });
-      payload.photo_url = uploaded.url;
-      oldPhotoToDelete = existing.photo_url;
+    if (buffers.length > 0) {
+      const uploadedList = await Promise.all(
+        buffers.map((buf) =>
+          uploadImageBuffer(buf, {
+            folder: 'cat-cafe/shelters',
+            transformation: [{ width: 1200, height: 800, crop: 'limit' }, { quality: 'auto' }],
+          })
+        )
+      );
+      const newUrls = uploadedList.map((u) => u.url);
+      payload.photo_url = newUrls[0] || null;
+      payload.photo_urls = JSON.stringify(newUrls);
+      oldPhotosToDelete = Array.isArray(existing.photo_urls) && existing.photo_urls.length > 0
+        ? existing.photo_urls
+        : existing.photo_url
+          ? [existing.photo_url]
+          : [];
+    } else if (Array.isArray(updateData.photo_urls)) {
+      payload.photo_url = updateData.photo_urls[0] || null;
+      payload.photo_urls = JSON.stringify(updateData.photo_urls);
+    } else if (updateData.photo_url !== undefined) {
+      const urls = updateData.photo_url ? [updateData.photo_url] : [];
+      payload.photo_url = updateData.photo_url || null;
+      payload.photo_urls = JSON.stringify(urls);
     }
 
     const updated = await ShelterRepository.update(id, payload);
 
-    if (oldPhotoToDelete) {
-      await deleteImageByUrl(oldPhotoToDelete);
+    for (const oldUrl of oldPhotosToDelete) {
+      await deleteImageByUrl(oldUrl);
     }
 
     await this.invalidateCache(id);
@@ -130,27 +161,40 @@ export class ShelterService {
   }
 
   /**
-   * Upload and update shelter photo via Cloudinary
+   * Upload and update shelter photo(s) via Cloudinary
    * @param {string} id
-   * @param {Buffer} fileBuffer
+   * @param {Buffer|Buffer[]} fileOrBuffers
    */
-  static async updateShelterPhoto(id, fileBuffer) {
+  static async updateShelterPhoto(id, fileOrBuffers) {
     const existing = await ShelterRepository.findById(id);
     if (!existing) {
       throw new AppError('Shelter not found', HttpStatus.NOT_FOUND);
     }
 
-    const oldPhotoUrl = existing.photo_url;
+    const buffers = normalizeBuffers(fileOrBuffers);
+    const oldPhotos = Array.isArray(existing.photo_urls) && existing.photo_urls.length > 0
+      ? existing.photo_urls
+      : existing.photo_url
+        ? [existing.photo_url]
+        : [];
 
-    const { url } = await uploadImageBuffer(fileBuffer, {
-      folder: 'cat-cafe/shelters',
-      transformation: [{ width: 1200, height: 800, crop: 'limit' }, { quality: 'auto' }],
+    const uploadedList = await Promise.all(
+      buffers.map((buf) =>
+        uploadImageBuffer(buf, {
+          folder: 'cat-cafe/shelters',
+          transformation: [{ width: 1200, height: 800, crop: 'limit' }, { quality: 'auto' }],
+        })
+      )
+    );
+    const newUrls = uploadedList.map((u) => u.url);
+
+    const updated = await ShelterRepository.update(id, {
+      photo_url: newUrls[0] || null,
+      photo_urls: JSON.stringify(newUrls),
     });
 
-    const updated = await ShelterRepository.update(id, { photo_url: url });
-
-    if (oldPhotoUrl) {
-      await deleteImageByUrl(oldPhotoUrl);
+    for (const oldUrl of oldPhotos) {
+      await deleteImageByUrl(oldUrl);
     }
 
     await this.invalidateCache(id);
@@ -159,7 +203,7 @@ export class ShelterService {
   }
 
   /**
-   * Delete shelter, clean up Cloudinary image, and invalidate cache
+   * Delete shelter, clean up all Cloudinary images in photo_urls, and invalidate cache
    * @param {string} id
    */
   static async deleteShelter(id) {
@@ -170,8 +214,14 @@ export class ShelterService {
 
     await ShelterRepository.delete(id);
 
-    if (existing.photo_url) {
-      await deleteImageByUrl(existing.photo_url);
+    const photosToDelete = Array.isArray(existing.photo_urls) && existing.photo_urls.length > 0
+      ? existing.photo_urls
+      : existing.photo_url
+        ? [existing.photo_url]
+        : [];
+
+    for (const url of photosToDelete) {
+      await deleteImageByUrl(url);
     }
 
     await this.invalidateCache(id);

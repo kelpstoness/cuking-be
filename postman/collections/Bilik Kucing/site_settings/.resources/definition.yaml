@@ -1,0 +1,14 @@
+$kind: collection
+description: |-
+  # Site Settings (`/api/v1/site-settings`)
+
+  Modul pengaturan konfigurasi utama website **Bilik Kucing — Cat Cafe & Eatery** (Singleton).
+  Menyimpan nama kafe, tagline, **list gambar Hero Section (`hero_image_urls` — JSONB Array)**, alamat, link Google Maps, jam operasional, nomor WhatsApp Admin/Kak Meydi, email kontak, Instagram, SEO default, serta **Knowledge Base AI Chatbot**.
+
+  ## Hak Akses & Fitur
+  - **Publik (`GET /site-settings`)**:
+    - Mengambil objek pengaturan kafe (di-cache di Redis `site:settings:singleton`, TTL 5 menit).
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`PUT /site-settings`**: Memperbarui informasi pengaturan website & knowledge base chatbot.
+    - **`PUT /site-settings/hero-images`**: Upload/ganti list foto slider Hero Section ke Cloudinary (`form-data` key `images`).
+order: 9000

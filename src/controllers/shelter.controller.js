@@ -48,7 +48,8 @@ export class ShelterController {
    */
   static async create(req, res, next) {
     try {
-      const newShelter = await ShelterService.createShelter(req.body, req.file?.buffer);
+      const buffers = req.imageBuffers?.length ? req.imageBuffers : req.file?.buffer;
+      const newShelter = await ShelterService.createShelter(req.body, buffers);
       return ApiResponse.success(
         res,
         'Shelter created successfully',
@@ -66,7 +67,8 @@ export class ShelterController {
   static async update(req, res, next) {
     try {
       const { id } = req.params;
-      const updatedShelter = await ShelterService.updateShelter(id, req.body, req.file?.buffer);
+      const buffers = req.imageBuffers?.length ? req.imageBuffers : req.file?.buffer;
+      const updatedShelter = await ShelterService.updateShelter(id, req.body, buffers);
       return ApiResponse.success(
         res,
         'Shelter updated successfully',
@@ -84,14 +86,19 @@ export class ShelterController {
   static async updatePhoto(req, res, next) {
     try {
       const { id } = req.params;
-      if (!req.file) {
+      const buffers = req.imageBuffers?.length
+        ? req.imageBuffers
+        : req.file?.buffer
+          ? [req.file.buffer]
+          : [];
+      if (buffers.length === 0) {
         throw new AppError(
-          'Shelter photo image file is required (field name: photo)',
+          'Shelter photo image file is required (field name: photo or photos)',
           HttpStatus.BAD_REQUEST
         );
       }
 
-      const updatedShelter = await ShelterService.updateShelterPhoto(id, req.file.buffer);
+      const updatedShelter = await ShelterService.updateShelterPhoto(id, buffers);
       return ApiResponse.success(
         res,
         'Shelter photo updated successfully',

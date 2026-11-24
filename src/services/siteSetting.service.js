@@ -1,0 +1,153 @@
+import { SiteSettingRepository } from '../repositories/siteSetting.repository.js';
+import { redis } from '../config/redis.js';
+import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
+import { logger } from '../utils/logger.js';
+
+const CACHE_KEY = 'site:settings:singleton';
+const CACHE_TTL = 300; // 5 minutes
+
+const DEFAULT_SETTINGS = {
+  cafe_name: 'Bilik Kucing — Cat Cafe & Eatery',
+  tagline: 'Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu',
+  hero_image_urls: JSON.stringify([]),
+  address: 'Depok, Jawa Barat, Indonesia',
+  google_maps_url: 'https://maps.google.com',
+  opening_hours: 'Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)',
+  whatsapp_number: '6281234567890',
+  email_contact: 'halo@bilikkucing.com',
+  instagram_handle: '@bilikkucing.catcafe',
+  chatbot_knowledge_base:
+    'Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue bekerja sama dengan mitra shelter.',
+  default_meta_title: 'Bilik Kucing — Cat Cafe & Eatery',
+  default_meta_description:
+    'Kunjungi Bilik Kucing Cat Cafe & Eatery untuk bersantai bersama anabul atau temukan kucing adopsi impianmu.',
+};
+
+const normalizeBuffers = (fileOrBuffers) => {
+  if (!fileOrBuffers) return [];
+  if (Buffer.isBuffer(fileOrBuffers)) return [fileOrBuffers];
+  if (Array.isArray(fileOrBuffers)) return fileOrBuffers.filter((b) => Buffer.isBuffer(b));
+  return [];
+};
+
+export class SiteSettingService {
+  /**
+   * Get singleton site settings (auto-initializes default row if table is empty)
+   */
+  static async getSettings() {
+    try {
+      if (redis.status === 'ready') {
+        const cached = await redis.get(CACHE_KEY);
+        if (cached) {
+          logger.debug(`Cache hit for key: ${CACHE_KEY}`);
+          return JSON.parse(cached);
+        }
+      }
+    } catch (err) {
+      logger.warn(`Redis get site settings error: ${err.message}`);
+    }
+
+    let settings = await SiteSettingRepository.getFirst();
+    if (!settings) {
+      settings = await SiteSettingRepository.create(DEFAULT_SETTINGS);
+    }
+
+    try {
+      if (redis.status === 'ready') {
+        await redis.set(CACHE_KEY, JSON.stringify(settings), 'EX', CACHE_TTL);
+      }
+    } catch (err) {
+      logger.warn(`Redis set site settings error: ${err.message}`);
+    }
+
+    return settings;
+  }
+
+  /**
+   * Update singleton site settings
+   */
+  static async updateSettings(updateData, fileOrBuffers, adminId = null) {
+    let existing = await SiteSettingRepository.getFirst();
+    if (!existing) {
+      existing = await SiteSettingRepository.create(DEFAULT_SETTINGS);
+    }
+
+    const buffers = normalizeBuffers(fileOrBuffers);
+    const payload = {
+      ...updateData,
+      updated_by: adminId || existing.updated_by,
+    };
+    let oldImagesToDelete = [];
+
+    if (buffers.length > 0) {
+      const uploaded = await Promise.all(
+        buffers.map((buf) =>
+          uploadImageBuffer(buf, {
+            folder: 'cat-cafe/site-settings',
+            transformation: [{ width: 1920, height: 1080, crop: 'limit' }, { quality: 'auto' }],
+          })
+        )
+      );
+      payload.hero_image_urls = JSON.stringify(uploaded.map((u) => u.url));
+      oldImagesToDelete = Array.isArray(existing.hero_image_urls) ? existing.hero_image_urls : [];
+    } else if (Array.isArray(updateData.hero_image_urls)) {
+      payload.hero_image_urls = JSON.stringify(updateData.hero_image_urls);
+    }
+
+    const updated = await SiteSettingRepository.update(existing.id, payload);
+
+    for (const oldUrl of oldImagesToDelete) {
+      await deleteImageByUrl(oldUrl);
+    }
+
+    await this.invalidateCache();
+
+    return updated;
+  }
+
+  /**
+   * Update only hero_image_urls list via Cloudinary
+   */
+  static async updateHeroImages(fileOrBuffers, adminId = null) {
+    let existing = await SiteSettingRepository.getFirst();
+    if (!existing) {
+      existing = await SiteSettingRepository.create(DEFAULT_SETTINGS);
+    }
+
+    const buffers = normalizeBuffers(fileOrBuffers);
+    const oldImages = Array.isArray(existing.hero_image_urls) ? existing.hero_image_urls : [];
+
+    const uploaded = await Promise.all(
+      buffers.map((buf) =>
+        uploadImageBuffer(buf, {
+          folder: 'cat-cafe/site-settings',
+          transformation: [{ width: 1920, height: 1080, crop: 'limit' }, { quality: 'auto' }],
+        })
+      )
+    );
+    const newUrls = uploaded.map((u) => u.url);
+
+    const updated = await SiteSettingRepository.update(existing.id, {
+      hero_image_urls: JSON.stringify(newUrls),
+      updated_by: adminId || existing.updated_by,
+    });
+
+    for (const oldUrl of oldImages) {
+      await deleteImageByUrl(oldUrl);
+    }
+
+    await this.invalidateCache();
+
+    return updated;
+  }
+
+  static async invalidateCache() {
+    try {
+      if (redis.status === 'ready') {
+        await redis.del(CACHE_KEY);
+      }
+    } catch (err) {
+      logger.warn(`Redis del site settings error: ${err.message}`);
+    }
+  }
+}

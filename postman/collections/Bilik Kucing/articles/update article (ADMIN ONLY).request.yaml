@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/articles/{{ID_ARTICLE}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "title": "Cara Mengenalkan Kucing Baru dengan Kucing Lama di Rumah (Panduan Lengkap)",
+      "category": "Perawatan",
+      "status": "Published"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

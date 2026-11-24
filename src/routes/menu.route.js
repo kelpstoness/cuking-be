@@ -1,0 +1,55 @@
+import { Router } from 'express';
+import { MenuController } from '../controllers/menu.controller.js';
+import { authenticate, authorize } from '../middlewares/auth.middleware.js';
+import { validate } from '../middlewares/validate.middleware.js';
+import { uploadImageList } from '../middlewares/upload.middleware.js';
+import {
+  createMenuSchema,
+  updateMenuSchema,
+  menuIdParamSchema,
+} from '../validations/menu.validation.js';
+
+const router = Router();
+
+// Public routes
+router.get('/', MenuController.getAll);
+router.get('/:id', validate(menuIdParamSchema, 'params'), MenuController.getById);
+
+// Admin-only routes
+router.post(
+  '/',
+  authenticate,
+  authorize('admin'),
+  uploadImageList(['images', 'image'], { maxCount: 5, maxSizeMB: 3 }),
+  validate(createMenuSchema, 'body'),
+  MenuController.create
+);
+
+router.put(
+  '/:id',
+  authenticate,
+  authorize('admin'),
+  validate(menuIdParamSchema, 'params'),
+  uploadImageList(['images', 'image'], { maxCount: 5, maxSizeMB: 3 }),
+  validate(updateMenuSchema, 'body'),
+  MenuController.update
+);
+
+router.put(
+  '/:id/images',
+  authenticate,
+  authorize('admin'),
+  validate(menuIdParamSchema, 'params'),
+  uploadImageList(['images', 'image'], { maxCount: 5, maxSizeMB: 3 }),
+  MenuController.updateImages
+);
+
+router.delete(
+  '/:id',
+  authenticate,
+  authorize('admin'),
+  validate(menuIdParamSchema, 'params'),
+  MenuController.delete
+);
+
+export default router;

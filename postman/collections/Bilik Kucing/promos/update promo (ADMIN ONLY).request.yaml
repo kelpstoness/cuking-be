@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/promos/{{ID_PROMO}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "title": "Promo Pelajar & Mahasiswa Catroom 20%",
+      "description": "Potongan 20% khusus hari Selasa - Jumat dengan menunjukkan KTM aktif.",
+      "is_active": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

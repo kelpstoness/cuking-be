@@ -8,6 +8,22 @@ const booleanField = z.preprocess((val) => {
   return val;
 }, z.boolean());
 
+const urlArrayField = z.preprocess((val) => {
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return [];
+    if (trimmed.startsWith('[')) {
+      try {
+        return JSON.parse(trimmed);
+      } catch {
+        return [trimmed];
+      }
+    }
+    return [trimmed];
+  }
+  return val;
+}, z.array(z.string().url('Each photo URL must be a valid URL')));
+
 export const createShelterSchema = z.object({
   name: z
     .string({ required_error: 'Shelter name is required' })
@@ -19,6 +35,7 @@ export const createShelterSchema = z.object({
     .trim()
     .min(10, 'Shelter story must be at least 10 characters'),
   photo_url: z.string().url('Photo URL must be a valid URL').optional().nullable().or(z.literal('')),
+  photo_urls: urlArrayField.optional(),
   contact_info: z
     .string()
     .trim()
@@ -41,6 +58,7 @@ export const updateShelterSchema = z.object({
     .min(10, 'Shelter story must be at least 10 characters')
     .optional(),
   photo_url: z.string().url('Photo URL must be a valid URL').optional().nullable().or(z.literal('')),
+  photo_urls: urlArrayField.optional(),
   contact_info: z
     .string()
     .trim()

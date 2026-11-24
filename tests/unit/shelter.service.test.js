@@ -29,6 +29,7 @@ describe('ShelterService Unit Tests', () => {
       const cached = {
         id: 'shelter-uuid-1',
         name: 'Rumah Singgah Kucing',
+        photo_urls: [],
         is_active: true,
       };
       redis.get.mockResolvedValueOnce(JSON.stringify(cached));
@@ -45,6 +46,7 @@ describe('ShelterService Unit Tests', () => {
       const dbShelter = {
         id: 'shelter-uuid-2',
         name: 'PawFriends Rescue',
+        photo_urls: [],
         is_active: true,
       };
       ShelterRepository.findById.mockResolvedValueOnce(dbShelter);
@@ -70,7 +72,7 @@ describe('ShelterService Unit Tests', () => {
   });
 
   describe('createShelter', () => {
-    it('should upload photo to Cloudinary if buffer is provided', async () => {
+    it('should upload photo list to Cloudinary if buffers are provided', async () => {
       uploadImageBuffer.mockResolvedValueOnce({
         url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp',
         public_id: 'cat-cafe/shelters/s1',
@@ -87,7 +89,7 @@ describe('ShelterService Unit Tests', () => {
           story: 'Cerita shelter penyelamat kucing jalanan.',
           is_active: true,
         },
-        fakeBuffer
+        [fakeBuffer]
       );
 
       expect(uploadImageBuffer).toHaveBeenCalledWith(
@@ -97,15 +99,19 @@ describe('ShelterService Unit Tests', () => {
       expect(result.photo_url).toBe(
         'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp'
       );
+      expect(JSON.parse(result.photo_urls)).toEqual([
+        'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp',
+      ]);
     });
   });
 
   describe('deleteShelter', () => {
-    it('should delete shelter, remove old Cloudinary photo, and invalidate Redis cache', async () => {
+    it('should delete shelter, remove old Cloudinary photo_urls, and invalidate Redis cache', async () => {
       const existing = {
         id: 'del-uuid',
         name: 'Old Shelter',
         photo_url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/old.webp',
+        photo_urls: ['https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/old.webp'],
       };
       ShelterRepository.findById.mockResolvedValueOnce(existing);
       ShelterRepository.delete.mockResolvedValueOnce(1);
@@ -113,7 +119,7 @@ describe('ShelterService Unit Tests', () => {
       const res = await ShelterService.deleteShelter('del-uuid');
 
       expect(ShelterRepository.delete).toHaveBeenCalledWith('del-uuid');
-      expect(deleteImageByUrl).toHaveBeenCalledWith(existing.photo_url);
+      expect(deleteImageByUrl).toHaveBeenCalledWith(existing.photo_urls[0]);
       expect(redis.del).toHaveBeenCalledWith('shelter:detail:del-uuid');
       expect(res).toBe(true);
     });

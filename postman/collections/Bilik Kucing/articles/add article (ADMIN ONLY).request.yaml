@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/articles"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "title": "Cara Mengenalkan Kucing Baru dengan Kucing Lama di Rumah",
+      "category": "Tips",
+      "image_urls": [
+        "https://images.unsplash.com/photo-1513360382564-850120167926"
+      ],
+      "excerpt": "Panduan bertahap memperkenalkan kucing adopsi baru agar akur dan tidak berkelahi dengan kucing lama di rumahmu.",
+      "content": "<p>Memperkenalkan kucing baru ke kucing lama membutuhkan kesabaran. Mulailah dengan memisahkan ruangan selama 3-5 hari pertama dan tukar aroma kain tempat tidur mereka secara bertahap.</p>",
+      "status": "Published",
+      "meta_title": "Cara Mengenalkan Kucing Baru dengan Kucing Lama | Bilik Kucing",
+      "meta_description": "Langkah aman memperkenalkan kucing baru hasil adopsi dengan kucing peliharaan lama di rumah."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          const id = res?.data?.id;
+          const slug = res?.data?.slug;
+          if (id) {
+              pm.collectionVariables.set("ID_ARTICLE", id);
+              pm.environment.set("ID_ARTICLE", id);
+          }
+          if (slug) {
+              pm.collectionVariables.set("SLUG_ARTICLE", slug);
+              pm.environment.set("SLUG_ARTICLE", slug);
+          }
+      }
+    language: text/javascript
+order: 3000

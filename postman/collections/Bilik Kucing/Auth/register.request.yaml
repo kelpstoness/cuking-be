@@ -3,7 +3,7 @@ url: "{{LOCAL_BILIK}}api/v1/auth/register"
 method: POST
 body:
   type: json
-  content: "{\r
+  content: "    {\r
 
     \      \"full_name\": \"Danen\",\r
 

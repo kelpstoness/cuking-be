@@ -11,6 +11,7 @@ export class ShelterRepository {
       'name',
       'story',
       'photo_url',
+      'photo_urls',
       'contact_info',
       'is_active',
       'created_at',

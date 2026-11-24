@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/site-settings/hero-images"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: images
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 3000

@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/articles/{{ID_ARTICLE}}/images"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: images
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5000

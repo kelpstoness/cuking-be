@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/articles?page=1&limit=10&status=Published"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: status
+    value: "Published"
+  - key: category
+    value: "Edukasi"
+    disabled: true
+  - key: search
+    value: ""
+    disabled: true
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const first = res?.data?.[0];
+          if (first?.id) {
+              pm.collectionVariables.set("ID_ARTICLE", first.id);
+              pm.environment.set("ID_ARTICLE", first.id);
+          }
+          if (first?.slug) {
+              pm.collectionVariables.set("SLUG_ARTICLE", first.slug);
+              pm.environment.set("SLUG_ARTICLE", first.slug);
+          }
+      }
+    language: text/javascript
+order: 1000

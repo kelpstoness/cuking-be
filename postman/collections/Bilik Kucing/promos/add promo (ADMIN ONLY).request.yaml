@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/promos"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "title": "Promo Pelajar & Mahasiswa Catroom 15%",
+      "description": "Tunjukkan kartu pelajar atau KTM aktif untuk mendapatkan potongan 15% tiket masuk Catroom.",
+      "image_urls": [
+        "https://images.unsplash.com/photo-1573865526739-10659fec78a5"
+      ],
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "is_active": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          const id = res?.data?.id;
+          if (id) {
+              pm.collectionVariables.set("ID_PROMO", id);
+              pm.environment.set("ID_PROMO", id);
+              console.log("ID_PROMO baru disimpan:", id);
+          }
+      }
+    language: text/javascript
+order: 3000

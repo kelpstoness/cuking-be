@@ -11,6 +11,10 @@ description: |-
   - `{{REFRESH_TOKEN}}`: Refresh Token (`7d`) dari `HttpOnly` cookie `refresh_token`
   - `{{ID_USER}}`: UUID user aktif untuk pengujian endpoint `/api/v1/users/:id`
   - `{{ID_SHELTER}}`: UUID shelter aktif untuk pengujian endpoint `/api/v1/shelters/:id`
+  - `{{ID_MENU}}`: UUID menu aktif untuk pengujian endpoint `/api/v1/menus/:id`
+  - `{{ID_PROMO}}`: UUID promo aktif untuk pengujian endpoint `/api/v1/promos/:id`
+  - `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`
+  - `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`
 
   ## Akun Seeder Default (`password123`)
   - **Admin**: `admin@catcafe.com` (`is_email_verified: true`)
@@ -20,6 +24,8 @@ variables:
   LOCAL_BILIK: http://localhost:5000/
   CUKING_TOKEN: ""
   CUKING_ADMIN: ""
-  REFRESH_TOKEN: ""
   ID_USER: ""
   ID_SHELTER: ""
+  ID_PROMO: ""
+  ID_ARTICLE: ""
+  SLUG_ARTICLE: ""

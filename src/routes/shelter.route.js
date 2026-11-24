@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { ShelterController } from '../controllers/shelter.controller.js';
 import { authenticate, authorize } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validate.middleware.js';
-import { uploadSingleImage } from '../middlewares/upload.middleware.js';
+import { uploadImageList } from '../middlewares/upload.middleware.js';
 import {
   createShelterSchema,
   updateShelterSchema,
@@ -15,12 +15,12 @@ const router = Router();
 router.get('/', ShelterController.getAll);
 router.get('/:id', validate(shelterIdParamSchema, 'params'), ShelterController.getById);
 
-// Admin-only routes (Supports both JSON body and multipart/form-data with optional 'photo' file)
+// Admin-only routes (Supports both JSON body and multipart/form-data with 'photo' or 'photos' files)
 router.post(
   '/',
   authenticate,
   authorize('admin'),
-  uploadSingleImage('photo', { maxSizeMB: 3 }),
+  uploadImageList(['photos', 'photo'], { maxCount: 5, maxSizeMB: 3 }),
   validate(createShelterSchema, 'body'),
   ShelterController.create
 );
@@ -30,7 +30,7 @@ router.put(
   authenticate,
   authorize('admin'),
   validate(shelterIdParamSchema, 'params'),
-  uploadSingleImage('photo', { maxSizeMB: 3 }),
+  uploadImageList(['photos', 'photo'], { maxCount: 5, maxSizeMB: 3 }),
   validate(updateShelterSchema, 'body'),
   ShelterController.update
 );
@@ -40,7 +40,7 @@ router.put(
   authenticate,
   authorize('admin'),
   validate(shelterIdParamSchema, 'params'),
-  uploadSingleImage('photo', { maxSizeMB: 3 }),
+  uploadImageList(['photos', 'photo'], { maxCount: 5, maxSizeMB: 3 }),
   ShelterController.updatePhoto
 );
 

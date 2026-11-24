@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}"
+method: GET
+order: 2000
