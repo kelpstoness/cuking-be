@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/reservations/{{ID_RESERVATION}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 6000

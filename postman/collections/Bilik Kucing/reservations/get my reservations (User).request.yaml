@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/reservations/me?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 3000

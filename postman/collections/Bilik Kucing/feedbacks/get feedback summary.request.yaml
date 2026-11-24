@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/feedbacks/summary"
+method: GET
+order: 2000

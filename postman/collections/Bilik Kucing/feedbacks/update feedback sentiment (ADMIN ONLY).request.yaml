@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}/sentiment"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      "sentiment_label": "Negatif",
+      "sentiment_confidence": 0.9125,
+      "is_wa_notified": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

@@ -7,6 +7,8 @@ import menuRoute from './menu.route.js';
 import promoRoute from './promo.route.js';
 import articleRoute from './article.route.js';
 import siteSettingRoute from './siteSetting.route.js';
+import reservationRoute from './reservation.route.js';
+import feedbackRoute from './feedback.route.js';
 
 const router = Router();
 
@@ -19,5 +21,7 @@ router.use('/menus', menuRoute);
 router.use('/promos', promoRoute);
 router.use('/articles', articleRoute);
 router.use('/site-settings', siteSettingRoute);
+router.use('/reservations', reservationRoute);
+router.use('/feedbacks', feedbackRoute);
 
 export default router;

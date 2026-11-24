@@ -1,0 +1,17 @@
+$kind: collection
+description: |-
+  # Cafe Table Reservations (`/api/v1/reservations`)
+
+  Modul **Reservasi Meja Kafe Bilik Kucing**.
+  Mendukung **Guest (tanpa login, `user_id = null`)** maupun **User yang sedang login (`user_id` terisi otomatis)**, lengkap dengan kode booking unik (`RSV-YYYY-XXXX`) dan tautan konfirmasi WhatsApp otomatis (`whatsapp_confirmation_url`).
+
+  ## Hak Akses & Fitur
+  - **Publik / Optional Auth (`POST /reservations`)**: Membuat booking meja kafe (guest atau user login).
+  - **Publik (`GET /reservations/code/:code`)**: Cek status reservasi berdasarkan kode booking (`{{CODE_RESERVATION}}`).
+  - **User Login (`GET /reservations/me`)**: Melihat riwayat reservasi meja milik akun yang sedang login.
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`GET /reservations`**: Melihat seluruh daftar reservasi (filter `?status=`, `?reservation_date=`, `?search=`).
+    - **`GET /reservations/{{ID_RESERVATION}}`**: Detail reservasi berdasarkan UUID.
+    - **`PUT /reservations/{{ID_RESERVATION}}`**: Konfirmasi status reservasi & alokasi nomor meja (`table_number`).
+    - **`DELETE /reservations/{{ID_RESERVATION}}`**: Menghapus data reservasi.
+order: 10000

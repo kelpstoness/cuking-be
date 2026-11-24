@@ -1,0 +1,229 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import request from 'supertest';
+
+vi.mock('../../src/config/database.js', () => ({
+  db: {
+    raw: vi.fn().mockResolvedValue([1]),
+    destroy: vi.fn(),
+  },
+  checkDbConnection: vi.fn().mockResolvedValue(true),
+}));
+
+vi.mock('../../src/config/redis.js', () => ({
+  redis: {
+    status: 'ready',
+    ping: vi.fn().mockResolvedValue('PONG'),
+    get: vi.fn().mockResolvedValue(null),
+    set: vi.fn().mockResolvedValue('OK'),
+    del: vi.fn().mockResolvedValue(1),
+    ttl: vi.fn().mockResolvedValue(-2),
+    scan: vi.fn().mockResolvedValue(['0', []]),
+    call: vi.fn().mockResolvedValue([1, 1]),
+    quit: vi.fn(),
+  },
+  checkRedisConnection: vi.fn().mockResolvedValue(true),
+}));
+
+vi.mock('../../src/repositories/user.repository.js');
+vi.mock('../../src/repositories/reservation.repository.js');
+vi.mock('../../src/repositories/feedback.repository.js');
+vi.mock('../../src/repositories/siteSetting.repository.js');
+
+import { UserRepository } from '../../src/repositories/user.repository.js';
+import { ReservationRepository } from '../../src/repositories/reservation.repository.js';
+import { FeedbackRepository } from '../../src/repositories/feedback.repository.js';
+import { SiteSettingRepository } from '../../src/repositories/siteSetting.repository.js';
+import { AuthService } from '../../src/services/auth.service.js';
+import app from '../../src/app.js';
+
+describe('Reservations & Feedbacks Integration Tests', () => {
+  const sampleId = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
+
+  const adminToken = AuthService.generateToken({
+    id: 'admin-uuid-1',
+    email: 'admin@catcafe.com',
+    role: 'admin',
+  });
+
+  const userToken = AuthService.generateToken({
+    id: 'user-uuid-1',
+    email: 'user@catcafe.com',
+    role: 'user',
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('Reservations (/api/v1/reservations)', () => {
+    it('POST /api/v1/reservations should allow Guest booking without login (user_id: null) and return WA link', async () => {
+      ReservationRepository.findByCode.mockResolvedValueOnce(null);
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        whatsapp_number: '6281234567890',
+      });
+      ReservationRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const res = await request(app).post('/api/v1/reservations').send({
+        customer_name: 'Nadia Putri',
+        whatsapp_number: '081299887766',
+        reservation_date: '2026-12-01',
+        reservation_time: '14:00 WIB',
+        guest_count: 3,
+        table_area: 'Catroom Area',
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.user_id).toBeNull();
+      expect(res.body.data.reservation_code).toMatch(/^RSV-\d{4}-[A-F0-9]{4}$/);
+      expect(res.body.data.whatsapp_confirmation_url).toContain('https://wa.me/6281234567890');
+    });
+
+    it('POST /api/v1/reservations should attach user_id when user is logged in', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        full_name: 'John Doe',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+      ReservationRepository.findByCode.mockResolvedValueOnce(null);
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        whatsapp_number: '6281234567890',
+      });
+      ReservationRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const res = await request(app)
+        .post('/api/v1/reservations')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          customer_name: 'John Doe',
+          whatsapp_number: '081233445566',
+          reservation_date: '2026-12-05',
+          reservation_time: '16:00 WIB',
+          guest_count: 2,
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.user_id).toBe('user-uuid-1');
+    });
+
+    it('GET /api/v1/reservations/code/:code should return booking detail publicly', async () => {
+      ReservationRepository.findByCode.mockResolvedValueOnce({
+        id: sampleId,
+        reservation_code: 'RSV-2026-0001',
+        customer_name: 'Nadia Putri',
+        status: 'Menunggu Konfirmasi',
+      });
+
+      const res = await request(app).get('/api/v1/reservations/code/RSV-2026-0001');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.reservation_code).toBe('RSV-2026-0001');
+    });
+
+    it('PUT /api/v1/reservations/:id should confirm table reservation for Admin', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'admin-uuid-1',
+        full_name: 'Admin Bilik Kucing',
+        email: 'admin@catcafe.com',
+        role: 'admin',
+      });
+      ReservationRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        status: 'Menunggu Konfirmasi',
+        confirmed_at: null,
+      });
+      ReservationRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        status: 'Dikonfirmasi',
+        table_number: 'Meja 04',
+        confirmed_by: 'admin-uuid-1',
+      });
+
+      const res = await request(app)
+        .put(`/api/v1/reservations/${sampleId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          status: 'Dikonfirmasi',
+          table_number: 'Meja 04',
+          admin_notes: 'Konfirmasi via WA selesai',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.status).toBe('Dikonfirmasi');
+      expect(res.body.data.table_number).toBe('Meja 04');
+    });
+  });
+
+  describe('Feedbacks (/api/v1/feedbacks)', () => {
+    it('POST /api/v1/feedbacks should allow Guest review submission', async () => {
+      FeedbackRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const res = await request(app).post('/api/v1/feedbacks').send({
+        customer_name: 'Rina Wijaya',
+        rating: 5,
+        comment: 'Kafe bersih dan kucingnya sangat ramah!',
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.user_id).toBeNull();
+      expect(res.body.data.sentiment_label).toBe('Positif');
+    });
+
+    it('GET /api/v1/feedbacks/summary should return rating & sentiment summary', async () => {
+      FeedbackRepository.getSummary.mockResolvedValueOnce({
+        total_reviews: 3,
+        average_rating: 3.67,
+        positive_count: 2,
+        neutral_count: 0,
+        negative_count: 1,
+      });
+
+      const res = await request(app).get('/api/v1/feedbacks/summary');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.total_reviews).toBe(3);
+      expect(res.body.data.negative_count).toBe(1);
+    });
+
+    it('PATCH /api/v1/feedbacks/:id/sentiment should update sentiment label for Admin', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'admin-uuid-1',
+        email: 'admin@catcafe.com',
+        role: 'admin',
+      });
+      FeedbackRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        rating: 2,
+        sentiment_label: 'Negatif',
+      });
+      FeedbackRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        sentiment_label: 'Negatif',
+        sentiment_confidence: 0.91,
+        is_wa_notified: true,
+      });
+
+      const res = await request(app)
+        .patch(`/api/v1/feedbacks/${sampleId}/sentiment`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          sentiment_label: 'Negatif',
+          sentiment_confidence: 0.91,
+          is_wa_notified: true,
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.is_wa_notified).toBe(true);
+    });
+  });
+});

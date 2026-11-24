@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/feedbacks?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: rating
+    value: "5"
+    disabled: true
+  - key: sentiment_label
+    value: "Negatif"
+    disabled: true
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const firstId = res?.data?.[0]?.id;
+          if (firstId) {
+              pm.collectionVariables.set("ID_FEEDBACK", firstId);
+              pm.environment.set("ID_FEEDBACK", firstId);
+          }
+      }
+    language: text/javascript
+order: 1000

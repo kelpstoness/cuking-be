@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/reservations/code/{{CODE_RESERVATION}}"
+method: GET
+order: 2000
