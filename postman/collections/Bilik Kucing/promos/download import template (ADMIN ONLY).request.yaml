@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{LOCAL_BILIK}}api/v1/promos/import/template?format=xlsx"
+method: GET
+queryParams:
+  - key: format
+    value: xlsx
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 6500

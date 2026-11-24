@@ -2,6 +2,7 @@ import { PromoService } from '../services/promo.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { generateSpreadsheetTemplate } from '../utils/spreadsheet.js';
 
 export class PromoController {
   /**
@@ -101,6 +102,61 @@ export class PromoController {
         'Promo images updated successfully',
         updatedPromo,
         HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * GET /api/v1/promos/import/template?format=xlsx|csv (Admin only)
+   */
+  static async downloadTemplate(req, res, next) {
+    try {
+      const format = req.query.format === 'csv' ? 'csv' : 'xlsx';
+      const { buffer, contentType, fileName } = generateSpreadsheetTemplate({
+        sheetName: 'Promos',
+        fileNameBase: 'template_import_promos_bilik_kucing',
+        format,
+        sampleRows: [
+          {
+            title: 'Diskon 20% Weekday Catroom Pass',
+            description:
+              'Potongan 20% tiket masuk Catroom setiap Selasa - Kamis pukul 10.00 - 15.00 WIB.',
+            start_date: '2026-01-01',
+            end_date: '2026-12-31',
+            is_active: true,
+            image_urls: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5',
+          },
+        ],
+      });
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      return res.status(HttpStatus.OK).send(buffer);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/v1/promos/import (Admin only - Excel/CSV)
+   */
+  static async importSpreadsheet(req, res, next) {
+    try {
+      if (!req.file?.buffer) {
+        throw new AppError(
+          'Spreadsheet file is required (field name: file; formats: .xlsx, .xls, .csv)',
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      const result = await PromoService.importPromosFromSpreadsheet(req.file.buffer);
+      return ApiResponse.success(
+        res,
+        `${result.imported_count} promo(s) imported successfully`,
+        result,
+        HttpStatus.CREATED
       );
     } catch (error) {
       next(error);

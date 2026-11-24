@@ -2,6 +2,7 @@ import { ShelterService } from '../services/shelter.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { generateSpreadsheetTemplate } from '../utils/spreadsheet.js';
 
 export class ShelterController {
   /**
@@ -104,6 +105,60 @@ export class ShelterController {
         'Shelter photo updated successfully',
         updatedShelter,
         HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * GET /api/v1/shelters/import/template?format=xlsx|csv (Admin only)
+   */
+  static async downloadTemplate(req, res, next) {
+    try {
+      const format = req.query.format === 'csv' ? 'csv' : 'xlsx';
+      const { buffer, contentType, fileName } = generateSpreadsheetTemplate({
+        sheetName: 'Shelters',
+        fileNameBase: 'template_import_shelters_bilik_kucing',
+        format,
+        sampleRows: [
+          {
+            name: 'Rumah Empon Rescue',
+            story:
+              'Mitra shelter penyelamat kucing jalanan di Jakarta Selatan yang fokus pada perawatan medis, vaksinasi, dan sterilisasi sebelum siap diadopsi.',
+            contact_info: '0812-3456-7890 / @rumahempon',
+            is_active: true,
+            photo_urls: 'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7',
+          },
+        ],
+      });
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      return res.status(HttpStatus.OK).send(buffer);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/v1/shelters/import (Admin only - Excel/CSV)
+   */
+  static async importSpreadsheet(req, res, next) {
+    try {
+      if (!req.file?.buffer) {
+        throw new AppError(
+          'Spreadsheet file is required (field name: file; formats: .xlsx, .xls, .csv)',
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      const result = await ShelterService.importSheltersFromSpreadsheet(req.file.buffer);
+      return ApiResponse.success(
+        res,
+        `${result.imported_count} shelter(s) imported successfully`,
+        result,
+        HttpStatus.CREATED
       );
     } catch (error) {
       next(error);

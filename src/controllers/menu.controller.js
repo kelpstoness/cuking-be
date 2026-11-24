@@ -2,6 +2,7 @@ import { MenuService } from '../services/menu.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { generateSpreadsheetTemplate } from '../utils/spreadsheet.js';
 
 export class MenuController {
   /**
@@ -100,6 +101,69 @@ export class MenuController {
         'Menu images updated successfully',
         updatedMenu,
         HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * GET /api/v1/menus/import/template?format=xlsx|csv (Admin only)
+   */
+  static async downloadTemplate(req, res, next) {
+    try {
+      const format = req.query.format === 'csv' ? 'csv' : 'xlsx';
+      const { buffer, contentType, fileName } = generateSpreadsheetTemplate({
+        sheetName: 'Menus',
+        fileNameBase: 'template_import_menus_bilik_kucing',
+        format,
+        sampleRows: [
+          {
+            name: 'Catpuccino Latte',
+            category: 'Minuman',
+            description: 'Espresso lembut dengan latte art wajah kucing',
+            price: 28000,
+            is_available: true,
+            image_urls: 'https://images.unsplash.com/photo-1534778101976-62847782c213',
+          },
+          {
+            name: 'Croissant Tuna Melt',
+            category: 'Makanan',
+            description: 'Croissant butter hangat isi tuna mayo dan mozzarella',
+            price: 35000,
+            is_available: true,
+            image_urls:
+              'https://images.unsplash.com/photo-1555507036-ab1f4038808a;https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba',
+          },
+        ],
+      });
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      return res.status(HttpStatus.OK).send(buffer);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/v1/menus/import (Admin only - Excel/CSV)
+   */
+  static async importSpreadsheet(req, res, next) {
+    try {
+      if (!req.file?.buffer) {
+        throw new AppError(
+          'Spreadsheet file is required (field name: file; formats: .xlsx, .xls, .csv)',
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      const result = await MenuService.importMenusFromSpreadsheet(req.file.buffer);
+      return ApiResponse.success(
+        res,
+        `${result.imported_count} menu(s) imported successfully`,
+        result,
+        HttpStatus.CREATED
       );
     } catch (error) {
       next(error);

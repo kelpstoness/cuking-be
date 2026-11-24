@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**13 test suites / 90 tests**)
+- **`Testing`**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**13 test suites / 95 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -392,6 +392,10 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
   - Upload/ganti hingga 5 foto shelter ke Cloudinary (maks 3MB/file, otomatis hapus foto lama).
 - **`DELETE /api/v1/shelters/:id`** *(Admin only)*
   - Menghapus shelter, membersihkan seluruh foto di Cloudinary, dan menginvalidasi cache Redis.
+- **`GET /api/v1/shelters/import/template?format=xlsx`** *(Admin only — dukung `?format=xlsx` atau `?format=csv`)*
+  - Download file template Excel/CSV siap isi untuk bulk import shelter.
+- **`POST /api/v1/shelters/import`** *(Admin only — `form-data` key `file`, format `.xlsx`/`.xls`/`.csv`)*
+  - Bulk import data shelter dari Excel/CSV (kolom: `name`, `story`, `contact_info`, `is_active`, `photo_urls`).
 
 ### 5. Cafe Menus (`/api/v1/menus`) — Public Read & Admin CRUD
 - **`GET /api/v1/menus?page=1&limit=10&category=Minuman&is_available=true&search=`** *(Public)* — Daftar menu kafe & paket Catroom.
@@ -400,6 +404,8 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`PUT /api/v1/menus/:id`** *(Admin only)* — Update detail menu.
 - **`PUT /api/v1/menus/:id/images`** *(Admin only — `form-data` key `images`)* — Ganti list foto menu di Cloudinary.
 - **`DELETE /api/v1/menus/:id`** *(Admin only)* — Hapus menu beserta seluruh fotonya di Cloudinary.
+- **`GET /api/v1/menus/import/template?format=xlsx`** *(Admin only — dukung `?format=xlsx` atau `?format=csv`)* — Download file template Excel/CSV untuk bulk import menu.
+- **`POST /api/v1/menus/import`** *(Admin only — `form-data` key `file`, format `.xlsx`/`.xls`/`.csv`)* — Bulk import daftar menu kafe dari Excel/CSV (kolom: `name`, `category`, `description`, `price`, `is_available`, `image_urls`).
 
 ### 6. Cafe Promos (`/api/v1/promos`) — Public Read & Admin CRUD
 - **`GET /api/v1/promos?page=1&limit=10&is_active=true&active_now=true`** *(Public)* — Daftar promo (`active_now=true` memfilter promo yang berlaku hari ini).
@@ -408,6 +414,8 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`PUT /api/v1/promos/:id`** *(Admin only)* — Update detail promo.
 - **`PUT /api/v1/promos/:id/images`** *(Admin only — `form-data` key `images`)* — Ganti list poster/banner promo di Cloudinary.
 - **`DELETE /api/v1/promos/:id`** *(Admin only)* — Hapus promo beserta gambarnya di Cloudinary.
+- **`GET /api/v1/promos/import/template?format=xlsx`** *(Admin only — dukung `?format=xlsx` atau `?format=csv`)* — Download file template Excel/CSV untuk bulk import promo.
+- **`POST /api/v1/promos/import`** *(Admin only — `form-data` key `file`, format `.xlsx`/`.xls`/`.csv`)* — Bulk import daftar promo dari Excel/CSV (kolom: `title`, `description`, `start_date`, `end_date`, `is_active`, `image_urls`).
 
 ### 7. Educational Articles (`/api/v1/articles`) — Public Read & Admin CRUD
 - **`GET /api/v1/articles?page=1&limit=10&category=Edukasi&status=Published&search=`** *(Public)* — Daftar artikel edukasi kucing.

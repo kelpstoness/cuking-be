@@ -95,6 +95,21 @@ export class MenuRepository {
   }
 
   /**
+   * Bulk insert menus
+   */
+  static async bulkCreate(payloads) {
+    if (!payloads || payloads.length === 0) return [];
+    const now = db.fn.now();
+    const rows = payloads.map((p) => ({
+      ...p,
+      created_at: now,
+      updated_at: now,
+    }));
+
+    return db(this.tableName).insert(rows).returning(this.defaultSelect);
+  }
+
+  /**
    * Delete menu by ID
    */
   static async delete(id) {

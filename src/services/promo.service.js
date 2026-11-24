@@ -1,4 +1,11 @@
 import { PromoRepository } from '../repositories/promo.repository.js';
+import { createPromoSchema } from '../validations/promo.validation.js';
+import {
+  parseSpreadsheetBuffer,
+  parseUrlListCell,
+  parseDateCell,
+  parseBooleanCell,
+} from '../utils/spreadsheet.js';
 import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
@@ -192,6 +199,60 @@ export class PromoService {
     await this.invalidateCache(id);
 
     return true;
+  }
+
+  /**
+   * Bulk import promos from Excel (.xlsx/.xls) or CSV (.csv) buffer
+   * Supported columns: title, description, start_date, end_date, is_active, image_urls
+   */
+  static async importPromosFromSpreadsheet(fileBuffer) {
+    const rows = parseSpreadsheetBuffer(fileBuffer);
+    const validPayloads = [];
+    const rowErrors = [];
+
+    rows.forEach((row, idx) => {
+      const rowNumber = idx + 2;
+      const rawDesc = row.description ?? row.deskripsi;
+      const candidate = {
+        title: String(row.title ?? row.judul ?? '').trim(),
+        description:
+          rawDesc !== undefined && rawDesc !== null && String(rawDesc).trim() !== ''
+            ? String(rawDesc).trim()
+            : null,
+        start_date: parseDateCell(row.start_date ?? row.tanggal_mulai),
+        end_date: parseDateCell(row.end_date ?? row.tanggal_berakhir),
+        is_active: parseBooleanCell(row.is_active ?? row.aktif, true),
+        image_urls: parseUrlListCell(row.image_urls ?? row.image_url ?? row.foto_url),
+      };
+
+      const parsed = createPromoSchema.safeParse(candidate);
+      if (!parsed.success) {
+        rowErrors.push({
+          row: rowNumber,
+          errors: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
+        });
+      } else {
+        validPayloads.push({
+          ...parsed.data,
+          image_urls: JSON.stringify(parsed.data.image_urls || []),
+        });
+      }
+    });
+
+    if (rowErrors.length > 0) {
+      throw new AppError(
+        `Spreadsheet validation failed on ${rowErrors.length} row(s)`,
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        rowErrors
+      );
+    }
+
+    const inserted = await PromoRepository.bulkCreate(validPayloads);
+
+    return {
+      imported_count: inserted.length,
+      promos: inserted,
+    };
   }
 
   static async invalidateCache(id) {

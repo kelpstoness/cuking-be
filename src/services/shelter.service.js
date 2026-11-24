@@ -1,4 +1,10 @@
 import { ShelterRepository } from '../repositories/shelter.repository.js';
+import { createShelterSchema } from '../validations/shelter.validation.js';
+import {
+  parseSpreadsheetBuffer,
+  parseUrlListCell,
+  parseBooleanCell,
+} from '../utils/spreadsheet.js';
 import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
@@ -227,6 +233,65 @@ export class ShelterService {
     await this.invalidateCache(id);
 
     return true;
+  }
+
+  /**
+   * Bulk import shelters from Excel (.xlsx/.xls) or CSV (.csv) buffer
+   * Supported columns: name, story, contact_info, is_active, photo_urls (or photo_url)
+   */
+  static async importSheltersFromSpreadsheet(fileBuffer) {
+    const rows = parseSpreadsheetBuffer(fileBuffer);
+    const validPayloads = [];
+    const rowErrors = [];
+
+    rows.forEach((row, idx) => {
+      const rowNumber = idx + 2;
+      const photoUrls = parseUrlListCell(row.photo_urls ?? row.photo_url ?? row.foto_url);
+      const rawContact = row.contact_info ?? row.kontak;
+      const candidate = {
+        name: String(row.name ?? row.nama ?? '').trim(),
+        story: String(row.story ?? row.cerita ?? '').trim(),
+        contact_info:
+          rawContact !== undefined && rawContact !== null && String(rawContact).trim() !== ''
+            ? String(rawContact).trim()
+            : null,
+        is_active: parseBooleanCell(row.is_active ?? row.aktif, true),
+        photo_urls: photoUrls,
+      };
+
+      const parsed = createShelterSchema.safeParse(candidate);
+      if (!parsed.success) {
+        rowErrors.push({
+          row: rowNumber,
+          errors: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
+        });
+      } else {
+        const urls = parsed.data.photo_urls || [];
+        validPayloads.push({
+          name: parsed.data.name,
+          story: parsed.data.story,
+          contact_info: parsed.data.contact_info || null,
+          is_active: parsed.data.is_active,
+          photo_url: urls[0] || null,
+          photo_urls: JSON.stringify(urls),
+        });
+      }
+    });
+
+    if (rowErrors.length > 0) {
+      throw new AppError(
+        `Spreadsheet validation failed on ${rowErrors.length} row(s)`,
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        rowErrors
+      );
+    }
+
+    const inserted = await ShelterRepository.bulkCreate(validPayloads);
+
+    return {
+      imported_count: inserted.length,
+      shelters: inserted,
+    };
   }
 
   /**

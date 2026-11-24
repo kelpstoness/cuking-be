@@ -102,6 +102,22 @@ export class ShelterRepository {
   }
 
   /**
+   * Bulk insert shelters
+   * @param {object[]} payloads
+   */
+  static async bulkCreate(payloads) {
+    if (!payloads || payloads.length === 0) return [];
+    const now = db.fn.now();
+    const rows = payloads.map((p) => ({
+      ...p,
+      created_at: now,
+      updated_at: now,
+    }));
+
+    return db(this.tableName).insert(rows).returning(this.defaultSelect);
+  }
+
+  /**
    * Delete shelter by ID
    * @param {string} id - UUID
    */

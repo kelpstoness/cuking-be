@@ -214,4 +214,34 @@ describe('Shelter Endpoints Integration Tests', () => {
       expect(res.body.success).toBe(true);
     });
   });
+
+  describe('POST /api/v1/shelters/import (Admin Only)', () => {
+    it('should import shelters from CSV file and return 201', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'admin-uuid-1',
+        full_name: 'Admin Bilik Kucing',
+        email: 'admin@catcafe.com',
+        role: 'admin',
+      });
+      ShelterRepository.bulkCreate.mockImplementationOnce(async (rows) =>
+        rows.map((r, i) => ({ id: `shelter-id-${i}`, ...r, photo_urls: JSON.parse(r.photo_urls) }))
+      );
+
+      const csvContent = [
+        'name,story,contact_info,is_active,photo_urls',
+        'Rumah Empon,Shelter penyelamat kucing di Jakarta Selatan sejak 2018.,08123456789,true,https://images.unsplash.com/photo-1',
+      ].join('\n');
+
+      const res = await request(app)
+        .post('/api/v1/shelters/import')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('file', Buffer.from(csvContent, 'utf-8'), {
+          filename: 'shelters.csv',
+          contentType: 'text/csv',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.imported_count).toBe(1);
+    });
+  });
 });

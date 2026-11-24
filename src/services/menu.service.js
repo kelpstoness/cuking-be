@@ -1,4 +1,10 @@
 import { MenuRepository } from '../repositories/menu.repository.js';
+import { createMenuSchema } from '../validations/menu.validation.js';
+import {
+  parseSpreadsheetBuffer,
+  parseUrlListCell,
+  parseBooleanCell,
+} from '../utils/spreadsheet.js';
 import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
@@ -192,6 +198,60 @@ export class MenuService {
     await this.invalidateCache(id);
 
     return true;
+  }
+
+  /**
+   * Bulk import menus from Excel (.xlsx/.xls) or CSV (.csv) buffer
+   * Supported columns: name, category, description, price, is_available, image_urls
+   */
+  static async importMenusFromSpreadsheet(fileBuffer) {
+    const rows = parseSpreadsheetBuffer(fileBuffer);
+    const validPayloads = [];
+    const rowErrors = [];
+
+    rows.forEach((row, idx) => {
+      const rowNumber = idx + 2; // Row 1 is header
+      const rawDesc = row.description ?? row.deskripsi;
+      const candidate = {
+        name: String(row.name ?? row.nama ?? '').trim(),
+        category: String(row.category ?? row.kategori ?? '').trim(),
+        description:
+          rawDesc !== undefined && rawDesc !== null && String(rawDesc).trim() !== ''
+            ? String(rawDesc).trim()
+            : null,
+        price: row.price ?? row.harga,
+        is_available: parseBooleanCell(row.is_available ?? row.tersedia, true),
+        image_urls: parseUrlListCell(row.image_urls ?? row.image_url ?? row.foto_url),
+      };
+
+      const parsed = createMenuSchema.safeParse(candidate);
+      if (!parsed.success) {
+        rowErrors.push({
+          row: rowNumber,
+          errors: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
+        });
+      } else {
+        validPayloads.push({
+          ...parsed.data,
+          image_urls: JSON.stringify(parsed.data.image_urls || []),
+        });
+      }
+    });
+
+    if (rowErrors.length > 0) {
+      throw new AppError(
+        `Spreadsheet validation failed on ${rowErrors.length} row(s)`,
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        rowErrors
+      );
+    }
+
+    const inserted = await MenuRepository.bulkCreate(validPayloads);
+
+    return {
+      imported_count: inserted.length,
+      menus: inserted,
+    };
   }
 
   static async invalidateCache(id) {

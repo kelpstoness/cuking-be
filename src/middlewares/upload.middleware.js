@@ -121,3 +121,53 @@ export const uploadImageList = (
     });
   };
 };
+
+const ALLOWED_SPREADSHEET_MIMES = [
+  'text/csv',
+  'application/csv',
+  'text/plain',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/octet-stream',
+];
+
+const ALLOWED_SPREADSHEET_EXTS = ['.csv', '.xls', '.xlsx'];
+
+/**
+ * Middleware to upload a single Excel (.xlsx/.xls) or CSV (.csv) spreadsheet file
+ * @param {string} [fieldName='file']
+ * @param {object} [options]
+ * @param {number} [options.maxSizeMB=5]
+ */
+export const uploadSpreadsheetFile = (fieldName = 'file', { maxSizeMB = 5 } = {}) => {
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: maxSizeMB * 1024 * 1024,
+    },
+    fileFilter: (req, file, cb) => {
+      const lowerName = String(file.originalname || '').toLowerCase();
+      const hasValidExt = ALLOWED_SPREADSHEET_EXTS.some((ext) => lowerName.endsWith(ext));
+      const hasValidMime = ALLOWED_SPREADSHEET_MIMES.includes(file.mimetype);
+
+      if (!hasValidExt && !hasValidMime) {
+        return cb(
+          new AppError(
+            'Invalid file type. Only Excel (.xlsx, .xls) and CSV (.csv) files are allowed.',
+            HttpStatus.BAD_REQUEST
+          )
+        );
+      }
+      cb(null, true);
+    },
+  }).single(fieldName);
+
+  return (req, res, next) => {
+    upload(req, res, (err) => {
+      if (err) {
+        return handleMulterError(err, maxSizeMB, next);
+      }
+      next();
+    });
+  };
+};

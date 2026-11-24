@@ -246,4 +246,78 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(res.status).toBe(403);
     });
   });
+
+  describe('Bulk Import Excel/CSV (/menus/import, /promos/import)', () => {
+    it('GET /api/v1/menus/import/template?format=csv should download CSV template for Admin', async () => {
+      mockAdminAuth();
+
+      const res = await request(app)
+        .get('/api/v1/menus/import/template?format=csv')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('text/csv');
+      expect(res.headers['content-disposition']).toContain('template_import_menus_bilik_kucing.csv');
+      expect(res.text).toContain('name,category,description,price,is_available,image_urls');
+    });
+
+    it('GET /api/v1/promos/import/template?format=xlsx should download XLSX template for Admin', async () => {
+      mockAdminAuth();
+
+      const res = await request(app)
+        .get('/api/v1/promos/import/template?format=xlsx')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain(
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+      expect(res.headers['content-disposition']).toContain('template_import_promos_bilik_kucing.xlsx');
+    });
+
+    it('POST /api/v1/menus/import should parse CSV and bulk insert menus with 201', async () => {
+      mockAdminAuth();
+      MenuRepository.bulkCreate.mockImplementationOnce(async (rows) =>
+        rows.map((r, i) => ({ id: `menu-id-${i}`, ...r, image_urls: JSON.parse(r.image_urls) }))
+      );
+
+      const csvContent = [
+        'name,category,description,price,is_available,image_urls',
+        'Catpuccino,Minuman,Kopi latte art kucing,28000,true,https://images.unsplash.com/photo-1',
+        'Croissant Tuna,Makanan,Croissant hangat,35000,ya,"https://images.unsplash.com/photo-2;https://images.unsplash.com/photo-3"',
+      ].join('\n');
+
+      const res = await request(app)
+        .post('/api/v1/menus/import')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('file', Buffer.from(csvContent, 'utf-8'), {
+          filename: 'menus.csv',
+          contentType: 'text/csv',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.imported_count).toBe(2);
+      expect(res.body.data.menus[1].image_urls).toHaveLength(2);
+    });
+
+    it('POST /api/v1/promos/import should return 422 with row errors if end_date < start_date', async () => {
+      mockAdminAuth();
+
+      const csvContent = [
+        'title,description,start_date,end_date,is_active',
+        'Promo Salah Tanggal,Deskripsi promo,2026-12-10,2026-12-01,true',
+      ].join('\n');
+
+      const res = await request(app)
+        .post('/api/v1/promos/import')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('file', Buffer.from(csvContent, 'utf-8'), {
+          filename: 'promos.csv',
+          contentType: 'text/csv',
+        });
+
+      expect(res.status).toBe(422);
+      expect(res.body.success).toBe(false);
+    });
+  });
 });

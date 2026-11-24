@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { MenuController } from '../controllers/menu.controller.js';
 import { authenticate, authorize } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validate.middleware.js';
-import { uploadImageList } from '../middlewares/upload.middleware.js';
+import { uploadImageList, uploadSpreadsheetFile } from '../middlewares/upload.middleware.js';
 import {
   createMenuSchema,
   updateMenuSchema,
@@ -13,9 +13,18 @@ const router = Router();
 
 // Public routes
 router.get('/', MenuController.getAll);
+router.get('/import/template', authenticate, authorize('admin'), MenuController.downloadTemplate);
 router.get('/:id', validate(menuIdParamSchema, 'params'), MenuController.getById);
 
 // Admin-only routes
+router.post(
+  '/import',
+  authenticate,
+  authorize('admin'),
+  uploadSpreadsheetFile('file', { maxSizeMB: 5 }),
+  MenuController.importSpreadsheet
+);
+
 router.post(
   '/',
   authenticate,
