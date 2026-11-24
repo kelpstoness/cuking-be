@@ -1,0 +1,17 @@
+$kind: collection
+description: |-
+  # Cafe Promos (`/api/v1/promos`)
+
+  Modul pengelolaan banner dan informasi promo di **Bilik Kucing — Cat Cafe & Eatery**.
+  Gambar promo disimpan sebagai **list URL (`image_urls` — JSONB Array)** di PostgreSQL + Cloudinary.
+
+  ## Hak Akses & Fitur
+  - **Publik (`GET /promos` & `GET /promos/:id`)**:
+    - Mendukung pagination (`?page=1&limit=10`), filter aktif (`?is_active=true`), filter promo yang sedang berlangsung hari ini (`?active_now=true`), dan pencarian (`?search=catroom`).
+    - Otomatis menyimpan UUID promo ke variabel `{{ID_PROMO}}`.
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`POST /promos`**: Membuat promo baru (validasi `end_date >= start_date`).
+    - **`PUT /promos/{{ID_PROMO}}`**: Memperbarui detail promo.
+    - **`PUT /promos/{{ID_PROMO}}/images`**: Upload/ganti list banner promo ke Cloudinary (`form-data` key `images`).
+    - **`DELETE /promos/{{ID_PROMO}}`**: Menghapus promo beserta gambarnya di Cloudinary.
+order: 7000

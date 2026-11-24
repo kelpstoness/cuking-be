@@ -1,0 +1,21 @@
+$kind: http-request
+description: |-
+  # Ganti List Foto Shelter (`PUT /api/v1/shelters/:id/photo`)
+
+  Mengganti seluruh list foto shelter (`photo_urls`) di Cloudinary dan menghapus foto lama secara otomatis.
+
+  - **Akses**: **Admin Only**
+  - **Body**: `form-data` key `photos` (1-5 file gambar, maks 3MB/file)
+url: "{{LOCAL_BILIK}}api/v1/shelters/{{ID_SHELTER}}/photo"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: photos
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5000

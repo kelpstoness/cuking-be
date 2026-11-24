@@ -1,0 +1,48 @@
+$kind: http-request
+description: |-
+  # Tambah Shelter Partner (`POST /api/v1/shelters`)
+
+  Menambahkan mitra shelter baru. Mendukung upload **1-5 foto sekaligus** (`photos`) via `form-data`.
+
+  - **Akses**: **Admin Only**
+  - **Enum `is_active`**: `true` | `false`
+url: "{{LOCAL_BILIK}}api/v1/shelters"
+method: POST
+body:
+  type: formdata
+  content:
+    - key: name
+      type: text
+      value: "Rumah Singgah Kucing Yogyakarta"
+    - key: story
+      type: text
+      value: "Merawat kucing jalanan dan terlantar di Yogyakarta dengan pemeriksaan kesehatan rutin serta vaksinasi lengkap sebelum adopsi."
+    - key: contact_info
+      type: text
+      value: "0812-3344-5566 / @rumahsinggah.yk"
+    - key: is_active
+      type: text
+      value: "true"
+      description: "Pilihan: true | false"
+    - key: photos
+      type: file
+      src: ""
+      description: "Upload 1-5 file foto shelter (JPEG/PNG/WebP/GIF, maks 3MB/file)"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          const id = res?.data?.id;
+          if (id) {
+              pm.collectionVariables.set("ID_SHELTER", id);
+              pm.environment.set("ID_SHELTER", id);
+              console.log("ID_SHELTER baru disimpan:", id);
+          }
+      }
+    language: text/javascript
+order: 3000

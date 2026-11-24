@@ -1,0 +1,21 @@
+$kind: http-request
+description: |-
+  # Bulk Import Menus via Excel/CSV (`POST /api/v1/menus/import`)
+
+  Mengunggah file `.xlsx`, `.xls`, atau `.csv` (key `file`) untuk menambah daftar menu sekaligus.
+
+  - **Kolom Header**: `name`, `category`, `description`, `price`, `is_available`, `image_urls`.
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/menus/import"
+method: POST
+body:
+  type: formdata
+  content:
+    - key: file
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 7000

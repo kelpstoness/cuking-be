@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Hapus Menu (`DELETE /api/v1/menus/:id`)
+
+  Menghapus menu beserta seluruh gambarnya di Cloudinary.
+
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 6000

@@ -1,0 +1,13 @@
+$kind: collection
+description: |-
+  # Customer Feedbacks & Sentiment Analysis (`/api/v1/feedbacks`)
+
+  Modul ulasan pelanggan **Bilik Kucing — Cat Cafe & Eatery** yang terintegrasi dengan kolom hasil **Analisis Sentimen AI** (`sentiment_label`, `sentiment_confidence`, `is_wa_notified`).
+
+  ## Hak Akses & Fitur
+  - **Publik (`GET /feedbacks` & `GET /feedbacks/summary`)**: Melihat daftar ulasan (filter `?rating=`, `?sentiment_label=Negatif`, `?search=`) serta ringkasan rata-rata bintang dan distribusi sentimen.
+  - **Publik / Optional Auth (`POST /feedbacks`)**: Mengirim ulasan baru (Guest atau User login).
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`PATCH /feedbacks/{{ID_FEEDBACK}}/sentiment`**: Update label sentimen AI (`Positif`, `Netral`, `Negatif`), skor confidence, dan status notifikasi WA otomatis.
+    - **`DELETE /feedbacks/{{ID_FEEDBACK}}`**: Menghapus ulasan.
+order: 11000

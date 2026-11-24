@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Root API Info (`GET /`)
+
+  Endpoint dasar untuk memastikan server Express Bilik Kucing aktif.
+
+  - **Akses**: Publik
 url: "{{LOCAL_BILIK}}"
 method: GET
 order: 4000

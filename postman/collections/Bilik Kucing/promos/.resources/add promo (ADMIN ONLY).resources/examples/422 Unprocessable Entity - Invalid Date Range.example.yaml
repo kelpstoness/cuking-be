@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/promos"
+  method: POST
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Validation failed",
+        "errors": [
+          {
+            "field": "end_date",
+            "message": "End date must be on or after start date"
+          }
+        ]
+      }
+order: 4000

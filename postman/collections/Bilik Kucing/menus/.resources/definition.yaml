@@ -1,0 +1,18 @@
+$kind: collection
+description: |-
+  # Cafe Menus (`/api/v1/menus`)
+
+  Modul pengelolaan katalog menu makanan, minuman, snack, dan paket bermain Catroom di **Bilik Kucing — Cat Cafe & Eatery**.
+  Foto menu disimpan sebagai **list URL (`image_urls` — JSONB Array)** yang terintegrasi dengan Cloudinary.
+
+  ## Hak Akses & Fitur
+  - **Publik (`GET /menus` & `GET /menus/:id`)**:
+    - Mendukung pagination (`?page=1&limit=10`), filter kategori (`?category=Minuman`), filter ketersediaan (`?is_available=true`), dan pencarian (`?search=catpuccino`).
+    - Detail menu di-cache di Redis (`menu:detail:<id>`, TTL 5 menit).
+    - Otomatis menyimpan UUID menu ke variabel `{{ID_MENU}}`.
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`POST /menus`**: Menambah menu baru (JSON atau `multipart/form-data` dengan field `images`).
+    - **`PUT /menus/{{ID_MENU}}`**: Memperbarui informasi menu.
+    - **`PUT /menus/{{ID_MENU}}/images`**: Upload/ganti list foto menu ke Cloudinary (`form-data` key `images`, bisa lebih dari 1 foto).
+    - **`DELETE /menus/{{ID_MENU}}`**: Menghapus menu beserta seluruh list fotonya di Cloudinary.
+order: 6000

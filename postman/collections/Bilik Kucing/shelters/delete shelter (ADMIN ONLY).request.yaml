@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Hapus Shelter (`DELETE /api/v1/shelters/:id`)
+
+  Menghapus shelter beserta seluruh fotonya di Cloudinary dan menginvalidasi cache Redis.
+
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/shelters/{{ID_SHELTER}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 6000

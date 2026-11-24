@@ -1,0 +1,10 @@
+$kind: http-request
+description: |-
+  # Detail Artikel by UUID atau SEO Slug (`GET /api/v1/articles/:idOrSlug`)
+
+  Mendukung pencarian menggunakan **UUID** (`{{ID_ARTICLE}}`) maupun **SEO Slug** (`{{SLUG_ARTICLE}}`).
+
+  - **Akses**: Publik
+url: "{{LOCAL_BILIK}}api/v1/articles/{{ID_ARTICLE}}"
+method: GET
+order: 2000

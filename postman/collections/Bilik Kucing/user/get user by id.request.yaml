@@ -1,4 +1,10 @@
 $kind: http-request
+description: |-
+  # Detail User by UUID (`GET /api/v1/users/:id`)
+
+  Mengambil detail user berdasarkan UUID (Redis Cache-Aside).
+
+  - **Akses**: Authenticated
 url: "{{LOCAL_BILIK}}api/v1/users/{{ID_USER}}"
 method: GET
 auth:

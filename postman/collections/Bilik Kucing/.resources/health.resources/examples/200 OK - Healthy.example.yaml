@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/health"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Service is healthy",
+        "data": {
+          "status": "UP",
+          "database": "connected",
+          "redis": "connected",
+          "timestamp": "2026-11-24T12:00:00.000Z"
+        }
+      }
+order: 2000

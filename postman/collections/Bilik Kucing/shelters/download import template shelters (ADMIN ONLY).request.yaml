@@ -1,0 +1,22 @@
+$kind: http-request
+description: |-
+  # Download Template Import Shelters (`GET /api/v1/shelters/import/template`)
+
+  Mengunduh file template Excel (`.xlsx`) atau CSV (`.csv`) berisi header & contoh pengisian.
+
+  - **Akses**: **Admin Only**
+  - **Query `format`**: `xlsx` (default) | `csv`
+  - **Tips Postman**: Klik panah di sebelah tombol **Send** ➔ **Send and Download**.
+url: "{{LOCAL_BILIK}}api/v1/shelters/import/template?format=xlsx"
+method: GET
+queryParams:
+  - key: format
+    value: xlsx
+    description: "Pilihan: xlsx | csv"
+    disabled: false
+    description: xlsx, csv
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 6500

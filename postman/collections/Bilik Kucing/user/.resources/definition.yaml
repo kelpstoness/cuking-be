@@ -1,2 +1,16 @@
 $kind: collection
+description: |-
+  # User Profile & Management (`/api/v1/users`)
+
+  Modul manajemen profil pengguna yang sedang login (`/me`) serta administrasi data user oleh Admin (RBAC).
+
+  ## Endpoint Profil Sendiri (Bearer `{{CUKING_TOKEN}}` / `{{CUKING_ADMIN}}`)
+  - **`GET /users/me`**: Mengambil profil diri sendiri.
+  - **`PUT /users/me`**: Memperbarui `full_name`, `whatsapp_number`, `city_or_address`, atau `avatar_url`.
+  - **`PUT /users/me/avatar`**: Upload foto avatar ke Cloudinary (`multipart/form-data` key `avatar`, maks 2MB, otomatis crop `500x500` WebP & hapus foto lama).
+
+  ## Endpoint Administrasi User (Khusus Admin `{{CUKING_ADMIN}}`)
+  - **`GET /users`**: Daftar seluruh user dengan pagination (`?page=1&limit=10`).
+  - **`POST /users`**: Membuat user/admin baru secara langsung (`is_email_verified: true`).
+  - **`DELETE /users/:id`**: Menghapus user berdasarkan UUID (`{{ID_USER}}`).
 order: 2000

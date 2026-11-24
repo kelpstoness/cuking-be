@@ -1,0 +1,19 @@
+$kind: http-request
+description: |-
+  # Riwayat Reservasi Meja Saya (`GET /api/v1/reservations/me`)
+
+  Mengambil daftar reservasi meja milik user yang sedang login.
+
+  - **Akses**: Authenticated User (`{{CUKING_TOKEN}}`)
+url: "{{LOCAL_BILIK}}api/v1/reservations/me?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 3000

@@ -1,0 +1,323 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import request from 'supertest';
+
+vi.mock('../../src/config/database.js', () => ({
+  db: {
+    raw: vi.fn().mockResolvedValue([1]),
+    destroy: vi.fn(),
+  },
+  checkDbConnection: vi.fn().mockResolvedValue(true),
+}));
+
+vi.mock('../../src/config/redis.js', () => ({
+  redis: {
+    status: 'ready',
+    ping: vi.fn().mockResolvedValue('PONG'),
+    get: vi.fn().mockResolvedValue(null),
+    set: vi.fn().mockResolvedValue('OK'),
+    del: vi.fn().mockResolvedValue(1),
+    ttl: vi.fn().mockResolvedValue(-2),
+    scan: vi.fn().mockResolvedValue(['0', []]),
+    call: vi.fn().mockResolvedValue([1, 1]),
+    quit: vi.fn(),
+  },
+  checkRedisConnection: vi.fn().mockResolvedValue(true),
+}));
+
+vi.mock('../../src/repositories/user.repository.js');
+vi.mock('../../src/repositories/menu.repository.js');
+vi.mock('../../src/repositories/promo.repository.js');
+vi.mock('../../src/repositories/article.repository.js');
+vi.mock('../../src/repositories/siteSetting.repository.js');
+vi.mock('../../src/config/cloudinary.js', () => ({
+  uploadImageBuffer: vi.fn().mockResolvedValue({
+    url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/cms/photo.webp',
+    public_id: 'cat-cafe/cms/photo',
+  }),
+  deleteImageByUrl: vi.fn().mockResolvedValue(true),
+}));
+
+import { UserRepository } from '../../src/repositories/user.repository.js';
+import { MenuRepository } from '../../src/repositories/menu.repository.js';
+import { PromoRepository } from '../../src/repositories/promo.repository.js';
+import { ArticleRepository } from '../../src/repositories/article.repository.js';
+import { SiteSettingRepository } from '../../src/repositories/siteSetting.repository.js';
+import { AuthService } from '../../src/services/auth.service.js';
+import app from '../../src/app.js';
+
+describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-settings)', () => {
+  const sampleId = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
+
+  const adminToken = AuthService.generateToken({
+    id: 'admin-uuid-1',
+    email: 'admin@catcafe.com',
+    role: 'admin',
+  });
+
+  const userToken = AuthService.generateToken({
+    id: 'user-uuid-1',
+    email: 'user@catcafe.com',
+    role: 'user',
+  });
+
+  const mockAdminAuth = () => {
+    UserRepository.findById.mockResolvedValueOnce({
+      id: 'admin-uuid-1',
+      full_name: 'Admin Bilik Kucing',
+      email: 'admin@catcafe.com',
+      role: 'admin',
+    });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('Menus (/api/v1/menus)', () => {
+    it('GET /api/v1/menus should return paginated menus with image_urls list', async () => {
+      MenuRepository.findAll.mockResolvedValueOnce({
+        menus: [
+          {
+            id: sampleId,
+            name: 'Catpuccino Latte',
+            category: 'Minuman',
+            image_urls: ['https://res.cloudinary.com/demo/catpuccino.webp'],
+            price: 28000,
+            is_available: true,
+          },
+        ],
+        total: 1,
+      });
+
+      const res = await request(app).get('/api/v1/menus?category=Minuman');
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data[0].image_urls).toHaveLength(1);
+    });
+
+    it('POST /api/v1/menus should create menu for Admin with 201', async () => {
+      mockAdminAuth();
+      MenuRepository.create.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Croissant Tuna Melt',
+        category: 'Makanan',
+        description: 'Croissant hangat isi tuna mayo',
+        image_urls: ['https://res.cloudinary.com/demo/croissant.webp'],
+        price: 35000,
+        is_available: true,
+      });
+
+      const res = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Croissant Tuna Melt',
+          category: 'Makanan',
+          description: 'Croissant hangat isi tuna mayo',
+          image_urls: ['https://res.cloudinary.com/demo/croissant.webp'],
+          price: 35000,
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.name).toBe('Croissant Tuna Melt');
+      expect(Array.isArray(res.body.data.image_urls)).toBe(true);
+    });
+  });
+
+  describe('Promos (/api/v1/promos)', () => {
+    it('GET /api/v1/promos should return promos list', async () => {
+      PromoRepository.findAll.mockResolvedValueOnce({
+        promos: [
+          {
+            id: sampleId,
+            title: 'Diskon 20% Weekday Catroom',
+            image_urls: ['https://res.cloudinary.com/demo/promo.webp'],
+            start_date: '2026-01-01',
+            end_date: '2026-12-31',
+            is_active: true,
+          },
+        ],
+        total: 1,
+      });
+
+      const res = await request(app).get('/api/v1/promos?active_now=true');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toHaveLength(1);
+    });
+
+    it('POST /api/v1/promos should reject end_date earlier than start_date with 422', async () => {
+      mockAdminAuth();
+
+      const res = await request(app)
+        .post('/api/v1/promos')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          title: 'Promo Invalid Tanggal',
+          start_date: '2026-12-10',
+          end_date: '2026-12-01',
+        });
+
+      expect(res.status).toBe(422);
+      expect(res.body.success).toBe(false);
+    });
+  });
+
+  describe('Articles (/api/v1/articles)', () => {
+    it('GET /api/v1/articles/:idOrSlug should support lookup by SEO slug', async () => {
+      ArticleRepository.findBySlug.mockResolvedValueOnce({
+        id: sampleId,
+        title: 'Panduan Persiapan Rumah Sebelum Adopsi',
+        slug: 'panduan-persiapan-rumah-sebelum-adopsi',
+        category: 'Edukasi',
+        image_urls: ['https://res.cloudinary.com/demo/article.webp'],
+        status: 'Published',
+      });
+
+      const res = await request(app).get(
+        '/api/v1/articles/panduan-persiapan-rumah-sebelum-adopsi'
+      );
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.slug).toBe('panduan-persiapan-rumah-sebelum-adopsi');
+    });
+
+    it('POST /api/v1/articles should create article for Admin with 201', async () => {
+      mockAdminAuth();
+      ArticleRepository.findBySlug.mockResolvedValueOnce(null);
+      ArticleRepository.create.mockResolvedValueOnce({
+        id: sampleId,
+        title: 'Tips Grooming Kucing Bulu Panjang',
+        slug: 'tips-grooming-kucing-bulu-panjang',
+        category: 'Perawatan',
+        image_urls: [],
+        content: 'Isi lengkap artikel tips merawat bulu kucing panjang agar tidak kusut.',
+        status: 'Published',
+      });
+
+      const res = await request(app)
+        .post('/api/v1/articles')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          title: 'Tips Grooming Kucing Bulu Panjang',
+          category: 'Perawatan',
+          content: 'Isi lengkap artikel tips merawat bulu kucing panjang agar tidak kusut.',
+          status: 'Published',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.slug).toBe('tips-grooming-kucing-bulu-panjang');
+    });
+  });
+
+  describe('Site Settings (/api/v1/site-settings)', () => {
+    it('GET /api/v1/site-settings should return cafe settings publicly', async () => {
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cafe_name: 'Bilik Kucing — Cat Cafe & Eatery',
+        hero_image_urls: ['https://res.cloudinary.com/demo/hero1.webp'],
+        address: 'Depok, Jawa Barat',
+        google_maps_url: 'https://maps.google.com',
+        opening_hours: '10.00 - 21.00 WIB',
+        whatsapp_number: '6281234567890',
+        email_contact: 'halo@bilikkucing.com',
+      });
+
+      const res = await request(app).get('/api/v1/site-settings');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.cafe_name).toContain('Bilik Kucing');
+      expect(Array.isArray(res.body.data.hero_image_urls)).toBe(true);
+    });
+
+    it('PUT /api/v1/site-settings should return 403 for non-admin user', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+
+      const res = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ cafe_name: 'Hacked Cafe' });
+
+      expect(res.status).toBe(403);
+    });
+  });
+
+  describe('Bulk Import Excel/CSV (/menus/import, /promos/import)', () => {
+    it('GET /api/v1/menus/import/template?format=csv should download CSV template for Admin', async () => {
+      mockAdminAuth();
+
+      const res = await request(app)
+        .get('/api/v1/menus/import/template?format=csv')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('text/csv');
+      expect(res.headers['content-disposition']).toContain('template_import_menus_bilik_kucing.csv');
+      expect(res.text).toContain('name,category,description,price,is_available,image_urls');
+    });
+
+    it('GET /api/v1/promos/import/template?format=xlsx should download XLSX template for Admin', async () => {
+      mockAdminAuth();
+
+      const res = await request(app)
+        .get('/api/v1/promos/import/template?format=xlsx')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain(
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+      expect(res.headers['content-disposition']).toContain('template_import_promos_bilik_kucing.xlsx');
+    });
+
+    it('POST /api/v1/menus/import should parse CSV and bulk insert menus with 201', async () => {
+      mockAdminAuth();
+      MenuRepository.bulkCreate.mockImplementationOnce(async (rows) =>
+        rows.map((r, i) => ({ id: `menu-id-${i}`, ...r, image_urls: JSON.parse(r.image_urls) }))
+      );
+
+      const csvContent = [
+        'name,category,description,price,is_available,image_urls',
+        'Catpuccino,Minuman,Kopi latte art kucing,28000,true,https://images.unsplash.com/photo-1',
+        'Croissant Tuna,Makanan,Croissant hangat,35000,ya,"https://images.unsplash.com/photo-2;https://images.unsplash.com/photo-3"',
+      ].join('\n');
+
+      const res = await request(app)
+        .post('/api/v1/menus/import')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('file', Buffer.from(csvContent, 'utf-8'), {
+          filename: 'menus.csv',
+          contentType: 'text/csv',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.imported_count).toBe(2);
+      expect(res.body.data.menus[1].image_urls).toHaveLength(2);
+    });
+
+    it('POST /api/v1/promos/import should return 422 with row errors if end_date < start_date', async () => {
+      mockAdminAuth();
+
+      const csvContent = [
+        'title,description,start_date,end_date,is_active',
+        'Promo Salah Tanggal,Deskripsi promo,2026-12-10,2026-12-01,true',
+      ].join('\n');
+
+      const res = await request(app)
+        .post('/api/v1/promos/import')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('file', Buffer.from(csvContent, 'utf-8'), {
+          filename: 'promos.csv',
+          contentType: 'text/csv',
+        });
+
+      expect(res.status).toBe(422);
+      expect(res.body.success).toBe(false);
+    });
+  });
+});

@@ -1,0 +1,64 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/auth/login"
+  method: POST
+  body:
+    type: json
+    content: "    {\r
+
+      \      \"email\": \"admin@catcafe.com\",\r
+
+      \      \"password\": \"password123\"\r
+
+      \    }"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Security-Policy: "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+    Cross-Origin-Opener-Policy: same-origin
+    Cross-Origin-Resource-Policy: same-origin
+    Origin-Agent-Cluster: ?1
+    Referrer-Policy: no-referrer
+    Strict-Transport-Security: max-age=31536000; includeSubDomains
+    X-Content-Type-Options: nosniff
+    X-DNS-Prefetch-Control: off
+    X-Download-Options: noopen
+    X-Frame-Options: SAMEORIGIN
+    X-Permitted-Cross-Domain-Policies: none
+    X-XSS-Protection: "0"
+    Vary: Origin
+    Access-Control-Allow-Credentials: "true"
+    RateLimit-Policy: 10;w=900
+    RateLimit: limit=10, remaining=9, reset=900
+    Set-Cookie: refresh_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImIyY2JiN2QxLWFmZjktNDdlZS05YmMxLTY4ZmU1ZTYwZTdhMyIsImp0aSI6IjdkMTc4MjViLTBlMDQtNGNkNS1hMGVjLTg1MTc5NjRmM2RhMyIsImlhdCI6MTc5NTUzMDkzNywiZXhwIjoxNzk2MTM1NzM3fQ.7dgT681Af9JlAwnzmMvJ31i5quT7B0LhMq5wCo0K57c; Max-Age=604800; Path=/api/v1/auth; Expires=Tue, 01 Dec 2026 14:35:37 GMT; HttpOnly; SameSite=Lax
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "705"
+    ETag: W/"2c1-v8W4LhcCzTqrIDILtW/dCGOIU0I"
+    Date: Tue, 24 Nov 2026 14:35:37 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Login successful",
+        "data": {
+          "user": {
+            "id": "b2cbb7d1-aff9-47ee-9bc1-68fe5e60e7a3",
+            "full_name": "Admin Cat Cafe",
+            "email": "admin@catcafe.com",
+            "role": "admin",
+            "whatsapp_number": "081234567890",
+            "city_or_address": "Jakarta Selatan",
+            "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb",
+            "is_email_verified": true,
+            "is_simulated": false,
+            "created_at": "2026-11-24T13:45:31.283Z",
+            "updated_at": "2026-11-24T13:45:31.283Z"
+          },
+          "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImIyY2JiN2QxLWFmZjktNDdlZS05YmMxLTY4ZmU1ZTYwZTdhMyIsImVtYWlsIjoiYWRtaW5AY2F0Y2FmZS5jb20iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3OTU1MzA5MzcsImV4cCI6MTc5NTUzMTgzN30.3LJr_aPy3QXaTAwv5m3M5FKi9ulWqy_56z65OCzeK34"
+        }
+      }
+order: 1000

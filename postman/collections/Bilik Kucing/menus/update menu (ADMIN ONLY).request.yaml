@@ -1,0 +1,40 @@
+$kind: http-request
+description: |-
+  # Update Menu (`PUT /api/v1/menus/:id`)
+
+  Memperbarui data teks menu dan (opsional) mengganti list gambar `image_urls`.
+
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: name
+      type: text
+      value: "Caramel Paw Macchiato (Special Edition)"
+    - key: category
+      type: text
+      value: "Minuman"
+      description: "Pilihan: Makanan | Minuman | Snack | Paket Catroom"
+    - key: description
+      type: text
+      value: "Espresso double shot dengan susu segar dan saus karamel."
+    - key: price
+      type: text
+      value: "32000"
+      description: "Harga dalam Rupiah (integer >= 0)"
+    - key: is_available
+      type: text
+      value: "true"
+      description: "Pilihan: true | false"
+    - key: images
+      type: file
+      src: ""
+      disabled: true
+      description: "Centang untuk mengganti list foto menu (1-5 file)"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

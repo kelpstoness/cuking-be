@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**8 test suites / 58 tests**)
+- **`Testing`**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**13 test suites / 95 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -36,9 +36,14 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
    - Setiap `POST /api/v1/auth/refresh` merotasi Refresh Token lama. Jika token lama yang sudah terpakai digunakan kembali (*Reuse Detection*), seluruh sesi aktif user tersebut di semua perangkat langsung dicabut (`SCAN` + `DEL`).
 3. **Google OAuth 2.0 (Khusus Role `user`)**:
    - Memverifikasi Google `id_token` secara kriptografis, otomatis mendaftarkan user baru dengan `role: 'user'` dan `is_email_verified: true`.
-4. **Upload Gambar Reusable ke Cloudinary**:
+4. **Upload Gambar Single & Multiple (List `jsonb`) ke Cloudinary**:
    - Upload avatar (`PUT /api/v1/users/me/avatar`) memvalidasi tipe file (JPEG/PNG/WebP/GIF, maks 2MB), otomatis crop `500x500` WebP fokus wajah (`gravity: 'face'`), menghapus avatar lama di Cloudinary, dan menginvalidasi cache profil di Redis.
-5. **Template Email Transaksional Resmi Bilik Kucing**:
+   - Modul CMS (`shelters`, `menus`, `promos`, `articles`, `site_settings`) mendukung **list foto (`jsonb` array)** dengan upload hingga **5 foto sekaligus** via `multipart/form-data` (`photos` / `images`), otomatis membersihkan gambar lama di Cloudinary saat diganti atau dihapus.
+5. **Modul CMS Lengkap & Operasional Kafe**:
+   - **CMS**: Partner Shelters (`/api/v1/shelters`), Katalog Menu Kafe (`/api/v1/menus`), Banner Promo (`/api/v1/promos` dengan filter `?active_now=true`), Artikel Edukasi (`/api/v1/articles` dengan auto-slug unik & lookup UUID/Slug), dan Pengaturan Situs Singleton (`/api/v1/site-settings` termasuk `google_maps_url`, `email_contact`, `hero_image_urls`, dan `chatbot_knowledge_base`).
+   - **Reservasi Meja Kafe (`/api/v1/reservations`)**: Mendukung **Guest (tanpa login, `user_id = null`)** maupun **User Login** (`optionalAuthenticate`), auto-generate kode booking (`RSV-YYYY-XXXX`), tautan konfirmasi WhatsApp pre-filled (`whatsapp_confirmation_url`), cek status publik via kode, dan alokasi meja oleh Admin.
+   - **Ulasan & Analisis Sentimen (`/api/v1/feedbacks`)**: Mendukung ulasan Guest maupun User Login, ringkasan rata-rata rating & distribusi sentimen (`/summary`), serta endpoint pembaruan hasil prediksi sentimen AI & status notifikasi WA (`PATCH /:id/sentiment`).
+6. **Template Email Transaksional Resmi Bilik Kucing**:
    - Mengikuti *Design Guideline Bilik Kucing (Digital - 2024)* lengkap dengan logo resmi inline (`cid:bilik-kucing-logo`), kompatibilitas Outlook Desktop (MSO), dark mode, ergonomi copy-paste OTP satu baris, `aria-label` per digit untuk screen reader, serta fallback `text/plain`.
 
 ---
@@ -50,18 +55,45 @@ BE/
 ├── database/                   # Migrasi & Seeder Database
 │   ├── migrations/
 │   │   ├── 20261109000000_create_users_table.js
-│   │   └── 20261119000001_add_is_email_verified_to_users.js
+│   │   ├── 20261119000001_add_is_email_verified_to_users.js
+│   │   ├── 20261120000001_create_shelters_table.js
+│   │   ├── 20261124000001_update_shelters_photo_urls.js
+│   │   ├── 20261124000002_create_menus_table.js
+│   │   ├── 20261124000003_create_promos_table.js
+│   │   ├── 20261124000004_create_articles_table.js
+│   │   ├── 20261124000005_create_site_settings_table.js
+│   │   ├── 20261124000006_create_reservations_table.js
+│   │   └── 20261124000007_create_feedbacks_table.js
 │   └── seeds/
-│       └── 01_seed_users.js    # Data awal user & admin Bilik Kucing
+│       ├── 01_seed_users.js                  # Data awal user & admin Bilik Kucing
+│       ├── 02_seed_shelters.js               # Data awal mitra shelter
+│       ├── 03_seed_cms.js                    # Data awal menus, promos, articles, site_settings
+│       └── 04_seed_reservations_feedbacks.js # Data awal reservasi meja & ulasan sentimen
+├── postman/                    # Koleksi Postman Lokal (Git-synced YAML)
+│   └── collections/Bilik Kucing/
+│       ├── Auth/
+│       ├── user/
+│       ├── shelters/
+│       ├── menus/
+│       ├── promos/
+│       ├── articles/
+│       ├── site_settings/
+│       ├── reservations/
+│       └── feedbacks/
 ├── tests/                      # Automated Testing Suite (Vitest + Supertest)
 │   ├── integration/
-│   │   ├── auth.test.js        # Integration tests Auth, OTP, Refresh, RBAC & Avatar
-│   │   └── health.test.js      # Integration tests Health & 404
+│   │   ├── auth.test.js                # Auth, OTP, Refresh, RBAC & Avatar
+│   │   ├── cms.test.js                 # Menus, Promos, Articles & Site Settings
+│   │   ├── health.test.js              # Health & 404
+│   │   ├── reservationFeedback.test.js # Table Reservations & Customer Feedbacks
+│   │   └── shelter.test.js             # Partner Shelters
 │   └── unit/
 │       ├── apiResponse.test.js
 │       ├── appError.test.js
 │       ├── auth.service.test.js
+│       ├── cms.service.test.js
 │       ├── otpEmail.template.test.js
+│       ├── shelter.service.test.js
 │       ├── user.service.test.js
 │       └── validate.test.js
 ├── src/
@@ -74,26 +106,54 @@ BE/
 │   ├── constants/              # HTTP Status & konstanta global
 │   │   └── httpStatus.js
 │   ├── controllers/            # Layer handler HTTP request & response
-│   │   ├── auth.controller.js  # Controller autentikasi (register, login, OTP, refresh, dll)
+│   │   ├── article.controller.js
+│   │   ├── auth.controller.js
+│   │   ├── feedback.controller.js
 │   │   ├── health.controller.js
-│   │   └── user.controller.js  # Controller profil (/me, /me/avatar) & manajemen user
+│   │   ├── menu.controller.js
+│   │   ├── promo.controller.js
+│   │   ├── reservation.controller.js
+│   │   ├── shelter.controller.js
+│   │   ├── siteSetting.controller.js
+│   │   └── user.controller.js
 │   ├── middlewares/            # Middleware kustom Express
-│   │   ├── auth.middleware.js         # JWT Authentication & RBAC Authorization
+│   │   ├── auth.middleware.js         # JWT Authentication, Optional Auth & RBAC
 │   │   ├── errorHandler.middleware.js # Centralized error & malformed JSON handler
 │   │   ├── notFound.middleware.js     # 404 Not Found handler
 │   │   ├── rateLimiter.middleware.js  # Rate Limiter berbasis Redis (configurable via .env)
-│   │   ├── upload.middleware.js       # Reusable image upload middleware (Multer)
+│   │   ├── upload.middleware.js       # Single & Multiple image upload middleware (Multer)
 │   │   └── validate.middleware.js     # Request validator via Zod
 │   ├── repositories/           # Data Access Layer (interaksi DB via Knex)
+│   │   ├── article.repository.js
+│   │   ├── feedback.repository.js
+│   │   ├── menu.repository.js
+│   │   ├── promo.repository.js
+│   │   ├── reservation.repository.js
+│   │   ├── shelter.repository.js
+│   │   ├── siteSetting.repository.js
 │   │   └── user.repository.js
-│   ├── routes/                 # Definisi routing endpoint API
-│   │   ├── auth.route.js       # Route autentikasi (/api/v1/auth)
-│   │   ├── health.route.js     # Route health check (/api/v1/health)
-│   │   ├── index.js            # Router aggregator (/api/v1)
-│   │   └── user.route.js       # Route profil & user (/api/v1/users)
+│   ├── routes/                 # Definisi routing endpoint API (/api/v1)
+│   │   ├── article.route.js
+│   │   ├── auth.route.js
+│   │   ├── feedback.route.js
+│   │   ├── health.route.js
+│   │   ├── index.js
+│   │   ├── menu.route.js
+│   │   ├── promo.route.js
+│   │   ├── reservation.route.js
+│   │   ├── shelter.route.js
+│   │   ├── siteSetting.route.js
+│   │   └── user.route.js
 │   ├── services/               # Business Logic Layer & Redis Caching
-│   │   ├── auth.service.js     # Logika autentikasi, OTP Redis, Google OAuth & rotasi token
-│   │   └── user.service.js     # Logika profil, upload avatar & Redis Cache-Aside
+│   │   ├── article.service.js
+│   │   ├── auth.service.js
+│   │   ├── feedback.service.js
+│   │   ├── menu.service.js
+│   │   ├── promo.service.js
+│   │   ├── reservation.service.js
+│   │   ├── shelter.service.js
+│   │   ├── siteSetting.service.js
+│   │   └── user.service.js
 │   ├── templates/              # Template Email Transaksional (Design Guide Bilik Kucing)
 │   │   ├── otp-email.html      # Raw HTML template email OTP (bisa dibuka di Live Server)
 │   │   └── otpEmail.template.js # Renderer HTML (escaped) & plain-text MIME fallback
@@ -104,7 +164,14 @@ BE/
 │   │   ├── logger.js           # Structured logger via Winston
 │   │   └── mailer.js           # Pengirim email SMTP via Nodemailer (+ dev fallback log)
 │   ├── validations/            # Skema validasi request (Zod)
+│   │   ├── article.validation.js
 │   │   ├── auth.validation.js
+│   │   ├── feedback.validation.js
+│   │   ├── menu.validation.js
+│   │   ├── promo.validation.js
+│   │   ├── reservation.validation.js
+│   │   ├── shelter.validation.js
+│   │   ├── siteSetting.validation.js
 │   │   └── user.validation.js
 │   ├── app.js                  # Setup Express, Helmet, CORS, Cookie Parser, Morgan
 │   └── server.js               # Entry point, koneksi DB/Redis & graceful shutdown
@@ -312,6 +379,74 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`PUT /api/v1/users/:id`** *(Authenticated)* — Mengupdate data user berdasarkan UUID & invalidasi cache Redis.
 - **`DELETE /api/v1/users/:id`** *(Admin only)* — Menghapus user berdasarkan UUID & invalidasi cache Redis.
 
+### 4. Partner Shelters (`/api/v1/shelters`) — Public Read & Admin CRUD
+- **`GET /api/v1/shelters?page=1&limit=10&is_active=true&search=bandung`** *(Public)*
+  - Mengambil daftar shelter partner berhalaman (mendukung filter `is_active` dan pencarian nama `search`).
+- **`GET /api/v1/shelters/:id`** *(Public)*
+  - Mengambil detail shelter berdasarkan UUID (menggunakan *Redis Cache-Aside*).
+- **`POST /api/v1/shelters`** *(Admin only — `multipart/form-data` key `photos`/`photo` atau JSON)*
+  - Menambahkan shelter partner baru beserta list foto `photo_urls` (`name`, `story`, `contact_info`, `is_active`).
+- **`PUT /api/v1/shelters/:id`** *(Admin only — `multipart/form-data` atau JSON)*
+  - Memperbarui data shelter, mengganti list foto Cloudinary jika ada file baru, dan menginvalidasi cache Redis.
+- **`PUT /api/v1/shelters/:id/photo`** *(Admin only — `form-data` key `photos` / `photo`)*
+  - Upload/ganti hingga 5 foto shelter ke Cloudinary (maks 3MB/file, otomatis hapus foto lama).
+- **`DELETE /api/v1/shelters/:id`** *(Admin only)*
+  - Menghapus shelter, membersihkan seluruh foto di Cloudinary, dan menginvalidasi cache Redis.
+- **`GET /api/v1/shelters/import/template?format=xlsx`** *(Admin only — dukung `?format=xlsx` atau `?format=csv`)*
+  - Download file template Excel/CSV siap isi untuk bulk import shelter.
+- **`POST /api/v1/shelters/import`** *(Admin only — `form-data` key `file`, format `.xlsx`/`.xls`/`.csv`)*
+  - Bulk import data shelter dari Excel/CSV (kolom: `name`, `story`, `contact_info`, `is_active`, `photo_urls`).
+
+### 5. Cafe Menus (`/api/v1/menus`) — Public Read & Admin CRUD
+- **`GET /api/v1/menus?page=1&limit=10&category=Minuman&is_available=true&search=`** *(Public)* — Daftar menu kafe & paket Catroom.
+- **`GET /api/v1/menus/:id`** *(Public)* — Detail menu berdasarkan UUID (*Redis Cache-Aside*).
+- **`POST /api/v1/menus`** *(Admin only — `form-data` dengan key `images` atau JSON)* — Tambah menu baru (`name`, `category`, `description`, `price`, `is_available`, `image_urls`).
+- **`PUT /api/v1/menus/:id`** *(Admin only)* — Update detail menu.
+- **`PUT /api/v1/menus/:id/images`** *(Admin only — `form-data` key `images`)* — Ganti list foto menu di Cloudinary.
+- **`DELETE /api/v1/menus/:id`** *(Admin only)* — Hapus menu beserta seluruh fotonya di Cloudinary.
+- **`GET /api/v1/menus/import/template?format=xlsx`** *(Admin only — dukung `?format=xlsx` atau `?format=csv`)* — Download file template Excel/CSV untuk bulk import menu.
+- **`POST /api/v1/menus/import`** *(Admin only — `form-data` key `file`, format `.xlsx`/`.xls`/`.csv`)* — Bulk import daftar menu kafe dari Excel/CSV (kolom: `name`, `category`, `description`, `price`, `is_available`, `image_urls`).
+
+### 6. Cafe Promos (`/api/v1/promos`) — Public Read & Admin CRUD
+- **`GET /api/v1/promos?page=1&limit=10&is_active=true&active_now=true`** *(Public)* — Daftar promo (`active_now=true` memfilter promo yang berlaku hari ini).
+- **`GET /api/v1/promos/:id`** *(Public)* — Detail promo (*Redis Cache-Aside*).
+- **`POST /api/v1/promos`** *(Admin only — `form-data` key `images` atau JSON)* — Buat promo baru (`title`, `description`, `start_date`, `end_date >= start_date`, `is_active`, `image_urls`).
+- **`PUT /api/v1/promos/:id`** *(Admin only)* — Update detail promo.
+- **`PUT /api/v1/promos/:id/images`** *(Admin only — `form-data` key `images`)* — Ganti list poster/banner promo di Cloudinary.
+- **`DELETE /api/v1/promos/:id`** *(Admin only)* — Hapus promo beserta gambarnya di Cloudinary.
+- **`GET /api/v1/promos/import/template?format=xlsx`** *(Admin only — dukung `?format=xlsx` atau `?format=csv`)* — Download file template Excel/CSV untuk bulk import promo.
+- **`POST /api/v1/promos/import`** *(Admin only — `form-data` key `file`, format `.xlsx`/`.xls`/`.csv`)* — Bulk import daftar promo dari Excel/CSV (kolom: `title`, `description`, `start_date`, `end_date`, `is_active`, `image_urls`).
+
+### 7. Educational Articles (`/api/v1/articles`) — Public Read & Admin CRUD
+- **`GET /api/v1/articles?page=1&limit=10&category=Edukasi&status=Published&search=`** *(Public)* — Daftar artikel edukasi kucing.
+- **`GET /api/v1/articles/:idOrSlug`** *(Public)* — Ambil detail artikel berdasarkan **UUID** maupun **SEO Slug** (*Redis Cache-Aside*).
+- **`POST /api/v1/articles`** *(Admin only — `form-data` key `images` atau JSON)* — Buat artikel baru (auto-generate `slug` unik & otomatis mengisi `published_at` saat `status = Published`).
+- **`PUT /api/v1/articles/:id`** *(Admin only)* — Update artikel.
+- **`PUT /api/v1/articles/:id/images`** *(Admin only — `form-data` key `images`)* — Ganti list foto artikel di Cloudinary.
+- **`DELETE /api/v1/articles/:id`** *(Admin only)* — Hapus artikel beserta fotonya di Cloudinary.
+
+### 8. Site Settings (`/api/v1/site-settings`) — Singleton Config
+- **`GET /api/v1/site-settings`** *(Public)* — Mengambil pengaturan website (`cafe_name`, `tagline`, `hero_image_urls`, `address`, `google_maps_url`, `opening_hours`, `whatsapp_number`, `email_contact`, `instagram_handle`, `chatbot_knowledge_base`, SEO default).
+- **`PUT /api/v1/site-settings`** *(Admin only — `form-data` key `images` atau JSON)* — Memperbarui pengaturan website & knowledge base chatbot.
+- **`PUT /api/v1/site-settings/hero-images`** *(Admin only — `form-data` key `images`)* — Ganti list foto slider Hero Section di Cloudinary.
+
+### 9. Cafe Table Reservations (`/api/v1/reservations`) — Guest, User & Admin
+- **`POST /api/v1/reservations`** *(Public / Optional Auth)* — Buat reservasi meja kafe (mendukung **Guest `user_id = null`** maupun **User Login**). Mengembalikan `reservation_code` (`RSV-YYYY-XXXX`) dan `whatsapp_confirmation_url` otomatis ke WA kafe.
+- **`GET /api/v1/reservations/code/:code`** *(Public)* — Cek status reservasi meja berdasarkan kode booking.
+- **`GET /api/v1/reservations/me`** *(Authenticated User)* — Riwayat reservasi meja milik user yang sedang login.
+- **`GET /api/v1/reservations?status=&reservation_date=&search=`** *(Admin only)* — Daftar seluruh reservasi meja.
+- **`GET /api/v1/reservations/:id`** *(Admin only)* — Detail reservasi berdasarkan UUID.
+- **`PUT /api/v1/reservations/:id`** *(Admin only)* — Konfirmasi status (`Menunggu Konfirmasi`, `Dikonfirmasi`, `Selesai`, `Dibatalkan`, `Tidak Hadir`), alokasi `table_number`, dan `admin_notes`.
+- **`DELETE /api/v1/reservations/:id`** *(Admin only)* — Hapus reservasi.
+
+### 10. Customer Feedbacks & Sentiment (`/api/v1/feedbacks`) — Guest, User & Admin
+- **`GET /api/v1/feedbacks?rating=&sentiment_label=&search=`** *(Public)* — Daftar ulasan pelanggan (mendukung filter sentimen `Positif`/`Netral`/`Negatif`).
+- **`GET /api/v1/feedbacks/summary`** *(Public)* — Ringkasan `total_reviews`, `average_rating`, `positive_count`, `neutral_count`, dan `negative_count`.
+- **`GET /api/v1/feedbacks/:id`** *(Public)* — Detail ulasan berdasarkan UUID.
+- **`POST /api/v1/feedbacks`** *(Public / Optional Auth)* — Kirim ulasan baru (`customer_name`, `rating` 1–5, `comment`) dari Guest maupun User Login.
+- **`PATCH /api/v1/feedbacks/:id/sentiment`** *(Admin only / AI Service)* — Update `sentiment_label`, `sentiment_confidence`, dan `is_wa_notified`.
+- **`DELETE /api/v1/feedbacks/:id`** *(Admin only)* — Hapus ulasan.
+
 ---
 
 ## 📦 Standar Response API
@@ -365,6 +500,9 @@ Buka tab **Environments** di Postman, buat environment baru (misal: `variables`)
 | `CUKING_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi Access Token saat login sebagai `user` |
 | `CUKING_ADMIN` | `secret` | *(kosongkan)* | Otomatis terisi Access Token saat login sebagai `admin` |
 | `REFRESH_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi dari `HttpOnly` cookie `refresh_token` |
+| `ID_USER` / `ID_SHELTER` / `ID_MENU` / `ID_PROMO` / `ID_ARTICLE` / `SLUG_ARTICLE` / `ID_RESERVATION` / `CODE_RESERVATION` / `ID_FEEDBACK` | `default` | *(kosongkan)* | Otomatis terisi dari Post-response script masing-masing folder |
+
+> **Catatan Sinkronisasi Koleksi Postman**: Seluruh koleksi & definisi request sudah tersimpan di folder [`postman/collections/Bilik Kucing/`](postman/collections/Bilik%20Kucing/) (format YAML) dan seluruh request yang mendukung upload gambar sudah dikonfigurasi menggunakan `form-data`. Anggota tim cukup `git pull` lalu buka folder repository ini di Postman (*Open Local Folder / Connect Git Repository*).
 
 ---
 

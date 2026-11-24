@@ -1,0 +1,10 @@
+$kind: http-request
+description: |-
+  # Detail Shelter (`GET /api/v1/shelters/:id`)
+
+  Mengambil detail satu shelter berdasarkan UUID (Redis Cache-Aside).
+
+  - **Akses**: Publik
+url: "{{LOCAL_BILIK}}api/v1/shelters/{{ID_SHELTER}}"
+method: GET
+order: 2000

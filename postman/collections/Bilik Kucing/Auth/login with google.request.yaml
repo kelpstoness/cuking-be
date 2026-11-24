@@ -1,4 +1,8 @@
 $kind: http-request
+description: |-
+  # Login / Register via Google OAuth (`POST /api/v1/auth/google`)
+
+  Memverifikasi Google `id_token` dari Frontend. Jika email belum terdaftar, akun baru otomatis dibuat dengan `role: "user"` dan `is_email_verified: true`.
 url: "{{LOCAL_BILIK}}api/v1/auth/google"
 method: POST
 body:

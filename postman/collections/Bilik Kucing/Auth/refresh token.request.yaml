@@ -1,4 +1,8 @@
 $kind: http-request
+description: |-
+  # Refresh Access Token (`POST /api/v1/auth/refresh`)
+
+  Menukar `HttpOnly` cookie `refresh_token` (`7d`) dengan **Access Token JWT baru (`15m`)** sekaligus merotasi Refresh Token di Redis (*Refresh Token Rotation & Reuse Detection*).
 url: "{{LOCAL_BILIK}}api/v1/auth/refresh"
 method: POST
 auth:

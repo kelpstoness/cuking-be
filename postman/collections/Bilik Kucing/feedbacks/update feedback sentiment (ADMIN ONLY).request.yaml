@@ -1,0 +1,22 @@
+$kind: http-request
+description: |-
+  # Update Hasil Analisis Sentimen AI (`PATCH /api/v1/feedbacks/:id/sentiment`)
+
+  Memperbarui label sentimen dari model AI (`Positif` | `Netral` | `Negatif`), skor confidence (`0.0 - 1.0`), dan status `is_wa_notified`.
+
+  - **Akses**: **Admin Only** / AI Service
+url: "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}/sentiment"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      "sentiment_label": "Negatif", // Pilihan: Positif | Netral | Negatif
+      "sentiment_confidence": 0.9125, // Rentang: 0.0 - 1.0
+      "is_wa_notified": true // Pilihan: true | false
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

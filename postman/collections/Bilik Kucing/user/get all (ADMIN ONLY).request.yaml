@@ -1,8 +1,34 @@
 $kind: http-request
+description: |-
+  # Daftar Seluruh User (`GET /api/v1/users`)
+
+  Mengambil daftar user berhalaman (`?page=1&limit=10`).
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
 url: "{{LOCAL_BILIK}}api/v1/users"
 method: GET
 auth:
   type: bearer
   credentials:
     token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 200) {\r
+
+      \    const res = pm.response.json();\r
+
+      \    const firstId = res?.data?.[0]?.id;\r
+
+      \    if (firstId) {\r
+
+      \        pm.collectionVariables.set(\"{{ID_USER}}\", firstId);\r
+
+      \        pm.environment.set(\"{{ID_USER}}\", firstId);\r
+
+      \        console.log(\"{{ID_USER}} disimpan:\", firstId);\r
+
+      \    }\r
+
+      }"
+    language: text/javascript
 order: 1000

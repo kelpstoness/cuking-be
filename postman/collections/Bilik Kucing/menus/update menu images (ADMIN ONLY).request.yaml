@@ -1,0 +1,21 @@
+$kind: http-request
+description: |-
+  # Ganti List Foto Menu (`PUT /api/v1/menus/:id/images`)
+
+  Mengganti list foto menu di Cloudinary dan menghapus seluruh foto lama.
+
+  - **Akses**: **Admin Only**
+  - **Body**: `form-data` key `images` (1-5 file gambar)
+url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}/images"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: images
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5000

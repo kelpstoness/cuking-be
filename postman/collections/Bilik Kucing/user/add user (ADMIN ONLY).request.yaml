@@ -1,4 +1,11 @@
 $kind: http-request
+description: |-
+  # Tambah User oleh Admin (`POST /api/v1/users`)
+
+  Membuat akun user atau admin baru langsung dari Dashboard Admin (otomatis `is_email_verified: true`).
+
+  - **Akses**: **Admin Only**
+  - **Enum `role`**: `user` | `admin`
 url: "{{LOCAL_BILIK}}api/v1/users"
 method: POST
 body:

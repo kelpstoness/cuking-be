@@ -1,0 +1,40 @@
+$kind: http-request
+description: |-
+  # Update Promo (`PUT /api/v1/promos/:id`)
+
+  Memperbarui data promo dan (opsional) mengganti poster promo.
+
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/promos/{{ID_PROMO}}"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: "Promo Pelajar & Mahasiswa Catroom 20%"
+    - key: description
+      type: text
+      value: "Potongan 20% khusus hari Selasa - Jumat dengan menunjukkan KTM aktif."
+    - key: start_date
+      type: text
+      value: "2026-01-01"
+      description: "Format: YYYY-MM-DD"
+    - key: end_date
+      type: text
+      value: "2026-12-31"
+      description: "Format: YYYY-MM-DD (wajib >= start_date)"
+    - key: is_active
+      type: text
+      value: "true"
+      description: "Pilihan: true | false"
+    - key: images
+      type: file
+      src: ""
+      disabled: true
+      description: "Centang untuk mengganti list poster promo (1-5 file)"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

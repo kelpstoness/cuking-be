@@ -1,0 +1,10 @@
+$kind: http-request
+description: |-
+  # Detail Promo (`GET /api/v1/promos/:id`)
+
+  Mengambil detail satu promo berdasarkan UUID (Redis Cache-Aside).
+
+  - **Akses**: Publik
+url: "{{LOCAL_BILIK}}api/v1/promos/{{ID_PROMO}}"
+method: GET
+order: 2000

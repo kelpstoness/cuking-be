@@ -1,0 +1,36 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/site-settings"
+  method: PUT
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Site settings updated successfully",
+        "data": {
+          "id": "444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+          "cafe_name": "Bilik Kucing — Cat Cafe & Eatery",
+          "tagline": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu",
+          "hero_image_urls": [
+            "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp"
+          ],
+          "address": "Depok, Jawa Barat, Indonesia",
+          "google_maps_url": "https://maps.google.com",
+          "opening_hours": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)",
+          "whatsapp_number": "6281234567890",
+          "email_contact": "halo@bilikkucing.com",
+          "instagram_handle": "@bilikkucing.catcafe",
+          "chatbot_knowledge_base": "Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.",
+          "default_meta_title": "Bilik Kucing — Cat Cafe & Eatery",
+          "default_meta_description": "Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.",
+          "updated_by": "a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c",
+          "updated_at": "2026-11-24T10:00:00.000Z"
+        }
+      }
+order: 2000

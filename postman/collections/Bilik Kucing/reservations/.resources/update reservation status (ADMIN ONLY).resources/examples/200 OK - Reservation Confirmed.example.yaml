@@ -1,0 +1,37 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/reservations/{{ID_RESERVATION}}"
+  method: PUT
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Reservation updated successfully",
+        "data": {
+          "id": "555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+          "reservation_code": "RSV-2026-A1B2",
+          "user_id": null,
+          "customer_name": "Nadia Putri",
+          "whatsapp_number": "6281299887766",
+          "customer_email": "nadia.putri@example.com",
+          "reservation_date": "2026-12-10",
+          "reservation_time": "15:00 WIB",
+          "guest_count": 3,
+          "table_area": "Catroom Area",
+          "special_requests": "Mohon dekat area kucing yang tenang",
+          "status": "Dikonfirmasi",
+          "table_number": "Meja 04",
+          "admin_notes": null,
+          "confirmed_by": "a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c",
+          "confirmed_at": null,
+          "created_at": "2026-11-24T12:00:00.000Z",
+          "updated_at": "2026-11-24T12:00:00.000Z"
+        }
+      }
+order: 2000

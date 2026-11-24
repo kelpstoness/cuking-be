@@ -1,0 +1,10 @@
+$kind: http-request
+description: |-
+  # Ringkasan Rating & Sentimen (`GET /api/v1/feedbacks/summary`)
+
+  Mengambil statistik total ulasan, rata-rata rating bintang, serta jumlah ulasan Positif, Netral, dan Negatif.
+
+  - **Akses**: Publik
+url: "{{LOCAL_BILIK}}api/v1/feedbacks/summary"
+method: GET
+order: 2000

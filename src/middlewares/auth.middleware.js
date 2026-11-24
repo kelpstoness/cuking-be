@@ -49,6 +49,35 @@ export const authenticate = async (req, res, next) => {
 };
 
 /**
+ * Optional authentication middleware
+ * Attaches req.user if a valid Bearer JWT token is provided; silently continues as guest otherwise
+ */
+export const optionalAuthenticate = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return next();
+    }
+
+    const token = authHeader.split(' ')[1];
+    const isBlacklisted = await AuthService.isTokenBlacklisted(token);
+    if (isBlacklisted) {
+      return next();
+    }
+
+    const decoded = jwt.verify(token, env.JWT.SECRET);
+    const user = await AuthService.getProfile(decoded.id);
+    if (user) {
+      req.user = user;
+      req.token = token;
+    }
+    return next();
+  } catch {
+    return next();
+  }
+};
+
+/**
  * Role-based authorization middleware (RBAC)
  * @param  {...string} roles - e.g. 'admin', 'user'
  */

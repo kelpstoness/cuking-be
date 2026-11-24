@@ -81,3 +81,93 @@ export const uploadMultipleImages = (fieldName, { maxCount = 5, maxSizeMB = 5 } 
     });
   };
 };
+
+/**
+ * Middleware that accepts single or multiple images under one or more field names
+ * (e.g. 'images' or 'image', 'photos' or 'photo') and normalizes them into `req.imageBuffers`
+ * @param {string[]} fieldNames
+ * @param {object} [options]
+ * @param {number} [options.maxCount=5]
+ * @param {number} [options.maxSizeMB=5]
+ */
+export const uploadImageList = (
+  fieldNames = ['images', 'image'],
+  { maxCount = 5, maxSizeMB = 5 } = {}
+) => {
+  const fieldsConfig = fieldNames.map((name) => ({ name, maxCount }));
+  const upload = createMulterInstance(maxSizeMB).fields(fieldsConfig);
+
+  return (req, res, next) => {
+    upload(req, res, (err) => {
+      if (err) {
+        return handleMulterError(err, maxSizeMB, next);
+      }
+
+      const files = [];
+      if (req.files && typeof req.files === 'object') {
+        for (const name of fieldNames) {
+          if (Array.isArray(req.files[name])) {
+            files.push(...req.files[name]);
+          }
+        }
+      }
+
+      req.uploadedFiles = files;
+      req.imageBuffers = files.map((f) => f.buffer);
+      if (files.length > 0 && !req.file) {
+        req.file = files[0];
+      }
+      next();
+    });
+  };
+};
+
+const ALLOWED_SPREADSHEET_MIMES = [
+  'text/csv',
+  'application/csv',
+  'text/plain',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/octet-stream',
+];
+
+const ALLOWED_SPREADSHEET_EXTS = ['.csv', '.xls', '.xlsx'];
+
+/**
+ * Middleware to upload a single Excel (.xlsx/.xls) or CSV (.csv) spreadsheet file
+ * @param {string} [fieldName='file']
+ * @param {object} [options]
+ * @param {number} [options.maxSizeMB=5]
+ */
+export const uploadSpreadsheetFile = (fieldName = 'file', { maxSizeMB = 5 } = {}) => {
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: maxSizeMB * 1024 * 1024,
+    },
+    fileFilter: (req, file, cb) => {
+      const lowerName = String(file.originalname || '').toLowerCase();
+      const hasValidExt = ALLOWED_SPREADSHEET_EXTS.some((ext) => lowerName.endsWith(ext));
+      const hasValidMime = ALLOWED_SPREADSHEET_MIMES.includes(file.mimetype);
+
+      if (!hasValidExt && !hasValidMime) {
+        return cb(
+          new AppError(
+            'Invalid file type. Only Excel (.xlsx, .xls) and CSV (.csv) files are allowed.',
+            HttpStatus.BAD_REQUEST
+          )
+        );
+      }
+      cb(null, true);
+    },
+  }).single(fieldName);
+
+  return (req, res, next) => {
+    upload(req, res, (err) => {
+      if (err) {
+        return handleMulterError(err, maxSizeMB, next);
+      }
+      next();
+    });
+  };
+};

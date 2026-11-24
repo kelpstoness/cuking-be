@@ -1,0 +1,62 @@
+$kind: http-request
+description: |-
+  # Tambah Artikel Baru (`POST /api/v1/articles`)
+
+  Membuat artikel baru. Otomatis menghasilkan `slug` unik dari `title` dan mengisi `published_at` jika `status = Published`.
+
+  - **Akses**: **Admin Only**
+  - **Enum `category`**: `Edukasi` | `Perawatan` | `Kesehatan` | `Kisah Adopsi` | `Tips`
+  - **Enum `status`**: `Draft` | `Published`
+url: "{{LOCAL_BILIK}}api/v1/articles"
+method: POST
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: "Cara Mengenalkan Kucing Baru dengan Kucing Lama di Rumah"
+    - key: category
+      type: text
+      value: "Tips"
+      description: "Pilihan: Edukasi | Perawatan | Kesehatan | Kisah Adopsi | Tips"
+    - key: excerpt
+      type: text
+      value: "Panduan bertahap memperkenalkan kucing adopsi baru agar akur dan tidak berkelahi dengan kucing lama di rumahmu."
+    - key: content
+      type: text
+      value: "<p>Memperkenalkan kucing baru ke kucing lama membutuhkan kesabaran. Mulailah dengan memisahkan ruangan selama 3-5 hari pertama dan tukar aroma kain tempat tidur mereka secara bertahap.</p>"
+    - key: status
+      type: text
+      value: "Published"
+      description: "Pilihan: Draft | Published"
+    - key: meta_title
+      type: text
+      value: "Cara Mengenalkan Kucing Baru dengan Kucing Lama | Bilik Kucing"
+    - key: meta_description
+      type: text
+      value: "Langkah aman memperkenalkan kucing baru hasil adopsi dengan kucing peliharaan lama di rumah."
+    - key: images
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          const id = res?.data?.id;
+          const slug = res?.data?.slug;
+          if (id) {
+              pm.collectionVariables.set("ID_ARTICLE", id);
+              pm.environment.set("ID_ARTICLE", id);
+          }
+          if (slug) {
+              pm.collectionVariables.set("SLUG_ARTICLE", slug);
+              pm.environment.set("SLUG_ARTICLE", slug);
+          }
+      }
+    language: text/javascript
+order: 3000

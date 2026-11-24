@@ -1,0 +1,20 @@
+$kind: http-request
+description: |-
+  # Ganti List Foto Artikel (`PUT /api/v1/articles/:id/images`)
+
+  Mengganti seluruh list foto artikel di Cloudinary.
+
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/articles/{{ID_ARTICLE}}/images"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: images
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5000

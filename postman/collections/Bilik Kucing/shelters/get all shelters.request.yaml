@@ -1,0 +1,34 @@
+$kind: http-request
+description: |-
+  # Daftar Partner Shelters (`GET /api/v1/shelters`)
+
+  Mengambil daftar mitra shelter Bilik Kucing berhalaman.
+
+  - **Akses**: Publik
+  - **Query Params**: `page`, `limit`, `is_active` (`true` | `false`), `search`
+url: "{{LOCAL_BILIK}}api/v1/shelters?page=1&limit=10&is_active=true"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: is_active
+    value: "true"
+  - key: search
+    value: ""
+    disabled: true
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const firstId = res?.data?.[0]?.id;
+          if (firstId) {
+              pm.collectionVariables.set("ID_SHELTER", firstId);
+              pm.environment.set("ID_SHELTER", firstId);
+              console.log("ID_SHELTER disimpan:", firstId);
+          }
+      }
+    language: text/javascript
+order: 1000

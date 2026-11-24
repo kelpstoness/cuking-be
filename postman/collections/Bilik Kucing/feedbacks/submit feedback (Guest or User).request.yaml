@@ -1,0 +1,30 @@
+$kind: http-request
+description: |-
+  # Kirim Ulasan Pelanggan (`POST /api/v1/feedbacks`)
+
+  Mengirim ulasan kafe & rating bintang (`1 - 5`). Mendukung **Guest (`user_id: null`)** maupun **User Login**.
+
+  - **Akses**: Publik / Optional Auth
+url: "{{LOCAL_BILIK}}api/v1/feedbacks"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "customer_name": "Rina Wijaya",
+      "rating": 5, // Pilihan: 1 | 2 | 3 | 4 | 5
+      "comment": "Tempatnya bersih, kucing-kucingnya ramah dan terawat, minuman Catpuccino enak sekali!"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          const id = res?.data?.id;
+          if (id) {
+              pm.collectionVariables.set("ID_FEEDBACK", id);
+              pm.environment.set("ID_FEEDBACK", id);
+          }
+      }
+    language: text/javascript
+order: 3000

@@ -1,0 +1,35 @@
+$kind: http-request
+description: |-
+  # Daftar Ulasan Pelanggan (`GET /api/v1/feedbacks`)
+
+  Mengambil daftar ulasan pelanggan dengan filter `rating` (`1-5`), `sentiment_label` (`Positif` | `Netral` | `Negatif`), dan `search`.
+
+  - **Akses**: Publik
+url: "{{LOCAL_BILIK}}api/v1/feedbacks?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: rating
+    value: "5"
+    disabled: true
+    description: "Pilihan: 1 | 2 | 3 | 4 | 5"
+  - key: sentiment_label
+    value: "Negatif"
+    disabled: true
+    description: "Pilihan: Positif | Netral | Negatif"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const firstId = res?.data?.[0]?.id;
+          if (firstId) {
+              pm.collectionVariables.set("ID_FEEDBACK", firstId);
+              pm.environment.set("ID_FEEDBACK", firstId);
+          }
+      }
+    language: text/javascript
+order: 1000

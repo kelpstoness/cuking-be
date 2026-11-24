@@ -1,0 +1,39 @@
+$kind: http-request
+description: |-
+  # Buat Reservasi Meja Kafe (`POST /api/v1/reservations`)
+
+  Membuat booking meja kafe. Mendukung **Guest tanpa login (`user_id: null`)** maupun **User Login** (otomatis mengisi `user_id` jika Bearer Token dikirim).
+
+  - **Enum `table_area`**: `Indoor` | `Outdoor` | `Catroom Area`
+  - Mengembalikan `reservation_code` unik & `whatsapp_confirmation_url` siap klik.
+url: "{{LOCAL_BILIK}}api/v1/reservations"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "customer_name": "Nadia Putri",
+      "whatsapp_number": "6281299887766",
+      "customer_email": "nadia.putri@example.com",
+      "reservation_date": "2026-12-10", // Format: YYYY-MM-DD
+      "reservation_time": "15:00 WIB",
+      "guest_count": 3, // Rentang: 1 - 30
+      "table_area": "Catroom Area", // Pilihan: Indoor | Outdoor | Catroom Area
+      "special_requests": "Mohon dekat area kucing yang tenang"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          if (res?.data?.id) {
+              pm.collectionVariables.set("ID_RESERVATION", res.data.id);
+              pm.environment.set("ID_RESERVATION", res.data.id);
+          }
+          if (res?.data?.reservation_code) {
+              pm.collectionVariables.set("CODE_RESERVATION", res.data.reservation_code);
+              pm.environment.set("CODE_RESERVATION", res.data.reservation_code);
+          }
+      }
+    language: text/javascript
+order: 1000

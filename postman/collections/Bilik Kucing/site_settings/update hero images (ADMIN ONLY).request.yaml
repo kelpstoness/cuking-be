@@ -1,0 +1,20 @@
+$kind: http-request
+description: |-
+  # Ganti List Gambar Slider Hero (`PUT /api/v1/site-settings/hero-images`)
+
+  Mengganti list gambar slider Hero Section Landing Page di Cloudinary.
+
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/site-settings/hero-images"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: images
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 3000

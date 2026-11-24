@@ -1,2 +1,14 @@
 $kind: collection
+description: |-
+  # Authentication & Session (`/api/v1/auth`)
+
+  Modul autentikasi, verifikasi email OTP 6 digit, Google OAuth 2.0, dan manajemen sesi token.
+
+  ## Alur Utama
+  1. **Register (`POST /auth/register`)**: Mendaftarkan akun `user` baru (`is_email_verified: false`) dan mengirim OTP 6 digit ke email (TTL 10 menit, cooldown kirim ulang 60 detik). Belum mengeluarkan token sebelum verifikasi.
+  2. **Verify Email (`POST /auth/verify-email`)**: Memverifikasi akun dengan `{ "email", "otp" }`.
+  3. **Login (`POST /auth/login`)**: Mengeluarkan Access Token (`15m`) di JSON `data.token` (otomatis disimpan ke `{{CUKING_TOKEN}}` atau `{{CUKING_ADMIN}}`) dan mengeset `HttpOnly` cookie `refresh_token` (`7d`).
+  4. **Google OAuth (`POST /auth/google`)**: Login/register instan khusus role `user` menggunakan Google `id_token` (otomatis terverifikasi).
+  5. **Refresh Token (`POST /auth/refresh`)**: Merotasi `HttpOnly` cookie `refresh_token` di Redis (*Refresh Token Rotation & Reuse Detection*).
+  6. **Forgot / Reset Password**: Mengirim OTP reset password ke email terverifikasi dan mencabut seluruh sesi refresh token lama setelah reset berhasil.
 order: 1000

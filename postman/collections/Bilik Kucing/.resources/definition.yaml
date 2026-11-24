@@ -1,7 +1,35 @@
 $kind: collection
-description: ""
+description: |-
+  # Bilik Kucing — Cat Cafe & Eatery (REST API)
+
+  Koleksi dokumentasi & pengujian endpoint Backend REST API **Bilik Kucing — Cat Cafe & Eatery** (Express.js, PostgreSQL, Knex, Redis, Cloudinary, Nodemailer).
+
+  ## Variabel Environment / Collection
+  - `{{LOCAL_BILIK}}`: Base URL API (contoh: `http://localhost:5000/`)
+  - `{{CUKING_TOKEN}}`: Access Token JWT (`15m`) untuk role **`user`** (terisi otomatis saat login)
+  - `{{CUKING_ADMIN}}`: Access Token JWT (`15m`) untuk role **`admin`** (terisi otomatis saat login admin)
+  - `{{REFRESH_TOKEN}}`: Refresh Token (`7d`) dari `HttpOnly` cookie `refresh_token`
+  - `{{ID_USER}}`: UUID user aktif untuk pengujian endpoint `/api/v1/users/:id`
+  - `{{ID_SHELTER}}`: UUID shelter aktif untuk pengujian endpoint `/api/v1/shelters/:id`
+  - `{{ID_MENU}}`: UUID menu aktif untuk pengujian endpoint `/api/v1/menus/:id`
+  - `{{ID_PROMO}}`: UUID promo aktif untuk pengujian endpoint `/api/v1/promos/:id`
+  - `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`
+  - `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`
+  - `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`
+  - `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-0001`) untuk cek status publik
+  - `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`
+
+  ## Akun Seeder Default (`password123`)
+  - **Admin**: `admin@catcafe.com` (`is_email_verified: true`)
+  - **User (Verified)**: `john.doe@example.com` (`is_email_verified: true`)
+  - **User (Unverified)**: `jane@example.com` (`is_email_verified: false`)
 variables:
-  LOCAL_BILIK: ""
+  LOCAL_BILIK: http://localhost:5000/
   CUKING_TOKEN: ""
   CUKING_ADMIN: ""
   ID_USER: ""
+  ID_SHELTER: ""
+  ID_PROMO: ""
+  ID_ARTICLE: ""
+  SLUG_ARTICLE: ""
+  ID_FEEDBACK: ""

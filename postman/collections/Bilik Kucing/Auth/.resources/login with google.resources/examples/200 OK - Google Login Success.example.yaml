@@ -1,0 +1,41 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/auth/google"
+  method: POST
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "id_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Google login successful",
+        "data": {
+          "user": {
+            "id": "c76a911a-e8d1-4235-90d2-bfbd718d7f35",
+            "full_name": "John Doe",
+            "email": "john.doe@example.com",
+            "whatsapp_number": "081298765432",
+            "city_or_address": "Depok, Jawa Barat",
+            "avatar_url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/avatars/john.webp",
+            "role": "user",
+            "is_email_verified": true,
+            "is_simulated": false,
+            "created_at": "2026-11-20T08:00:00.000Z",
+            "updated_at": "2026-11-20T08:00:00.000Z"
+          },
+          "token": "eyJhbGciOiJIUzI1NiIs..."
+        }
+      }
+order: 2000

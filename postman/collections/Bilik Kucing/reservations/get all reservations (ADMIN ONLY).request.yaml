@@ -1,0 +1,46 @@
+$kind: http-request
+description: |-
+  # Daftar Semua Reservasi Meja (`GET /api/v1/reservations`)
+
+  Mengambil seluruh reservasi meja kafe dengan filter `status`, `reservation_date`, dan `search`.
+
+  - **Akses**: **Admin Only**
+  - **Enum `status`**: `Menunggu Konfirmasi` | `Dikonfirmasi` | `Selesai` | `Dibatalkan` | `Tidak Hadir`
+url: "{{LOCAL_BILIK}}api/v1/reservations?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: status
+    value: "Menunggu Konfirmasi"
+    disabled: true
+    description: "Pilihan: Menunggu Konfirmasi | Dikonfirmasi | Selesai | Dibatalkan | Tidak Hadir"
+  - key: reservation_date
+    value: "2026-12-10"
+    disabled: true
+  - key: search
+    value: ""
+    disabled: true
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const first = res?.data?.[0];
+          if (first?.id) {
+              pm.collectionVariables.set("ID_RESERVATION", first.id);
+              pm.environment.set("ID_RESERVATION", first.id);
+          }
+          if (first?.reservation_code) {
+              pm.collectionVariables.set("CODE_RESERVATION", first.reservation_code);
+              pm.environment.set("CODE_RESERVATION", first.reservation_code);
+          }
+      }
+    language: text/javascript
+order: 4000
