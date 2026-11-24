@@ -12,46 +12,42 @@ body:
     \    }"
 scripts:
   - type: afterResponse
-    code: "if (pm.response.code === 200 || pm.response.code === 201) {\r
+    code: |-
+      if (pm.response.code === 200 || pm.response.code === 201) {
+          const res = pm.response.json();
+          const token = res?.data?.token;
+          const role = res?.data?.user?.role;
 
-      \    const res = pm.response.json();\r
+          if (token) {
+              if (role === "admin") {
+                  pm.environment.set("CUKING_ADMIN", token);
+                  console.log("Token disimpan ke CUKING_ADMIN");
+              } else if (role === "user") {
+                  pm.environment.set("CUKING_TOKEN", token);
+                  console.log("Token disimpan ke CUKING_TOKEN");
+              }
+          }
 
-      \    const token = res?.data?.token;\r
+          const refreshToken = pm.cookies.get("refresh_token");
+          if (refreshToken) {
+              pm.environment.set("REFRESH_TOKEN", refreshToken);
+              console.log("Refresh token disimpan ke REFRESH_TOKEN");
+          }
+      }
 
-      \    const role = res?.data?.user?.role;\r
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
 
-      \r
+      pm.test("Response has success flag", function () {
+          pm.response.to.be.json;
+          pm.expect(pm.response.json()).to.have.property("success", true);
+      });
 
-      \    if (token) {\r
-
-      \        if (role === \"admin\") {\r
-
-      \            pm.environment.set(\"CUKING_ADMIN\", token);\r
-
-      \            console.log(\"Token disimpan ke CUKING_ADMIN\");\r
-
-      \        } else if (role === \"user\") {\r
-
-      \            pm.environment.set(\"CUKING_TOKEN\", token);\r
-
-      \            console.log(\"Token disimpan ke CUKING_TOKEN\");\r
-
-      \        }\r
-
-      \    }\r
-
-      \r
-
-      \    const refreshToken = pm.cookies.get(\"refresh_token\");\r
-
-      \    if (refreshToken) {\r
-
-      \        pm.environment.set(\"REFRESH_TOKEN\", refreshToken);\r
-
-      \        console.log(\"Refresh token disimpan ke REFRESH_TOKEN\");\r
-
-      \    }\r
-
-      }"
+      pm.test("Response contains user data", function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData.data).to.have.property("user");
+          pm.expect(jsonData.data.user).to.have.property("email", "admin@catcafe.com");
+      });
     language: text/javascript
 order: 2000
