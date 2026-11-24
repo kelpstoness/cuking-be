@@ -27,13 +27,9 @@ variables:
   LOCAL_BILIK: http://localhost:5000/
   CUKING_TOKEN: ""
   CUKING_ADMIN: ""
-  REFRESH_TOKEN: ""
   ID_USER: ""
   ID_SHELTER: ""
-  ID_MENU: ""
   ID_PROMO: ""
   ID_ARTICLE: ""
   SLUG_ARTICLE: ""
-  ID_RESERVATION: ""
-  CODE_RESERVATION: ""
   ID_FEEDBACK: ""

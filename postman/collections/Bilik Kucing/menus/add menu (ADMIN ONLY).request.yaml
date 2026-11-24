@@ -2,18 +2,26 @@ $kind: http-request
 url: "{{LOCAL_BILIK}}api/v1/menus"
 method: POST
 body:
-  type: json
-  content: |-
-    {
-      "name": "Caramel Paw Macchiato",
-      "category": "Minuman",
-      "description": "Espresso dengan susu segar, sirup vanilla, dan saus karamel berbentuk jejak kaki kucing.",
-      "image_urls": [
-        "https://images.unsplash.com/photo-1534778101976-62847782c213"
-      ],
-      "price": 30000,
-      "is_available": true
-    }
+  type: formdata
+  content:
+    - key: name
+      type: text
+      value: "Caramel Paw Macchiato"
+    - key: category
+      type: text
+      value: "Minuman"
+    - key: description
+      type: text
+      value: "Espresso dengan susu segar, sirup vanilla, dan saus karamel berbentuk jejak kaki kucing."
+    - key: price
+      type: text
+      value: "30000"
+    - key: is_available
+      type: text
+      value: "true"
+    - key: images
+      type: file
+      src: ""
 auth:
   type: bearer
   credentials:

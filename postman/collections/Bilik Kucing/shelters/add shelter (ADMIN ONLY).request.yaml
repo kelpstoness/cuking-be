@@ -2,14 +2,23 @@ $kind: http-request
 url: "{{LOCAL_BILIK}}api/v1/shelters"
 method: POST
 body:
-  type: json
-  content: |-
-    {
-      "name": "Rumah Singgah Kucing Yogyakarta",
-      "story": "Merawat kucing jalanan dan terlantar di Yogyakarta dengan pemeriksaan kesehatan rutin serta vaksinasi lengkap sebelum adopsi.",
-      "contact_info": "0812-3344-5566 / @rumahsinggah.yk",
-      "is_active": true
-    }
+  type: formdata
+  content:
+    - key: name
+      type: text
+      value: "Rumah Singgah Kucing Yogyakarta"
+    - key: story
+      type: text
+      value: "Merawat kucing jalanan dan terlantar di Yogyakarta dengan pemeriksaan kesehatan rutin serta vaksinasi lengkap sebelum adopsi."
+    - key: contact_info
+      type: text
+      value: "0812-3344-5566 / @rumahsinggah.yk"
+    - key: is_active
+      type: text
+      value: "true"
+    - key: photos
+      type: file
+      src: ""
 auth:
   type: bearer
   credentials:

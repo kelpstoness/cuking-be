@@ -2,13 +2,27 @@ $kind: http-request
 url: "{{LOCAL_BILIK}}api/v1/promos/{{ID_PROMO}}"
 method: PUT
 body:
-  type: json
-  content: |-
-    {
-      "title": "Promo Pelajar & Mahasiswa Catroom 20%",
-      "description": "Potongan 20% khusus hari Selasa - Jumat dengan menunjukkan KTM aktif.",
-      "is_active": true
-    }
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: "Promo Pelajar & Mahasiswa Catroom 20%"
+    - key: description
+      type: text
+      value: "Potongan 20% khusus hari Selasa - Jumat dengan menunjukkan KTM aktif."
+    - key: start_date
+      type: text
+      value: "2026-01-01"
+    - key: end_date
+      type: text
+      value: "2026-12-31"
+    - key: is_active
+      type: text
+      value: "true"
+    - key: images
+      type: file
+      src: ""
+      disabled: true
 auth:
   type: bearer
   credentials:

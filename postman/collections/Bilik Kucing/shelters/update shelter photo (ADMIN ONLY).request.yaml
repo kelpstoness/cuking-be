@@ -4,10 +4,9 @@ method: PUT
 body:
   type: formdata
   content:
-    - type: file
-      key: photo
-      src:
-        - /F:/belajar 2.0/Season 7/Asah/Capstone/WhatsApp Image 2026-11-11 at 15.18.45.jpeg
+    - key: photos
+      type: file
+      src: ""
 auth:
   type: bearer
   credentials:

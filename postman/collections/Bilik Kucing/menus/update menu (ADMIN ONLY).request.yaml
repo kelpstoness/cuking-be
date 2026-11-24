@@ -2,15 +2,27 @@ $kind: http-request
 url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}"
 method: PUT
 body:
-  type: json
-  content: |-
-    {
-      "name": "Caramel Paw Macchiato (Special Edition)",
-      "category": "Minuman",
-      "description": "Espresso double shot dengan susu segar dan saus karamel.",
-      "price": 32000,
-      "is_available": true
-    }
+  type: formdata
+  content:
+    - key: name
+      type: text
+      value: "Caramel Paw Macchiato (Special Edition)"
+    - key: category
+      type: text
+      value: "Minuman"
+    - key: description
+      type: text
+      value: "Espresso double shot dengan susu segar dan saus karamel."
+    - key: price
+      type: text
+      value: "32000"
+    - key: is_available
+      type: text
+      value: "true"
+    - key: images
+      type: file
+      src: ""
+      disabled: true
 auth:
   type: bearer
   credentials:

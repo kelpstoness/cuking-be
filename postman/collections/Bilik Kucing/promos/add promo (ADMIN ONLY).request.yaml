@@ -2,18 +2,26 @@ $kind: http-request
 url: "{{LOCAL_BILIK}}api/v1/promos"
 method: POST
 body:
-  type: json
-  content: |-
-    {
-      "title": "Promo Pelajar & Mahasiswa Catroom 15%",
-      "description": "Tunjukkan kartu pelajar atau KTM aktif untuk mendapatkan potongan 15% tiket masuk Catroom.",
-      "image_urls": [
-        "https://images.unsplash.com/photo-1573865526739-10659fec78a5"
-      ],
-      "start_date": "2026-01-01",
-      "end_date": "2026-12-31",
-      "is_active": true
-    }
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: "Promo Pelajar & Mahasiswa Catroom 15%"
+    - key: description
+      type: text
+      value: "Tunjukkan kartu pelajar atau KTM aktif untuk mendapatkan potongan 15% tiket masuk Catroom."
+    - key: start_date
+      type: text
+      value: "2026-01-01"
+    - key: end_date
+      type: text
+      value: "2026-12-31"
+    - key: is_active
+      type: text
+      value: "true"
+    - key: images
+      type: file
+      src: ""
 auth:
   type: bearer
   credentials:
