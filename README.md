@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **`Testing`**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**13 test suites / 95 tests**)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**14 test suites / 101 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -43,6 +43,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
    - **CMS**: Partner Shelters (`/api/v1/shelters`), Katalog Menu Kafe (`/api/v1/menus`), Banner Promo (`/api/v1/promos` dengan filter `?active_now=true`), Artikel Edukasi (`/api/v1/articles` dengan auto-slug unik & lookup UUID/Slug), dan Pengaturan Situs Singleton (`/api/v1/site-settings` termasuk `google_maps_url`, `email_contact`, `hero_image_urls`, dan `chatbot_knowledge_base`).
    - **Reservasi Meja Kafe (`/api/v1/reservations`)**: Mendukung **Guest (tanpa login, `user_id = null`)** maupun **User Login** (`optionalAuthenticate`), auto-generate kode booking (`RSV-YYYY-XXXX`), tautan konfirmasi WhatsApp pre-filled (`whatsapp_confirmation_url`), cek status publik via kode, dan alokasi meja oleh Admin.
    - **Ulasan & Analisis Sentimen (`/api/v1/feedbacks`)**: Mendukung ulasan Guest maupun User Login, ringkasan rata-rata rating & distribusi sentimen (`/summary`), serta endpoint pembaruan hasil prediksi sentimen AI & status notifikasi WA (`PATCH /:id/sentiment`).
+   - **Chatbot AI RAG & Knowledge Base (`/api/v1/rag`)**: Endpoint feed dokumen teragregasi (`GET /api/v1/rag/documents`) siap *chunking & embedding* untuk layanan AI Chatbot, manajemen knowledge tambahan oleh Admin (`chatbot_knowledge`, termasuk upload `.txt`/`.md`), serta event webhook otomatis (`knowledge.created`, `knowledge.updated`, `knowledge.deleted`) dengan `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
 6. **Template Email Transaksional Resmi Bilik Kucing**:
    - Mengikuti *Design Guideline Bilik Kucing (Digital - 2024)* lengkap dengan logo resmi inline (`cid:bilik-kucing-logo`), kompatibilitas Outlook Desktop (MSO), dark mode, ergonomi copy-paste OTP satu baris, `aria-label` per digit untuk screen reader, serta fallback `text/plain`.
 
@@ -63,12 +64,14 @@ BE/
 │   │   ├── 20261124000004_create_articles_table.js
 │   │   ├── 20261124000005_create_site_settings_table.js
 │   │   ├── 20261124000006_create_reservations_table.js
-│   │   └── 20261124000007_create_feedbacks_table.js
+│   │   ├── 20261124000007_create_feedbacks_table.js
+│   │   └── 20261130000001_create_chatbot_knowledge_table.js
 │   └── seeds/
 │       ├── 01_seed_users.js                  # Data awal user & admin Bilik Kucing
 │       ├── 02_seed_shelters.js               # Data awal mitra shelter
 │       ├── 03_seed_cms.js                    # Data awal menus, promos, articles, site_settings
-│       └── 04_seed_reservations_feedbacks.js # Data awal reservasi meja & ulasan sentimen
+│       ├── 04_seed_reservations_feedbacks.js # Data awal reservasi meja & ulasan sentimen
+│       └── 05_seed_chatbot_knowledge.js      # Data awal knowledge base tambahan Chatbot AI
 ├── postman/                    # Koleksi Postman Lokal (Git-synced YAML)
 │   └── collections/Bilik Kucing/
 │       ├── Auth/
@@ -79,12 +82,14 @@ BE/
 │       ├── articles/
 │       ├── site_settings/
 │       ├── reservations/
-│       └── feedbacks/
+│       ├── feedbacks/
+│       └── rag/
 ├── tests/                      # Automated Testing Suite (Vitest + Supertest)
 │   ├── integration/
 │   │   ├── auth.test.js                # Auth, OTP, Refresh, RBAC & Avatar
 │   │   ├── cms.test.js                 # Menus, Promos, Articles & Site Settings
 │   │   ├── health.test.js              # Health & 404
+│   │   ├── rag.test.js                 # RAG Documents Feed & Chatbot Knowledge + Webhook
 │   │   ├── reservationFeedback.test.js # Table Reservations & Customer Feedbacks
 │   │   └── shelter.test.js             # Partner Shelters
 │   └── unit/
@@ -241,6 +246,10 @@ RATE_LIMIT_GLOBAL_WINDOW_MINUTES=15
 RATE_LIMIT_GLOBAL_MAX=100
 RATE_LIMIT_AUTH_WINDOW_MINUTES=15
 RATE_LIMIT_AUTH_MAX=10
+
+# AI Chatbot RAG Sync Configuration
+RAG_WEBHOOK_URL=
+CHATBOT_INBOUND_TOKEN=
 ```
 
 > **Catatan Mode Dev (SMTP)**: Jika `SMTP_USER` dan `SMTP_PASS` dikosongkan saat development lokal, pengiriman email tidak akan error melainkan otomatis mencetak kode OTP 6 digit di terminal server (`[DEV MAILER] ... >>> 123456 <<<`).
@@ -447,6 +456,14 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`PATCH /api/v1/feedbacks/:id/sentiment`** *(Admin only / AI Service)* — Update `sentiment_label`, `sentiment_confidence`, dan `is_wa_notified`.
 - **`DELETE /api/v1/feedbacks/:id`** *(Admin only)* — Hapus ulasan.
 
+### 11. Chatbot AI RAG & Knowledge Base (`/api/v1/rag`)
+- **`GET /api/v1/rag/documents?sources=&updated_after=`** *(Public / AI Service)* — Feed dokumen teks bersih siap *chunking & embedding* dari `site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles`.
+- **`GET /api/v1/rag/knowledge/:id`** *(Public / AI Service)* — Detail satu dokumen `chatbot_knowledge` berdasarkan UUID (*Redis Cache-Aside*).
+- **`GET /api/v1/rag/knowledge?page=1&limit=10&category=&is_active=&search=`** *(Admin only)* — Daftar knowledge base tambahan milik Admin.
+- **`POST /api/v1/rag/knowledge`** *(Admin only — JSON atau `form-data` upload `.txt`/`.md` key `file`)* — Tambah knowledge baru & kirim webhook `knowledge.created` ke `RAG_WEBHOOK_URL` (`Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`).
+- **`PUT /api/v1/rag/knowledge/:id`** *(Admin only)* — Update knowledge & kirim webhook `knowledge.updated`.
+- **`DELETE /api/v1/rag/knowledge/:id`** *(Admin only)* — Hapus knowledge & kirim webhook `knowledge.deleted`.
+
 ---
 
 ## 📦 Standar Response API
@@ -500,7 +517,7 @@ Buka tab **Environments** di Postman, buat environment baru (misal: `variables`)
 | `CUKING_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi Access Token saat login sebagai `user` |
 | `CUKING_ADMIN` | `secret` | *(kosongkan)* | Otomatis terisi Access Token saat login sebagai `admin` |
 | `REFRESH_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi dari `HttpOnly` cookie `refresh_token` |
-| `ID_USER` / `ID_SHELTER` / `ID_MENU` / `ID_PROMO` / `ID_ARTICLE` / `SLUG_ARTICLE` / `ID_RESERVATION` / `CODE_RESERVATION` / `ID_FEEDBACK` | `default` | *(kosongkan)* | Otomatis terisi dari Post-response script masing-masing folder |
+| `ID_USER` / `ID_SHELTER` / `ID_MENU` / `ID_PROMO` / `ID_ARTICLE` / `SLUG_ARTICLE` / `ID_RESERVATION` / `CODE_RESERVATION` / `ID_FEEDBACK` / `ID_KNOWLEDGE` | `default` | *(kosongkan)* | Otomatis terisi dari Post-response script masing-masing folder |
 
 > **Catatan Sinkronisasi Koleksi Postman**: Seluruh koleksi & definisi request sudah tersimpan di folder [`postman/collections/Bilik Kucing/`](postman/collections/Bilik%20Kucing/) (format YAML) dan seluruh request yang mendukung upload gambar sudah dikonfigurasi menggunakan `form-data`. Anggota tim cukup `git pull` lalu buka folder repository ini di Postman (*Open Local Folder / Connect Git Repository*).
 

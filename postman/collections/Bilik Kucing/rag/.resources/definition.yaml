@@ -1,0 +1,16 @@
+$kind: collection
+description: |-
+  # Chatbot AI RAG & Knowledge Base (`/api/v1/rag`)
+
+  Modul **Retrieval-Augmented Generation (RAG) Feed** dan manajemen **Knowledge Base Tambahan (`chatbot_knowledge`)** untuk AI Chatbot **Bilik Kucing**.
+
+  ## Hak Akses & Fitur
+  - **Publik / Layanan AI (`GET /rag/documents` & `GET /rag/knowledge/:id`)**:
+    - Mengagregasi dokumen teks bersih siap *chunking & embedding* dari `site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles` (`Published`).
+    - Mendukung `?sources=...` dan `?updated_after=...` untuk sinkronisasi inkremental.
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`GET /rag/knowledge`**: Daftar dokumen knowledge tambahan dengan filter & pagination.
+    - **`POST /rag/knowledge`**: Tambah knowledge baru (JSON atau upload file `.txt`/`.md` via `form-data`), otomatis mengirim webhook `knowledge.created` ke `RAG_WEBHOOK_URL` dengan header `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
+    - **`PUT /rag/knowledge/{{ID_KNOWLEDGE}}`**: Update knowledge + kirim webhook `knowledge.updated`.
+    - **`DELETE /rag/knowledge/{{ID_KNOWLEDGE}}`**: Hapus knowledge + kirim webhook `knowledge.deleted`.
+order: 12000

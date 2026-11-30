@@ -1,0 +1,56 @@
+$kind: http-request
+description: |-
+  # Tambah Knowledge Base Chatbot (`POST /api/v1/rag/knowledge`)
+
+  Menambahkan dokumen pengetahuan baru ke `chatbot_knowledge`. Mendukung input teks langsung maupun upload file `.txt` / `.md` melalui `form-data`.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+  - **Webhook Otomatis**: Mengirim `POST` event `knowledge.created` ke `RAG_WEBHOOK_URL` dengan `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
+  - **Enum `category`**: `Umum` | `FAQ` | `Aturan Kafe` | `Panduan Adopsi` | `Event` | `Operasional`
+  - **Enum `is_active`**: `true` | `false`
+url: "{{LOCAL_BILIK}}api/v1/rag/knowledge"
+method: POST
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: "Jam Kunjungan & Kebijakan Libur Bilik Kucing"
+    - key: category
+      type: text
+      value: "Operasional"
+      description: "Pilihan: Umum | FAQ | Aturan Kafe | Panduan Adopsi | Event | Operasional"
+    - key: content
+      type: text
+      value: "Bilik Kucing buka Selasa sampai Minggu pukul 10.00 - 21.00 WIB. Setiap hari Senin tutup untuk sterilisasi dan perawatan rutin area Catroom."
+      description: "Isi teks knowledge (wajib min 5 karakter jika tidak upload file .txt/.md)"
+    - key: tags
+      type: text
+      value: "jam buka, senin tutup, catroom"
+      description: "Daftar tag dipisah koma atau JSON array"
+    - key: is_active
+      type: text
+      value: "true"
+      description: "Pilihan: true | false"
+    - key: file
+      type: file
+      src: ""
+      disabled: true
+      description: "Opsional: Upload file .txt atau .md (maks 2MB) untuk menggantikan field content"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          const id = res?.data?.id;
+          if (id) {
+              pm.collectionVariables.set("ID_KNOWLEDGE", id);
+              pm.environment.set("ID_KNOWLEDGE", id);
+          }
+      }
+    language: text/javascript
+order: 4000

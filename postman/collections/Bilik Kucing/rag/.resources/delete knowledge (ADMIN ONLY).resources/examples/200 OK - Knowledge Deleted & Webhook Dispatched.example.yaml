@@ -1,0 +1,26 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/rag/knowledge/{{ID_KNOWLEDGE}}"
+  method: DELETE
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Chatbot knowledge deleted successfully",
+        "data": {
+          "deleted_id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
+          "sync_event": {
+            "event_id": "c241b677-905a-446a-a940-f7dc256374fb",
+            "event": "knowledge.deleted",
+            "knowledge_id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
+            "updated_at": "2026-11-30T10:00:00.000Z"
+          }
+        }
+      }
+order: 1000

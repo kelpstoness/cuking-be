@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Hapus Knowledge Base Chatbot (`DELETE /api/v1/rag/knowledge/:id`)
+
+  Menghapus entri `chatbot_knowledge` dari database dan otomatis mengirim event webhook `knowledge.deleted` agar Vector DB AI dapat menghapus chunk terkait.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/rag/knowledge/{{ID_KNOWLEDGE}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 6000

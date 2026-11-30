@@ -56,5 +56,10 @@ export const env = {
     AUTH_WINDOW_MINUTES: Number(process.env.RATE_LIMIT_AUTH_WINDOW_MINUTES) || 15,
     AUTH_MAX: Number(process.env.RATE_LIMIT_AUTH_MAX) || 10,
   },
+
+  RAG: {
+    WEBHOOK_URL: process.env.RAG_WEBHOOK_URL || '',
+    INBOUND_TOKEN: process.env.CHATBOT_INBOUND_TOKEN || '',
+  },
 };
 

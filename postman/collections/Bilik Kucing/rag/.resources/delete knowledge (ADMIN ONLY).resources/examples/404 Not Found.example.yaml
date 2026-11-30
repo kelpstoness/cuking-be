@@ -1,0 +1,17 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/rag/knowledge/{{ID_KNOWLEDGE}}"
+  method: DELETE
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Knowledge not found"
+      }
+order: 2000

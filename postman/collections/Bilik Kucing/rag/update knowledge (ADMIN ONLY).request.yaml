@@ -1,0 +1,40 @@
+$kind: http-request
+description: |-
+  # Update Knowledge Base Chatbot (`PUT /api/v1/rag/knowledge/:id`)
+
+  Memperbarui isi atau status aktif entri `chatbot_knowledge`.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+  - **Webhook Otomatis**: Mengirim `POST` event `knowledge.updated` ke `RAG_WEBHOOK_URL` dengan `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
+url: "{{LOCAL_BILIK}}api/v1/rag/knowledge/{{ID_KNOWLEDGE}}"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: "Jam Kunjungan & Kebijakan Libur Bilik Kucing (Updated)"
+    - key: category
+      type: text
+      value: "Operasional"
+      description: "Pilihan: Umum | FAQ | Aturan Kafe | Panduan Adopsi | Event | Operasional"
+    - key: content
+      type: text
+      value: "Bilik Kucing buka Selasa - Minggu pukul 10.00 - 21.00 WIB. Hari Senin tutup untuk sterilisasi."
+    - key: tags
+      type: text
+      value: "jam buka, operasional, catroom"
+    - key: is_active
+      type: text
+      value: "true"
+      description: "Pilihan: true | false"
+    - key: file
+      type: file
+      src: ""
+      disabled: true
+      description: "Opsional: Centang untuk menimpa content dari file .txt atau .md"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5000
