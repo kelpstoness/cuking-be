@@ -59,6 +59,7 @@ export const env = {
 
   RAG: {
     WEBHOOK_URL: process.env.RAG_WEBHOOK_URL || '',
+    WEBHOOK_SECRET: process.env.RAG_WEBHOOK_SECRET || '',
     INBOUND_TOKEN: process.env.CHATBOT_INBOUND_TOKEN || '',
   },
 };

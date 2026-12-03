@@ -43,7 +43,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
    - **CMS**: Partner Shelters (`/api/v1/shelters`), Katalog Menu Kafe (`/api/v1/menus`), Banner Promo (`/api/v1/promos` dengan filter `?active_now=true`), Artikel Edukasi (`/api/v1/articles` dengan auto-slug unik & lookup UUID/Slug), dan Pengaturan Situs Singleton (`/api/v1/site-settings` termasuk `google_maps_url`, `email_contact`, `hero_image_urls`, dan `chatbot_knowledge_base`).
    - **Reservasi Meja Kafe (`/api/v1/reservations`)**: Mendukung **Guest (tanpa login, `user_id = null`)** maupun **User Login** (`optionalAuthenticate`), auto-generate kode booking (`RSV-YYYY-XXXX`), tautan konfirmasi WhatsApp pre-filled (`whatsapp_confirmation_url`), cek status publik via kode, dan alokasi meja oleh Admin.
    - **Ulasan & Analisis Sentimen (`/api/v1/feedbacks`)**: Mendukung ulasan Guest maupun User Login, ringkasan rata-rata rating & distribusi sentimen (`/summary`), serta endpoint pembaruan hasil prediksi sentimen AI & status notifikasi WA (`PATCH /:id/sentiment`).
-   - **Chatbot AI RAG & Knowledge Base (`/api/v1/rag`)**: Endpoint feed dokumen teragregasi (`GET /api/v1/rag/documents`) siap *chunking & embedding* untuk layanan AI Chatbot, manajemen knowledge tambahan oleh Admin (`chatbot_knowledge`, termasuk upload `.txt`/`.md`), serta event webhook otomatis (`knowledge.created`, `knowledge.updated`, `knowledge.deleted`) dengan `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
+   - **Chatbot AI RAG & Knowledge Base (`/api/v1/rag`)**: Endpoint feed dokumen teragregasi (`GET /api/v1/rag/documents`) siap *chunking & embedding* untuk layanan AI Chatbot, manajemen knowledge tambahan oleh Admin (`chatbot_knowledge`, termasuk upload `.txt`/`.md`), serta event webhook otomatis (`knowledge.created`, `knowledge.updated`, `knowledge.deleted`) dengan `x-rag-webhook-secret: <RAG_WEBHOOK_SECRET>` & `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
 6. **Template Email Transaksional Resmi Bilik Kucing**:
    - Mengikuti *Design Guideline Bilik Kucing (Digital - 2024)* lengkap dengan logo resmi inline (`cid:bilik-kucing-logo`), kompatibilitas Outlook Desktop (MSO), dark mode, ergonomi copy-paste OTP satu baris, `aria-label` per digit untuk screen reader, serta fallback `text/plain`.
 
@@ -83,7 +83,7 @@ BE/
 │       ├── site_settings/
 │       ├── reservations/
 │       ├── feedbacks/
-│       └── rag/
+│       └── knowledge/
 ├── tests/                      # Automated Testing Suite (Vitest + Supertest)
 │   ├── integration/
 │   │   ├── auth.test.js                # Auth, OTP, Refresh, RBAC & Avatar
@@ -249,6 +249,7 @@ RATE_LIMIT_AUTH_MAX=10
 
 # AI Chatbot RAG Sync Configuration
 RAG_WEBHOOK_URL=
+RAG_WEBHOOK_SECRET=
 CHATBOT_INBOUND_TOKEN=
 ```
 
@@ -460,7 +461,7 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`GET /api/v1/rag/documents?sources=&updated_after=`** *(Public / AI Service)* — Feed dokumen teks bersih siap *chunking & embedding* dari `site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles`.
 - **`GET /api/v1/rag/knowledge/:id`** *(Public / AI Service)* — Detail satu dokumen `chatbot_knowledge` berdasarkan UUID (*Redis Cache-Aside*).
 - **`GET /api/v1/rag/knowledge?page=1&limit=10&category=&is_active=&search=`** *(Admin only)* — Daftar knowledge base tambahan milik Admin.
-- **`POST /api/v1/rag/knowledge`** *(Admin only — JSON atau `form-data` upload `.txt`/`.md` key `file`)* — Tambah knowledge baru & kirim webhook `knowledge.created` ke `RAG_WEBHOOK_URL` (`Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`).
+- **`POST /api/v1/rag/knowledge`** *(Admin only — JSON atau `form-data` upload `.txt`/`.md` key `file`)* — Tambah knowledge baru & kirim webhook `knowledge.created` ke `RAG_WEBHOOK_URL` (`x-rag-webhook-secret: <RAG_WEBHOOK_SECRET>` & `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`).
 - **`PUT /api/v1/rag/knowledge/:id`** *(Admin only)* — Update knowledge & kirim webhook `knowledge.updated`.
 - **`DELETE /api/v1/rag/knowledge/:id`** *(Admin only)* — Hapus knowledge & kirim webhook `knowledge.deleted`.
 

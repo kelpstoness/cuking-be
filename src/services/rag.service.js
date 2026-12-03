@@ -64,6 +64,10 @@ export class RagService {
       'Content-Type': 'application/json',
     };
 
+    if (env.RAG?.WEBHOOK_SECRET) {
+      headers['x-rag-webhook-secret'] = env.RAG.WEBHOOK_SECRET;
+    }
+
     if (env.RAG?.INBOUND_TOKEN) {
       headers.Authorization = `Bearer ${env.RAG.INBOUND_TOKEN}`;
     }

@@ -58,13 +58,16 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
   };
 
   let originalWebhookUrl;
+  let originalWebhookSecret;
   let originalInboundToken;
 
   beforeEach(() => {
     vi.clearAllMocks();
     originalWebhookUrl = env.RAG.WEBHOOK_URL;
+    originalWebhookSecret = env.RAG.WEBHOOK_SECRET;
     originalInboundToken = env.RAG.INBOUND_TOKEN;
     env.RAG.WEBHOOK_URL = 'https://ai.bilikkucing.test/webhook/rag';
+    env.RAG.WEBHOOK_SECRET = 'test-rag-webhook-secret';
     env.RAG.INBOUND_TOKEN = 'test-chatbot-inbound-token';
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,
@@ -74,6 +77,7 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
 
   afterEach(() => {
     env.RAG.WEBHOOK_URL = originalWebhookUrl;
+    env.RAG.WEBHOOK_SECRET = originalWebhookSecret;
     env.RAG.INBOUND_TOKEN = originalInboundToken;
     vi.restoreAllMocks();
   });
@@ -198,6 +202,7 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
           method: 'POST',
           headers: expect.objectContaining({
             'Content-Type': 'application/json',
+            'x-rag-webhook-secret': 'test-rag-webhook-secret',
             Authorization: 'Bearer test-chatbot-inbound-token',
           }),
         })

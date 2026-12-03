@@ -5,7 +5,7 @@ description: |-
   Memperbarui isi atau status aktif entri `chatbot_knowledge`.
 
   - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
-  - **Webhook Otomatis**: Mengirim `POST` event `knowledge.updated` ke `RAG_WEBHOOK_URL` dengan `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
+  - **Webhook Otomatis**: Mengirim `POST` event `knowledge.updated` ke `RAG_WEBHOOK_URL` dengan `x-rag-webhook-secret` & `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
 url: "{{LOCAL_BILIK}}api/v1/rag/knowledge/{{ID_KNOWLEDGE}}"
 method: PUT
 body:

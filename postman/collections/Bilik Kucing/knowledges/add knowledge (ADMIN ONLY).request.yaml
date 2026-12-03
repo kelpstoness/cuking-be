@@ -5,7 +5,7 @@ description: |-
   Menambahkan dokumen pengetahuan baru ke `chatbot_knowledge`. Mendukung input teks langsung maupun upload file `.txt` / `.md` melalui `form-data`.
 
   - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
-  - **Webhook Otomatis**: Mengirim `POST` event `knowledge.created` ke `RAG_WEBHOOK_URL` dengan `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
+  - **Webhook Otomatis**: Mengirim `POST` event `knowledge.created` ke `RAG_WEBHOOK_URL` dengan `x-rag-webhook-secret` & `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
   - **Enum `category`**: `Umum` | `FAQ` | `Aturan Kafe` | `Panduan Adopsi` | `Event` | `Operasional`
   - **Enum `is_active`**: `true` | `false`
 url: "{{LOCAL_BILIK}}api/v1/rag/knowledge"
