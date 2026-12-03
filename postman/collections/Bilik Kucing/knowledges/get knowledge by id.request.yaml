@@ -1,0 +1,10 @@
+$kind: http-request
+description: |-
+  # Detail Satu Knowledge by UUID (`GET /api/v1/rag/knowledge/:id`)
+
+  Mengambil detail satu dokumen `chatbot_knowledge` berdasarkan UUID (Redis Cache-Aside). Biasa dipanggil layanan AI setelah menerima event webhook berisi `knowledge_id`.
+
+  - **Akses**: Publik / Layanan AI Chatbot
+url: "{{LOCAL_BILIK}}api/v1/rag/knowledge/{{ID_KNOWLEDGE}}"
+method: GET
+order: 3000

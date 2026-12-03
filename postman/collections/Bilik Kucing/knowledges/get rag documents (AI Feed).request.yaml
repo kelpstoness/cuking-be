@@ -1,0 +1,22 @@
+$kind: http-request
+description: |-
+  # RAG Feed Dokumen Teragregasi (`GET /api/v1/rag/documents`)
+
+  Mengembalikan gabungan dokumen teks bersih siap *chunking & embedding* dari seluruh sumber aktif kafe (`site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles`).
+
+  - **Akses**: Publik / Layanan AI Chatbot
+  - **Query Params Opsional**:
+    - `sources`: filter sumber dipisahkan koma (`site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, `articles`)
+    - `updated_after`: filter dokumen yang diperbarui sejak timestamp ISO tertentu (untuk incremental re-indexing)
+url: "{{LOCAL_BILIK}}api/v1/rag/documents"
+method: GET
+queryParams:
+  - key: sources
+    value: "chatbot_knowledge,menus,promos"
+    disabled: true
+    description: "Pilihan dipisah koma: site_settings | chatbot_knowledge | menus | promos | shelters | articles"
+  - key: updated_after
+    value: "2026-11-25T00:00:00Z"
+    disabled: true
+    description: "ISO timestamp untuk incremental re-indexing"
+order: 1000

@@ -18,6 +18,7 @@ description: |-
   - `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`
   - `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-0001`) untuk cek status publik
   - `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`
+  - `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`
 
   ## Akun Seeder Default (`password123`)
   - **Admin**: `admin@catcafe.com` (`is_email_verified: true`)
@@ -27,9 +28,14 @@ variables:
   LOCAL_BILIK: http://localhost:5000/
   CUKING_TOKEN: ""
   CUKING_ADMIN: ""
+  REFRESH_TOKEN: ""
   ID_USER: ""
   ID_SHELTER: ""
+  ID_MENU: ""
   ID_PROMO: ""
   ID_ARTICLE: ""
   SLUG_ARTICLE: ""
+  ID_RESERVATION: ""
+  CODE_RESERVATION: ""
   ID_FEEDBACK: ""
+  ID_KNOWLEDGE: ""

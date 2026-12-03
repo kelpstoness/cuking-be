@@ -9,6 +9,7 @@ import articleRoute from './article.route.js';
 import siteSettingRoute from './siteSetting.route.js';
 import reservationRoute from './reservation.route.js';
 import feedbackRoute from './feedback.route.js';
+import ragRoute from './rag.route.js';
 
 const router = Router();
 
@@ -23,5 +24,6 @@ router.use('/articles', articleRoute);
 router.use('/site-settings', siteSettingRoute);
 router.use('/reservations', reservationRoute);
 router.use('/feedbacks', feedbackRoute);
+router.use('/rag', ragRoute);
 
 export default router;

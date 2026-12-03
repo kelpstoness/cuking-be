@@ -1,0 +1,44 @@
+$kind: http-request
+description: |-
+  # Daftar Knowledge Base Tambahan (`GET /api/v1/rag/knowledge`)
+
+  Mengambil daftar entri `chatbot_knowledge` dengan pagination, filter kategori, filter status aktif, dan pencarian.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+  - **Enum `is_active`**: `true` | `false`
+  - Otomatis menyimpan UUID knowledge ke `{{ID_KNOWLEDGE}}`.
+url: "{{LOCAL_BILIK}}api/v1/rag/knowledge?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: category
+    value: "Aturan Kafe"
+    disabled: true
+    description: "Pilihan: Umum | FAQ | Aturan Kafe | Panduan Adopsi | Event | Operasional"
+  - key: is_active
+    value: "true"
+    disabled: true
+    description: "Pilihan: true | false"
+  - key: search
+    value: ""
+    disabled: true
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const firstId = res?.data?.[0]?.id;
+          if (firstId) {
+              pm.collectionVariables.set("ID_KNOWLEDGE", firstId);
+              pm.environment.set("ID_KNOWLEDGE", firstId);
+          }
+      }
+    language: text/javascript
+order: 2000

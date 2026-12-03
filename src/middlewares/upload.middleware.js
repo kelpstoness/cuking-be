@@ -171,3 +171,50 @@ export const uploadSpreadsheetFile = (fieldName = 'file', { maxSizeMB = 5 } = {}
     });
   };
 };
+
+const ALLOWED_KNOWLEDGE_EXTS = ['.txt', '.md'];
+const ALLOWED_KNOWLEDGE_MIMES = [
+  'text/plain',
+  'text/markdown',
+  'text/x-markdown',
+  'application/octet-stream',
+];
+
+/**
+ * Middleware to upload a single .txt or .md knowledge document file
+ * @param {string} [fieldName='file']
+ * @param {object} [options]
+ * @param {number} [options.maxSizeMB=2]
+ */
+export const uploadKnowledgeFile = (fieldName = 'file', { maxSizeMB = 2 } = {}) => {
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: maxSizeMB * 1024 * 1024,
+    },
+    fileFilter: (req, file, cb) => {
+      const lowerName = String(file.originalname || '').toLowerCase();
+      const hasValidExt = ALLOWED_KNOWLEDGE_EXTS.some((ext) => lowerName.endsWith(ext));
+      const hasValidMime = ALLOWED_KNOWLEDGE_MIMES.includes(file.mimetype);
+
+      if (!hasValidExt || !hasValidMime) {
+        return cb(
+          new AppError(
+            'Invalid file type. Only plain text (.txt) and Markdown (.md) files are allowed.',
+            HttpStatus.BAD_REQUEST
+          )
+        );
+      }
+      cb(null, true);
+    },
+  }).single(fieldName);
+
+  return (req, res, next) => {
+    upload(req, res, (err) => {
+      if (err) {
+        return handleMulterError(err, maxSizeMB, next);
+      }
+      next();
+    });
+  };
+};

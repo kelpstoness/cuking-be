@@ -1,0 +1,451 @@
+import crypto from 'crypto';
+import { RagRepository } from '../repositories/rag.repository.js';
+import { env } from '../config/env.js';
+import { redis } from '../config/redis.js';
+import { AppError } from '../utils/appError.js';
+import { HttpStatus } from '../constants/httpStatus.js';
+import { logger } from '../utils/logger.js';
+
+const CACHE_KEY_PREFIX = 'rag:knowledge:';
+const CACHE_TTL = 300; // 5 minutes
+
+export const ALL_RAG_SOURCES = [
+  'site_settings',
+  'chatbot_knowledge',
+  'menus',
+  'promos',
+  'shelters',
+  'articles',
+];
+
+const SOURCE_ALIASES = {
+  settings: 'site_settings',
+  site_settings: 'site_settings',
+  knowledge: 'chatbot_knowledge',
+  chatbot_knowledge: 'chatbot_knowledge',
+  menus: 'menus',
+  promos: 'promos',
+  shelters: 'shelters',
+  articles: 'articles',
+};
+
+export const stripHtml = (html) => {
+  return String(html || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
+const formatRupiah = (amount) => {
+  return `Rp ${Number(amount || 0).toLocaleString('id-ID')}`;
+};
+
+export class RagService {
+  /**
+   * Dispatch RAG knowledge change webhook event to AI Chatbot service
+   * Uses `Authorization: Bearer ${CHATBOT_INBOUND_TOKEN}` when configured.
+   * Non-fatal: logs warning instead of breaking Admin CRUD if AI server is offline.
+   */
+  static async dispatchKnowledgeWebhook({ event, knowledgeId, updatedAt }) {
+    const payload = {
+      event_id: crypto.randomUUID(),
+      event,
+      knowledge_id: knowledgeId,
+      updated_at: updatedAt ? new Date(updatedAt).toISOString() : new Date().toISOString(),
+    };
+
+    const webhookUrl = env.RAG?.WEBHOOK_URL;
+    if (!webhookUrl) {
+      logger.info(`[RAG WEBHOOK DEV] Event skipped (RAG_WEBHOOK_URL unset): ${JSON.stringify(payload)}`);
+      return { dispatched: false, skipped: true, payload };
+    }
+
+    const headers = {
+      'Content-Type': 'application/json',
+    };
+
+    if (env.RAG?.WEBHOOK_SECRET) {
+      headers['x-rag-webhook-secret'] = env.RAG.WEBHOOK_SECRET;
+    }
+
+    if (env.RAG?.INBOUND_TOKEN) {
+      headers.Authorization = `Bearer ${env.RAG.INBOUND_TOKEN}`;
+    }
+
+    try {
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(5000),
+      });
+
+      if (!response.ok) {
+        logger.warn(
+          `[RAG WEBHOOK] AI service returned ${response.status} for event ${payload.event_id} (${event})`
+        );
+        return { dispatched: false, status: response.status, payload };
+      }
+
+      logger.info(`[RAG WEBHOOK] Sent ${event} (event_id=${payload.event_id}) to AI service`);
+      return { dispatched: true, status: response.status, payload };
+    } catch (err) {
+      logger.warn(`[RAG WEBHOOK] Failed to send ${event} (${payload.event_id}): ${err.message}`);
+      return { dispatched: false, error: err.message, payload };
+    }
+  }
+
+  /**
+   * Aggregate clean, chunk-ready RAG documents from all active cafe sources
+   */
+  static async getRagDocuments({ sources, updatedAfter } = {}) {
+    let selectedSources = ALL_RAG_SOURCES;
+    if (sources && String(sources).trim()) {
+      const parsed = String(sources)
+        .split(',')
+        .map((s) => SOURCE_ALIASES[s.trim().toLowerCase()])
+        .filter(Boolean);
+
+      if (parsed.length === 0) {
+        throw new AppError(
+          `Invalid sources filter. Allowed values: ${Object.keys(SOURCE_ALIASES).join(', ')}`,
+          HttpStatus.BAD_REQUEST
+        );
+      }
+      selectedSources = [...new Set(parsed)];
+    }
+
+    const raw = await RagRepository.getRagSourcesData({
+      sources: selectedSources,
+      updatedAfter,
+    });
+
+    const documents = [];
+
+    for (const s of raw.siteSettings || []) {
+      const lines = [
+        `Nama Kafe: ${s.cafe_name}.`,
+        s.tagline ? `Tagline: ${s.tagline}.` : null,
+        `Alamat: ${s.address}.`,
+        s.google_maps_url ? `Google Maps: ${s.google_maps_url}.` : null,
+        `Jam Operasional: ${s.opening_hours}.`,
+        `Nomor WhatsApp Admin: ${s.whatsapp_number}.`,
+        s.email_contact ? `Email: ${s.email_contact}.` : null,
+        s.instagram_handle ? `Instagram: ${s.instagram_handle}.` : null,
+        s.chatbot_knowledge_base ? `Informasi Tambahan: ${s.chatbot_knowledge_base}` : null,
+      ].filter(Boolean);
+
+      documents.push({
+        doc_id: `site_settings:${s.id}`,
+        source: 'site_settings',
+        title: `Profil & Informasi Operasional ${s.cafe_name}`,
+        content: lines.join('\n'),
+        metadata: {
+          category: 'Profil Kafe',
+          updated_at: s.updated_at,
+        },
+      });
+    }
+
+    for (const k of raw.knowledge || []) {
+      documents.push({
+        doc_id: `chatbot_knowledge:${k.id}`,
+        source: 'chatbot_knowledge',
+        title: k.title,
+        content: k.content,
+        metadata: {
+          category: k.category,
+          tags: Array.isArray(k.tags) ? k.tags : [],
+          source_type: k.source_type,
+          updated_at: k.updated_at,
+        },
+      });
+    }
+
+    for (const m of raw.menus || []) {
+      const availability = m.is_available ? 'Tersedia' : 'Habis';
+      const content = [
+        `Nama Menu: ${m.name}.`,
+        `Kategori: ${m.category}.`,
+        `Harga: ${formatRupiah(m.price)}.`,
+        `Status Ketersediaan: ${availability}.`,
+        m.description ? `Deskripsi: ${m.description}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      documents.push({
+        doc_id: `menus:${m.id}`,
+        source: 'menus',
+        title: `Menu Kafe: ${m.name}`,
+        content,
+        metadata: {
+          category: m.category,
+          price: m.price,
+          is_available: m.is_available,
+          updated_at: m.updated_at,
+        },
+      });
+    }
+
+    for (const p of raw.promos || []) {
+      const content = [
+        `Judul Promo: ${p.title}.`,
+        `Periode Berlaku: ${p.start_date} sampai ${p.end_date}.`,
+        p.description ? `Detail: ${p.description}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      documents.push({
+        doc_id: `promos:${p.id}`,
+        source: 'promos',
+        title: `Promo Kafe: ${p.title}`,
+        content,
+        metadata: {
+          start_date: p.start_date,
+          end_date: p.end_date,
+          is_active: p.is_active,
+          updated_at: p.updated_at,
+        },
+      });
+    }
+
+    for (const sh of raw.shelters || []) {
+      const content = [
+        `Nama Mitra Shelter: ${sh.name}.`,
+        sh.contact_info ? `Kontak: ${sh.contact_info}.` : null,
+        `Cerita Kerja Sama: ${sh.story}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      documents.push({
+        doc_id: `shelters:${sh.id}`,
+        source: 'shelters',
+        title: `Mitra Shelter: ${sh.name}`,
+        content,
+        metadata: {
+          contact_info: sh.contact_info,
+          is_active: sh.is_active,
+          updated_at: sh.updated_at,
+        },
+      });
+    }
+
+    for (const a of raw.articles || []) {
+      const cleanBody = stripHtml(a.content);
+      const content = [
+        `Judul: ${a.title}.`,
+        `Kategori: ${a.category}.`,
+        a.excerpt ? `Ringkasan: ${a.excerpt}` : null,
+        `Isi Artikel: ${cleanBody}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      documents.push({
+        doc_id: `articles:${a.id}`,
+        source: 'articles',
+        title: `Artikel Edukasi: ${a.title}`,
+        content,
+        metadata: {
+          category: a.category,
+          slug: a.slug,
+          published_at: a.published_at,
+          updated_at: a.updated_at,
+        },
+      });
+    }
+
+    return {
+      generated_at: new Date().toISOString(),
+      sources_included: selectedSources,
+      total_documents: documents.length,
+      documents,
+    };
+  }
+
+  /**
+   * List paginated chatbot_knowledge entries (Admin)
+   */
+  static async getKnowledgeList({ page = 1, limit = 10, category, isActive, search } = {}) {
+    const offset = (page - 1) * limit;
+    const { items, total } = await RagRepository.findAll({
+      limit,
+      offset,
+      category,
+      isActive,
+      search,
+    });
+
+    return {
+      items,
+      pagination: {
+        page: Number(page),
+        limit: Number(limit),
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  /**
+   * Get single knowledge entry by UUID (with Redis Cache-Aside)
+   */
+  static async getKnowledgeById(id) {
+    const cacheKey = `${CACHE_KEY_PREFIX}${id}`;
+
+    try {
+      if (redis.status === 'ready') {
+        const cached = await redis.get(cacheKey);
+        if (cached) {
+          logger.debug(`Cache hit for key: ${cacheKey}`);
+          return JSON.parse(cached);
+        }
+      }
+    } catch (err) {
+      logger.warn(`Redis get rag knowledge error: ${err.message}`);
+    }
+
+    const knowledge = await RagRepository.findById(id);
+    if (!knowledge) {
+      throw new AppError('Knowledge not found', HttpStatus.NOT_FOUND);
+    }
+
+    try {
+      if (redis.status === 'ready') {
+        await redis.set(cacheKey, JSON.stringify(knowledge), 'EX', CACHE_TTL);
+      }
+    } catch (err) {
+      logger.warn(`Redis set rag knowledge error: ${err.message}`);
+    }
+
+    return knowledge;
+  }
+
+  /**
+   * Create chatbot knowledge (supports JSON body or .txt/.md file upload) & emit webhook event
+   */
+  static async createKnowledge(data, file = null, adminId = null) {
+    let contentText = data.content || '';
+    let sourceType = 'manual';
+    let sourceFilename = null;
+
+    if (file?.buffer) {
+      contentText = file.buffer.toString('utf-8').trim();
+      sourceType = 'file_upload';
+      sourceFilename = file.originalname || 'knowledge.txt';
+    }
+
+    if (!contentText || contentText.length < 5) {
+      throw new AppError(
+        'Knowledge content is required (provide `content` text or upload a .txt/.md file with at least 5 characters)',
+        HttpStatus.UNPROCESSABLE_ENTITY
+      );
+    }
+
+    const created = await RagRepository.create({
+      title: data.title,
+      category: data.category || 'Umum',
+      content: contentText,
+      tags: JSON.stringify(Array.isArray(data.tags) ? data.tags : []),
+      source_type: sourceType,
+      source_filename: sourceFilename,
+      is_active: data.is_active ?? true,
+      created_by: adminId,
+      updated_by: adminId,
+    });
+
+    const webhook = await this.dispatchKnowledgeWebhook({
+      event: 'knowledge.created',
+      knowledgeId: created.id,
+      updatedAt: created.updated_at,
+    });
+
+    return {
+      ...created,
+      sync_event: webhook.payload,
+    };
+  }
+
+  /**
+   * Update chatbot knowledge by ID & emit webhook event
+   */
+  static async updateKnowledge(id, updateData, file = null, adminId = null) {
+    const existing = await RagRepository.findById(id);
+    if (!existing) {
+      throw new AppError('Knowledge not found', HttpStatus.NOT_FOUND);
+    }
+
+    const payload = {
+      ...updateData,
+      updated_by: adminId || existing.updated_by,
+    };
+
+    if (Array.isArray(updateData.tags)) {
+      payload.tags = JSON.stringify(updateData.tags);
+    }
+
+    if (file?.buffer) {
+      const fileText = file.buffer.toString('utf-8').trim();
+      if (fileText.length < 5) {
+        throw new AppError(
+          'Uploaded knowledge file content must be at least 5 characters',
+          HttpStatus.UNPROCESSABLE_ENTITY
+        );
+      }
+      payload.content = fileText;
+      payload.source_type = 'file_upload';
+      payload.source_filename = file.originalname || existing.source_filename;
+    }
+
+    const updated = await RagRepository.update(id, payload);
+    await this.invalidateCache(id);
+
+    const webhook = await this.dispatchKnowledgeWebhook({
+      event: 'knowledge.updated',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
+    return {
+      ...updated,
+      sync_event: webhook.payload,
+    };
+  }
+
+  /**
+   * Delete chatbot knowledge by ID & emit webhook event
+   */
+  static async deleteKnowledge(id) {
+    const existing = await RagRepository.findById(id);
+    if (!existing) {
+      throw new AppError('Knowledge not found', HttpStatus.NOT_FOUND);
+    }
+
+    await RagRepository.delete(id);
+    await this.invalidateCache(id);
+
+    const webhook = await this.dispatchKnowledgeWebhook({
+      event: 'knowledge.deleted',
+      knowledgeId: id,
+      updatedAt: new Date().toISOString(),
+    });
+
+    return {
+      deleted_id: id,
+      sync_event: webhook.payload,
+    };
+  }
+
+  static async invalidateCache(id) {
+    try {
+      if (redis.status === 'ready') {
+        await redis.del(`${CACHE_KEY_PREFIX}${id}`);
+      }
+    } catch (err) {
+      logger.warn(`Redis del rag knowledge error: ${err.message}`);
+    }
+  }
+}
