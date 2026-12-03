@@ -4,7 +4,11 @@ description: |-
 
   Mengambil detail satu dokumen `chatbot_knowledge` berdasarkan UUID (Redis Cache-Aside). Biasa dipanggil layanan AI setelah menerima event webhook berisi `knowledge_id`.
 
-  - **Akses**: Publik / Layanan AI Chatbot
+  - **Akses**: Layanan AI Chatbot (**Wajib** header `x-rag-webhook-secret: {{RAG_WEBHOOK_SECRET}}`)
 url: "{{LOCAL_BILIK}}api/v1/rag/knowledge/{{ID_KNOWLEDGE}}"
 method: GET
+headers:
+  - key: x-rag-webhook-secret
+    value: "{{RAG_WEBHOOK_SECRET}}"
+    description: "Secret dari .env (RAG_WEBHOOK_SECRET)"
 order: 3000

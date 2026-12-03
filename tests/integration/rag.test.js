@@ -82,7 +82,17 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
     vi.restoreAllMocks();
   });
 
-  describe('GET /api/v1/rag/documents (Public / AI Service Feed)', () => {
+  describe('GET /api/v1/rag/documents (AI Service Feed - RAG_WEBHOOK_SECRET)', () => {
+    it('should return 401 when x-rag-webhook-secret header is missing or invalid', async () => {
+      const resMissing = await request(app).get('/api/v1/rag/documents');
+      expect(resMissing.status).toBe(401);
+
+      const resInvalid = await request(app)
+        .get('/api/v1/rag/documents')
+        .set('x-rag-webhook-secret', 'wrong-secret');
+      expect(resInvalid.status).toBe(401);
+    });
+
     it('should return clean aggregated documents and strip HTML from articles', async () => {
       RagRepository.getRagSourcesData.mockResolvedValueOnce({
         siteSettings: [
@@ -134,7 +144,9 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
         ],
       });
 
-      const res = await request(app).get('/api/v1/rag/documents');
+      const res = await request(app)
+        .get('/api/v1/rag/documents')
+        .set('x-rag-webhook-secret', 'test-rag-webhook-secret');
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);

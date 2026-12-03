@@ -5,7 +5,7 @@ description: |-
   Modul **Retrieval-Augmented Generation (RAG) Feed** dan manajemen **Knowledge Base Tambahan (`chatbot_knowledge`)** untuk AI Chatbot **Bilik Kucing**.
 
   ## Hak Akses & Fitur
-  - **Publik / Layanan AI (`GET /rag/documents` & `GET /rag/knowledge/:id`)**:
+  - **Layanan AI Chatbot (`GET /rag/documents` & `GET /rag/knowledge/:id`) — Wajib Header `x-rag-webhook-secret: {{RAG_WEBHOOK_SECRET}}`**:
     - Mengagregasi dokumen teks bersih siap *chunking & embedding* dari `site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles` (`Published`).
     - Mendukung `?sources=...` dan `?updated_after=...` untuk sinkronisasi inkremental.
   - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
