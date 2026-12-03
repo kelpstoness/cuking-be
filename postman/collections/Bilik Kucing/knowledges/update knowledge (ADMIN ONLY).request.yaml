@@ -17,7 +17,7 @@ body:
     - key: category
       type: text
       value: "Operasional"
-      description: "Pilihan: Umum | FAQ | Aturan Kafe | Panduan Adopsi | Event | Operasional"
+      description: "Pilihan: FAQ & Umum | Aturan Kafe | Panduan Adopsi | Event | Operasional"
     - key: content
       type: text
       value: "Bilik Kucing buka Selasa - Minggu pukul 10.00 - 21.00 WIB. Hari Senin tutup untuk sterilisasi."

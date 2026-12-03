@@ -6,7 +6,7 @@ description: |-
 
   - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
   - **Webhook Otomatis**: Mengirim `POST` event `knowledge.created` ke `RAG_WEBHOOK_URL` dengan `x-rag-webhook-secret` & `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.
-  - **Enum `category`**: `Umum` | `FAQ` | `Aturan Kafe` | `Panduan Adopsi` | `Event` | `Operasional`
+  - **Enum `category`**: `FAQ & Umum` | `Aturan Kafe` | `Panduan Adopsi` | `Event` | `Operasional`
   - **Enum `is_active`**: `true` | `false`
 url: "{{LOCAL_BILIK}}api/v1/rag/knowledge"
 method: POST
@@ -19,7 +19,7 @@ body:
     - key: category
       type: text
       value: "Operasional"
-      description: "Pilihan: Umum | FAQ | Aturan Kafe | Panduan Adopsi | Event | Operasional"
+      description: "Pilihan: FAQ & Umum | Aturan Kafe | Panduan Adopsi | Event | Operasional"
     - key: content
       type: text
       value: "Bilik Kucing buka Selasa sampai Minggu pukul 10.00 - 21.00 WIB. Setiap hari Senin tutup untuk sterilisasi dan perawatan rutin area Catroom."

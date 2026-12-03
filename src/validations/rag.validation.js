@@ -32,19 +32,21 @@ const tagsArrayField = z.preprocess((val) => {
   return val;
 }, z.array(z.string()));
 
+export const RAG_KNOWLEDGE_CATEGORIES = [
+  'FAQ & Umum',
+  'Aturan Kafe',
+  'Panduan Adopsi',
+  'Event',
+  'Operasional',
+];
+
 export const createKnowledgeSchema = z.object({
   title: z
     .string({ required_error: 'Knowledge title is required' })
     .trim()
     .min(2, 'Knowledge title must be at least 2 characters')
     .max(200, 'Knowledge title must be at most 200 characters'),
-  category: z
-    .string()
-    .trim()
-    .min(2, 'Category must be at least 2 characters')
-    .max(50, 'Category must be at most 50 characters')
-    .optional()
-    .default('Umum'),
+  category: z.enum(RAG_KNOWLEDGE_CATEGORIES).optional().default('FAQ & Umum'),
   content: z
     .string()
     .trim()
@@ -61,12 +63,7 @@ export const updateKnowledgeSchema = z.object({
     .min(2, 'Knowledge title must be at least 2 characters')
     .max(200, 'Knowledge title must be at most 200 characters')
     .optional(),
-  category: z
-    .string()
-    .trim()
-    .min(2, 'Category must be at least 2 characters')
-    .max(50, 'Category must be at most 50 characters')
-    .optional(),
+  category: z.enum(RAG_KNOWLEDGE_CATEGORIES).optional(),
   content: z
     .string()
     .trim()

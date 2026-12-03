@@ -17,7 +17,7 @@ queryParams:
   - key: category
     value: "Aturan Kafe"
     disabled: true
-    description: "Pilihan: Umum | FAQ | Aturan Kafe | Panduan Adopsi | Event | Operasional"
+    description: "Pilihan: FAQ & Umum | Aturan Kafe | Panduan Adopsi | Event | Operasional"
   - key: is_active
     value: "true"
     disabled: true

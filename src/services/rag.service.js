@@ -347,7 +347,7 @@ export class RagService {
 
     const created = await RagRepository.create({
       title: data.title,
-      category: data.category || 'Umum',
+      category: data.category || 'FAQ & Umum',
       content: contentText,
       tags: JSON.stringify(Array.isArray(data.tags) ? data.tags : []),
       source_type: sourceType,
