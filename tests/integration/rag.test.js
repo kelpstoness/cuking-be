@@ -246,7 +246,7 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
       RagRepository.update.mockResolvedValueOnce({
         id: sampleKnowledgeId,
         title: 'Updated Title',
-        category: 'FAQ',
+        category: 'FAQ & Umum',
         content: 'Konten terbaru untuk RAG.',
         updated_at: '2026-11-30T11:00:00.000Z',
       });
@@ -254,7 +254,7 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
       const res = await request(app)
         .put(`/api/v1/rag/knowledge/${sampleKnowledgeId}`)
         .set('Authorization', `Bearer ${adminToken}`)
-        .send({ title: 'Updated Title', category: 'FAQ' });
+        .send({ title: 'Updated Title', category: 'FAQ & Umum' });
 
       expect(res.status).toBe(200);
       expect(res.body.data.sync_event.event).toBe('knowledge.updated');
