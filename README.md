@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**14 test suites / 101 tests**)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**14 test suites / 102 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -458,8 +458,8 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`DELETE /api/v1/feedbacks/:id`** *(Admin only)* — Hapus ulasan.
 
 ### 11. Chatbot AI RAG & Knowledge Base (`/api/v1/rag`)
-- **`GET /api/v1/rag/documents?sources=&updated_after=`** *(Public / AI Service)* — Feed dokumen teks bersih siap *chunking & embedding* dari `site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles`.
-- **`GET /api/v1/rag/knowledge/:id`** *(Public / AI Service)* — Detail satu dokumen `chatbot_knowledge` berdasarkan UUID (*Redis Cache-Aside*).
+- **`GET /api/v1/rag/documents?sources=&updated_after=`** *(AI Service — Header `x-rag-webhook-secret: <RAG_WEBHOOK_SECRET>`)* — Feed dokumen teks bersih siap *chunking & embedding* dari `site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles`.
+- **`GET /api/v1/rag/knowledge/:id`** *(AI Service — Header `x-rag-webhook-secret: <RAG_WEBHOOK_SECRET>`)* — Detail satu dokumen `chatbot_knowledge` berdasarkan UUID (*Redis Cache-Aside*).
 - **`GET /api/v1/rag/knowledge?page=1&limit=10&category=&is_active=&search=`** *(Admin only)* — Daftar knowledge base tambahan milik Admin.
 - **`POST /api/v1/rag/knowledge`** *(Admin only — JSON atau `form-data` upload `.txt`/`.md` key `file`)* — Tambah knowledge baru & kirim webhook `knowledge.created` ke `RAG_WEBHOOK_URL` (`x-rag-webhook-secret: <RAG_WEBHOOK_SECRET>` & `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`).
 - **`PUT /api/v1/rag/knowledge/:id`** *(Admin only)* — Update knowledge & kirim webhook `knowledge.updated`.

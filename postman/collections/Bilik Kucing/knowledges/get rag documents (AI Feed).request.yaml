@@ -4,12 +4,16 @@ description: |-
 
   Mengembalikan gabungan dokumen teks bersih siap *chunking & embedding* dari seluruh sumber aktif kafe (`site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles`).
 
-  - **Akses**: Publik / Layanan AI Chatbot
+  - **Akses**: Layanan AI Chatbot (**Wajib** header `x-rag-webhook-secret: {{RAG_WEBHOOK_SECRET}}`)
   - **Query Params Opsional**:
     - `sources`: filter sumber dipisahkan koma (`site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, `articles`)
     - `updated_after`: filter dokumen yang diperbarui sejak timestamp ISO tertentu (untuk incremental re-indexing)
 url: "{{LOCAL_BILIK}}api/v1/rag/documents"
 method: GET
+headers:
+  - key: x-rag-webhook-secret
+    value: "{{RAG_WEBHOOK_SECRET}}"
+    description: "Secret dari .env (RAG_WEBHOOK_SECRET)"
 queryParams:
   - key: sources
     value: "chatbot_knowledge,menus,promos"

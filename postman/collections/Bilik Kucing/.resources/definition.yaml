@@ -19,6 +19,7 @@ description: |-
   - `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-0001`) untuk cek status publik
   - `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`
   - `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`
+  - `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)
 
   ## Akun Seeder Default (`password123`)
   - **Admin**: `admin@catcafe.com` (`is_email_verified: true`)
@@ -39,3 +40,4 @@ variables:
   CODE_RESERVATION: ""
   ID_FEEDBACK: ""
   ID_KNOWLEDGE: ""
+  RAG_WEBHOOK_SECRET: ""

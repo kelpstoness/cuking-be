@@ -13,7 +13,6 @@ queryParams:
     value: xlsx
     description: "Pilihan: xlsx | csv"
     disabled: false
-    description: xlsx, csv
 auth:
   type: bearer
   credentials:

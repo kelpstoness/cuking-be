@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { AuthService } from '../services/auth.service.js';
@@ -98,4 +99,36 @@ export const authorize = (...roles) => {
 
     next();
   };
+};
+
+/**
+ * Verify shared RAG secret header (`x-rag-webhook-secret`) for AI Chatbot service endpoints
+ */
+export const verifyRagSecret = (req, res, next) => {
+  const expectedSecret = env.RAG?.WEBHOOK_SECRET;
+  if (!expectedSecret) {
+    return next(
+      new AppError(
+        'RAG_WEBHOOK_SECRET is not configured on the server',
+        HttpStatus.SERVICE_UNAVAILABLE
+      )
+    );
+  }
+
+  const providedSecret = req.headers['x-rag-webhook-secret'];
+  if (!providedSecret || typeof providedSecret !== 'string') {
+    return next(new AppError('Missing or invalid RAG webhook secret', HttpStatus.UNAUTHORIZED));
+  }
+
+  const providedBuf = Buffer.from(providedSecret, 'utf-8');
+  const expectedBuf = Buffer.from(expectedSecret, 'utf-8');
+
+  if (
+    providedBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(providedBuf, expectedBuf)
+  ) {
+    return next(new AppError('Missing or invalid RAG webhook secret', HttpStatus.UNAUTHORIZED));
+  }
+
+  return next();
 };
