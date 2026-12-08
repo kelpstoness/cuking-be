@@ -41,3 +41,5 @@ variables:
   ID_FEEDBACK: ""
   ID_KNOWLEDGE: ""
   RAG_WEBHOOK_SECRET: ""
+  ID_CAT: ""
+  CODE_CAT: ""
