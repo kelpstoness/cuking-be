@@ -101,34 +101,50 @@ export const authorize = (...roles) => {
   };
 };
 
+const createWebhookSecretVerifier =
+  ({ getExpectedSecret, envName, label, headerNames }) =>
+  (req, res, next) => {
+    const expectedSecret = getExpectedSecret();
+    if (!expectedSecret) {
+      return next(
+        new AppError(`${envName} is not configured on the server`, HttpStatus.SERVICE_UNAVAILABLE)
+      );
+    }
+
+    const providedSecret = headerNames.map((h) => req.headers[h]).find(Boolean);
+    if (!providedSecret || typeof providedSecret !== 'string') {
+      return next(new AppError(`Missing or invalid ${label} webhook secret`, HttpStatus.UNAUTHORIZED));
+    }
+
+    const providedBuf = Buffer.from(providedSecret, 'utf-8');
+    const expectedBuf = Buffer.from(expectedSecret, 'utf-8');
+
+    if (
+      providedBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(providedBuf, expectedBuf)
+    ) {
+      return next(new AppError(`Missing or invalid ${label} webhook secret`, HttpStatus.UNAUTHORIZED));
+    }
+
+    return next();
+  };
+
 /**
  * Verify shared RAG secret header (`x-rag-webhook-secret`) for AI Chatbot service endpoints
  */
-export const verifyRagSecret = (req, res, next) => {
-  const expectedSecret = env.RAG?.WEBHOOK_SECRET;
-  if (!expectedSecret) {
-    return next(
-      new AppError(
-        'RAG_WEBHOOK_SECRET is not configured on the server',
-        HttpStatus.SERVICE_UNAVAILABLE
-      )
-    );
-  }
+export const verifyRagSecret = createWebhookSecretVerifier({
+  getExpectedSecret: () => env.RAG?.WEBHOOK_SECRET,
+  envName: 'RAG_WEBHOOK_SECRET',
+  label: 'RAG',
+  headerNames: ['x-rag-webhook-secret'],
+});
 
-  const providedSecret = req.headers['x-rag-webhook-secret'];
-  if (!providedSecret || typeof providedSecret !== 'string') {
-    return next(new AppError('Missing or invalid RAG webhook secret', HttpStatus.UNAUTHORIZED));
-  }
-
-  const providedBuf = Buffer.from(providedSecret, 'utf-8');
-  const expectedBuf = Buffer.from(expectedSecret, 'utf-8');
-
-  if (
-    providedBuf.length !== expectedBuf.length ||
-    !crypto.timingSafeEqual(providedBuf, expectedBuf)
-  ) {
-    return next(new AppError('Missing or invalid RAG webhook secret', HttpStatus.UNAUTHORIZED));
-  }
-
-  return next();
-};
+/**
+ * Verify shared AI Recommendation Model secret header (`x-ai-webhook-secret`)
+ */
+export const verifyAiModelSecret = createWebhookSecretVerifier({
+  getExpectedSecret: () => env.AI_MODEL?.WEBHOOK_SECRET,
+  envName: 'AI_WEBHOOK_SECRET',
+  label: 'AI',
+  headerNames: ['x-ai-webhook-secret'],
+});

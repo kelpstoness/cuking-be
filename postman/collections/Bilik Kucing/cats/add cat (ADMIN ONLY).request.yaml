@@ -1,0 +1,129 @@
+$kind: http-request
+description: |-
+  # Tambah Kucing (`POST /api/v1/cats`)
+
+  Menambahkan profil kucing baru (23 kolom sinkron Data Dictionary DS) + upload **1-5 foto** (`photos`) ke Cloudinary.
+
+  - **Akses**: **Admin Only**
+  - **Auto-Generate**: `cat_code` (otomatis `BK00X` jika dikosongkan) dan `age_category` (dihitung otomatis dari `birth_year` bila dikosongkan).
+  - **Prototype Sync**: Memicu webhook event `cat.created` ke `AI_CAT_WEBHOOK_URL` (non-fatal jika kosong/offline).
+url: "{{LOCAL_BILIK}}api/v1/cats"
+method: POST
+body:
+  type: formdata
+  content:
+    - key: cat_code
+      type: text
+      value: ""
+      disabled: true
+      description: "Opsional (format BK001). Kosongkan untuk auto-generate"
+    - key: shelter_id
+      type: text
+      value: "{{ID_SHELTER}}"
+      disabled: true
+      description: "Opsional: UUID mitra shelter"
+    - key: name
+      type: text
+      value: "Mochi"
+    - key: birth_year
+      type: text
+      value: "2024"
+    - key: age_category
+      type: text
+      value: "Remaja"
+      disabled: true
+      description: "Opsional (auto-hitung dari birth_year). Pilihan: Kitten | Remaja | Dewasa"
+    - key: gender
+      type: text
+      value: "Betina"
+      description: "Pilihan: Jantan | Betina"
+    - key: weight_kg
+      type: text
+      value: "3.2"
+    - key: scratching_score
+      type: text
+      value: "1"
+      description: "Rentang: 0 - 5"
+    - key: story
+      type: text
+      value: "Mochi adalah kucing manis berbulu lembut yang sangat suka dibelai dan bermain bola bulu."
+    - key: care_needs
+      type: text
+      value: "Vaksin rutin; Grooming bulanan; Makanan khusus bulu"
+    - key: status
+      type: text
+      value: "Tersedia"
+      description: "Pilihan: Tersedia | Dalam proses | Diadopsi | Tidak Tersedia"
+    - key: req_housing
+      type: text
+      value: "Rumah tapak; Apartemen"
+      description: "Multi-label (;): Rumah tapak | Apartemen"
+    - key: req_care_area
+      type: text
+      value: "Indoor"
+      description: "Multi-label (;): Indoor | Semi-Outdoor | Outdoor"
+    - key: compatible_with_cats
+      type: text
+      value: "Ya"
+      description: "Pilihan: Ya | Tidak"
+    - key: requires_cat_companion
+      type: text
+      value: "Tidak"
+      description: "Pilihan: Ya | Tidak"
+    - key: compatible_with_kids
+      type: text
+      value: "Ya"
+      description: "Pilihan: Ya | Tidak"
+    - key: biting_score
+      type: text
+      value: "0"
+      description: "Rentang: 0 - 5"
+    - key: req_experience
+      type: text
+      value: "Pemula"
+      description: "Pilihan: Pemula | Berpengalaman"
+    - key: friendliness_score
+      type: text
+      value: "5"
+      description: "Rentang: 1 - 5"
+    - key: energy_level
+      type: text
+      value: "Tinggi"
+      description: "Pilihan: Rendah | Tinggi"
+    - key: needs_regular_play
+      type: text
+      value: "Ya"
+      description: "Pilihan: Ya | Tidak"
+    - key: deceased_date
+      type: text
+      value: ""
+      disabled: true
+      description: "Opsional format YYYY-MM-DD (YEAR >= birth_year)"
+    - key: is_in_cafe
+      type: text
+      value: "Ya"
+      description: "Pilihan: Ya | Tidak"
+    - key: photos
+      type: file
+      src: ""
+      description: "Upload 1-5 file foto kucing (JPEG/PNG/WebP/GIF, maks 5MB/file)"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const cat = pm.response.json()?.data;
+          if (cat?.id) {
+              pm.collectionVariables.set("ID_CAT", cat.id);
+              pm.environment.set("ID_CAT", cat.id);
+          }
+          if (cat?.cat_code) {
+              pm.collectionVariables.set("CODE_CAT", cat.cat_code);
+              pm.environment.set("CODE_CAT", cat.cat_code);
+          }
+      }
+    language: text/javascript
+order: 3000

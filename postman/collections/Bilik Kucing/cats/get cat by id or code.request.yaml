@@ -1,0 +1,26 @@
+$kind: http-request
+description: |-
+  # Detail Kucing (`GET /api/v1/cats/:idOrCode`)
+
+  Mengambil detail lengkap profil kucing beserta informasi `shelter` dan galeri `photos` (*Redis Cache-Aside*).
+
+  - **Akses**: Publik
+  - **Parameter Path**: Mendukung **UUID** (`{{ID_CAT}}`) maupun **`cat_code`** (`BK001`, `{{CODE_CAT}}`)
+url: "{{LOCAL_BILIK}}api/v1/cats/{{CODE_CAT}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const cat = pm.response.json()?.data;
+          if (cat?.id) {
+              pm.collectionVariables.set("ID_CAT", cat.id);
+              pm.environment.set("ID_CAT", cat.id);
+          }
+          if (cat?.cat_code) {
+              pm.collectionVariables.set("CODE_CAT", cat.cat_code);
+              pm.environment.set("CODE_CAT", cat.cat_code);
+          }
+      }
+    language: text/javascript
+order: 2000

@@ -1,0 +1,40 @@
+$kind: http-request
+description: |-
+  # Update Profil Kucing (`PUT /api/v1/cats/:id`)
+
+  Memperbarui data profil kucing dan (opsional) mengganti list foto di `cat_photos`.
+
+  - **Akses**: **Admin Only**
+  - **Prototype Sync**: Mengirim event `cat.updated` (atau `cat.status_changed` jika `status` berubah) ke `AI_CAT_WEBHOOK_URL`.
+url: "{{LOCAL_BILIK}}api/v1/cats/{{ID_CAT}}"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: name
+      type: text
+      value: "Mochi Updated"
+    - key: weight_kg
+      type: text
+      value: "3.4"
+    - key: friendliness_score
+      type: text
+      value: "5"
+      description: "Rentang: 1 - 5"
+    - key: energy_level
+      type: text
+      value: "Tinggi"
+      description: "Pilihan: Rendah | Tinggi"
+    - key: care_needs
+      type: text
+      value: "Vaksin rutin; Grooming bulanan; Vitamin bulu"
+    - key: photos
+      type: file
+      src: ""
+      disabled: true
+      description: "Centang untuk mengganti foto kucing (1-5 file, maks 5MB/file)"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

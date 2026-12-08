@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**14 test suites / 102 tests**)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**16 test suites / 120 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -65,28 +65,34 @@ BE/
 │   │   ├── 20261124000005_create_site_settings_table.js
 │   │   ├── 20261124000006_create_reservations_table.js
 │   │   ├── 20261124000007_create_feedbacks_table.js
-│   │   └── 20261130000001_create_chatbot_knowledge_table.js
+│   │   ├── 20261130000001_create_chatbot_knowledge_table.js
+│   │   ├── 20261203000001_merge_faq_umum_category_in_chatbot_knowledge.js
+│   │   ├── 20261208000001_create_cats_table.js
+│   │   └── 20261208000002_create_cat_photos_table.js
 │   └── seeds/
 │       ├── 01_seed_users.js                  # Data awal user & admin Bilik Kucing
 │       ├── 02_seed_shelters.js               # Data awal mitra shelter
 │       ├── 03_seed_cms.js                    # Data awal menus, promos, articles, site_settings
 │       ├── 04_seed_reservations_feedbacks.js # Data awal reservasi meja & ulasan sentimen
-│       └── 05_seed_chatbot_knowledge.js      # Data awal knowledge base tambahan Chatbot AI
+│       ├── 05_seed_chatbot_knowledge.js      # Data awal knowledge base tambahan Chatbot AI
+│       └── 06_seed_cats.js                   # Data awal katalog kucing & galeri cat_photos
 ├── postman/                    # Koleksi Postman Lokal (Git-synced YAML)
 │   └── collections/Bilik Kucing/
 │       ├── Auth/
 │       ├── user/
 │       ├── shelters/
+│       ├── cats/
 │       ├── menus/
 │       ├── promos/
 │       ├── articles/
 │       ├── site_settings/
 │       ├── reservations/
 │       ├── feedbacks/
-│       └── knowledge/
+│       └── knowledges/
 ├── tests/                      # Automated Testing Suite (Vitest + Supertest)
 │   ├── integration/
 │   │   ├── auth.test.js                # Auth, OTP, Refresh, RBAC & Avatar
+│   │   ├── cat.test.js                 # Cat Catalog & AI Prototype Feed
 │   │   ├── cms.test.js                 # Menus, Promos, Articles & Site Settings
 │   │   ├── health.test.js              # Health & 404
 │   │   ├── rag.test.js                 # RAG Documents Feed & Chatbot Knowledge + Webhook
@@ -96,6 +102,7 @@ BE/
 │       ├── apiResponse.test.js
 │       ├── appError.test.js
 │       ├── auth.service.test.js
+│       ├── cat.service.test.js
 │       ├── cms.service.test.js
 │       ├── otpEmail.template.test.js
 │       ├── shelter.service.test.js
@@ -251,6 +258,11 @@ RATE_LIMIT_AUTH_MAX=10
 RAG_WEBHOOK_URL=
 RAG_WEBHOOK_SECRET=
 CHATBOT_INBOUND_TOKEN=
+
+# AI Recommendation Model Sync Configuration (Prototype)
+AI_CAT_WEBHOOK_URL=
+AI_WEBHOOK_SECRET=
+AI_MODEL_INBOUND_TOKEN=
 ```
 
 > **Catatan Mode Dev (SMTP)**: Jika `SMTP_USER` dan `SMTP_PASS` dikosongkan saat development lokal, pengiriman email tidak akan error melainkan otomatis mencetak kode OTP 6 digit di terminal server (`[DEV MAILER] ... >>> 123456 <<<`).
@@ -465,6 +477,16 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`PUT /api/v1/rag/knowledge/:id`** *(Admin only)* — Update knowledge & kirim webhook `knowledge.updated`.
 - **`DELETE /api/v1/rag/knowledge/:id`** *(Admin only)* — Hapus knowledge & kirim webhook `knowledge.deleted`.
 
+### 12. Cat Catalog & AI Prototype Feed (`/api/v1/cats`) — Public Read, Admin CRUD & AI Sync
+- **`GET /api/v1/cats?page=1&limit=12&status=&age_category=&gender=&is_in_cafe=&energy_level=&shelter_id=&include_deceased=&search=`** *(Public)* — Daftar katalog kucing (23 kolom sinkron Data Dictionary DS + galeri `cat_photos`).
+- **`GET /api/v1/cats/:idOrCode`** *(Public)* — Detail kucing berdasarkan **UUID** maupun **`cat_code`** (`BK001`, dst.) dengan *Redis Cache-Aside*.
+- **`POST /api/v1/cats`** *(Admin only — `form-data` key `photos`/`photo` atau JSON)* — Tambah kucing baru + upload 1–5 foto Cloudinary (`cat_code` & `age_category` auto-generate jika kosong) & memicu prototype webhook `cat.created`.
+- **`PUT /api/v1/cats/:id`** *(Admin only — `form-data` atau JSON)* — Update profil kucing & kirim prototype webhook `cat.updated` / `cat.status_changed`.
+- **`PATCH /api/v1/cats/:id/status`** *(Admin only)* — Update cepat `status` (`Tersedia`, `Dalam proses`, `Diadopsi`, `Tidak Tersedia`), `is_in_cafe`, dan `deceased_date`.
+- **`PUT /api/v1/cats/:id/photos`** *(Admin only — `form-data` key `photos`/`photo`)* — Ganti galeri foto kucing di Cloudinary.
+- **`DELETE /api/v1/cats/:id`** *(Admin only)* — Hapus kucing beserta `cat_photos`, bersihkan Cloudinary & Redis cache, dan kirim prototype webhook `cat.deleted`.
+- **`GET /api/v1/cats/ai-feed?status=&updated_after=&include_deceased=`** & **`GET /api/v1/cats/ai-feed/:idOrCode`** *(Prototype Model Rekomendasi AI — Header `x-ai-webhook-secret: <AI_WEBHOOK_SECRET>`)* — Feed data bersih 23 kolom Data Dictionary untuk sinkronisasi model rekomendasi AI.
+
 ---
 
 ## 📦 Standar Response API
@@ -518,7 +540,7 @@ Buka tab **Environments** di Postman, buat environment baru (misal: `variables`)
 | `CUKING_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi Access Token saat login sebagai `user` |
 | `CUKING_ADMIN` | `secret` | *(kosongkan)* | Otomatis terisi Access Token saat login sebagai `admin` |
 | `REFRESH_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi dari `HttpOnly` cookie `refresh_token` |
-| `ID_USER` / `ID_SHELTER` / `ID_MENU` / `ID_PROMO` / `ID_ARTICLE` / `SLUG_ARTICLE` / `ID_RESERVATION` / `CODE_RESERVATION` / `ID_FEEDBACK` / `ID_KNOWLEDGE` | `default` | *(kosongkan)* | Otomatis terisi dari Post-response script masing-masing folder |
+| `ID_USER` / `ID_SHELTER` / `ID_CAT` / `CODE_CAT` / `ID_MENU` / `ID_PROMO` / `ID_ARTICLE` / `SLUG_ARTICLE` / `ID_RESERVATION` / `CODE_RESERVATION` / `ID_FEEDBACK` / `ID_KNOWLEDGE` | `default` | *(kosongkan)* | Otomatis terisi dari Post-response script masing-masing folder |
 
 > **Catatan Sinkronisasi Koleksi Postman**: Seluruh koleksi & definisi request sudah tersimpan di folder [`postman/collections/Bilik Kucing/`](postman/collections/Bilik%20Kucing/) (format YAML) dan seluruh request yang mendukung upload gambar sudah dikonfigurasi menggunakan `form-data`. Anggota tim cukup `git pull` lalu buka folder repository ini di Postman (*Open Local Folder / Connect Git Repository*).
 

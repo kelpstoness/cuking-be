@@ -1,0 +1,41 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/cats/{{CODE_CAT}}"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Cat retrieved successfully",
+        "data": {
+          "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
+          "cat_code": "BK001",
+          "name": "Petsy",
+          "photo_url": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba",
+          "birth_year": 2023,
+          "age_category": "Dewasa",
+          "gender": "Betina",
+          "weight_kg": 3.5,
+          "status": "Tersedia",
+          "shelter": {
+            "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+            "name": "Rumah Singgah Kucing Bandung",
+            "contact_info": "0812-2233-4455"
+          },
+          "photos": [
+            {
+              "id": "a1b2c3d4-1111-4444-8888-1234567890ab",
+              "photo_url": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba",
+              "is_primary": true,
+              "display_order": 1
+            }
+          ]
+        }
+      }
+order: 1000

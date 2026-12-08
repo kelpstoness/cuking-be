@@ -1,0 +1,21 @@
+$kind: http-request
+description: |-
+  # Ganti Galeri Foto Kucing (`PUT /api/v1/cats/:id/photos`)
+
+  Mengupload **1-5 foto kucing baru** ke Cloudinary, mengganti seluruh `cat_photos`, dan menghapus foto lama secara otomatis.
+
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/cats/{{ID_CAT}}/photos"
+method: PUT
+body:
+  type: formdata
+  content:
+    - key: photos
+      type: file
+      src: ""
+      description: "Upload 1-5 file foto kucing (JPEG/PNG/WebP/GIF, maks 5MB/file)"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 6000

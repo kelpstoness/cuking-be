@@ -1,0 +1,27 @@
+$kind: http-request
+description: |-
+  # Cats AI Recommendation Model Feed (`GET /api/v1/cats/ai-feed`) [Prototype]
+
+  Endpoint tarik data bersih **23 kolom Data Dictionary** untuk layanan **Model Rekomendasi AI**.
+
+  - **Akses**: Layanan Model Rekomendasi AI (**Wajib** header `x-ai-webhook-secret: {{AI_WEBHOOK_SECRET}}`)
+  - **Query Params Opsional**: `status=Tersedia`, `updated_after`, `include_deceased=false`
+url: "{{LOCAL_BILIK}}api/v1/cats/ai-feed?status=Tersedia"
+method: GET
+headers:
+  - key: x-ai-webhook-secret
+    value: "{{AI_WEBHOOK_SECRET}}"
+    description: "Secret dari .env (AI_WEBHOOK_SECRET)"
+queryParams:
+  - key: status
+    value: "Tersedia"
+    description: "Pre-filter DS: hanya 'Tersedia' yang ditarik ke model AI"
+  - key: updated_after
+    value: "2026-12-01T00:00:00Z"
+    disabled: true
+    description: "ISO timestamp untuk incremental sync"
+  - key: include_deceased
+    value: "false"
+    disabled: true
+    description: "Pilihan: true | false"
+order: 8000

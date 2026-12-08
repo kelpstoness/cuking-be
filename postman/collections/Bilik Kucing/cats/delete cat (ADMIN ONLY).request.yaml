@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Hapus Kucing (`DELETE /api/v1/cats/:id`)
+
+  Menghapus data kucing (`cat_photos` ikut terhapus cascade), membersihkan foto dari Cloudinary, menginvalidasi cache Redis, dan mengirim event `cat.deleted` (prototype).
+
+  - **Akses**: **Admin Only**
+url: "{{LOCAL_BILIK}}api/v1/cats/{{ID_CAT}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 7000
