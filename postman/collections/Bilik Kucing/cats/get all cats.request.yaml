@@ -1,0 +1,64 @@
+$kind: http-request
+description: |-
+  # Daftar Katalog Kucing (`GET /api/v1/cats`)
+
+  Mengambil daftar kucing Bilik Kucing berhalaman beserta relasi `shelter_name` dan galeri `photos`.
+
+  - **Akses**: Publik
+  - **Filter Opsional**: `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, `search`
+url: "{{LOCAL_BILIK}}api/v1/cats?page=1&limit=12"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "12"
+  - key: status
+    value: "Tersedia"
+    disabled: true
+    description: "Pilihan: Tersedia | Dalam proses | Diadopsi | Tidak Tersedia"
+  - key: age_category
+    value: "Dewasa"
+    disabled: true
+    description: "Pilihan: Kitten | Remaja | Dewasa"
+  - key: gender
+    value: "Betina"
+    disabled: true
+    description: "Pilihan: Jantan | Betina"
+  - key: is_in_cafe
+    value: "Ya"
+    disabled: true
+    description: "Pilihan: Ya | Tidak"
+  - key: energy_level
+    value: "Tinggi"
+    disabled: true
+    description: "Pilihan: Rendah | Tinggi"
+  - key: shelter_id
+    value: ""
+    disabled: true
+    description: "UUID shelter mitra"
+  - key: include_deceased
+    value: "false"
+    disabled: true
+    description: "Pilihan: true | false (default false menyembunyikan kucing yang sudah meninggal)"
+  - key: search
+    value: ""
+    disabled: true
+    description: "Cari berdasarkan nama atau cat_code (mis. BK001)"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const first = res?.data?.[0];
+          if (first?.id) {
+              pm.collectionVariables.set("ID_CAT", first.id);
+              pm.environment.set("ID_CAT", first.id);
+          }
+          if (first?.cat_code) {
+              pm.collectionVariables.set("CODE_CAT", first.cat_code);
+              pm.environment.set("CODE_CAT", first.cat_code);
+          }
+      }
+    language: text/javascript
+order: 1000

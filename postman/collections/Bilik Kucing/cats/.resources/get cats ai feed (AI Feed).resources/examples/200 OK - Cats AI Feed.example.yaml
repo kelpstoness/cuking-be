@@ -1,0 +1,50 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/cats/ai-feed?status=Tersedia"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Cats AI feed retrieved successfully",
+        "data": {
+          "total_cats": 1,
+          "generated_at": "2026-12-08T12:00:00.000Z",
+          "cats": [
+            {
+              "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
+              "shelter_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+              "cat_code": "BK001",
+              "name": "Petsy",
+              "photo_url": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba",
+              "birth_year": 2023,
+              "age_category": "Dewasa",
+              "gender": "Betina",
+              "weight_kg": 3.5,
+              "scratching_score": 1,
+              "story": "Petsy memiliki karakter ramah.",
+              "care_needs": "Vaksin rutin",
+              "status": "Tersedia",
+              "req_housing": "Rumah tapak; Apartemen",
+              "req_care_area": "Indoor",
+              "compatible_with_cats": "Ya",
+              "requires_cat_companion": "Tidak",
+              "compatible_with_kids": "Ya",
+              "biting_score": 1,
+              "req_experience": "Berpengalaman",
+              "friendliness_score": 4,
+              "energy_level": "Tinggi",
+              "needs_regular_play": "Ya",
+              "deceased_date": null,
+              "is_in_cafe": "Ya"
+            }
+          ]
+        }
+      }
+order: 1000

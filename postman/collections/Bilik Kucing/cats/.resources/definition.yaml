@@ -1,0 +1,21 @@
+$kind: collection
+description: |-
+  # Cat Catalog & AI Model Feed (`/api/v1/cats`)
+
+  Modul katalog kucing adopsi dan kucing penghuni kafe **Bilik Kucing** (sinkron 23 kolom Data Dictionary tim Data Science + galeri `cat_photos`).
+
+  ## Hak Akses & Fitur
+  - **Publik (`GET /cats` & `GET /cats/:idOrCode`)**:
+    - Mendukung pagination (`?page=1&limit=12`), filter `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, dan `search`.
+    - Lookup detail mendukung **UUID** maupun **`cat_code`** (`BK001`, dll.) dengan *Redis Cache-Aside* dan relasi `shelter` + galeri `photos`.
+    - Otomatis menyimpan `{{ID_CAT}}` dan `{{CODE_CAT}}` di variable Postman.
+  - **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:
+    - **`POST /cats`**: Tambah kucing baru + upload 1–5 foto Cloudinary (auto-generate `cat_code` & `age_category` jika kosong).
+    - **`PUT /cats/{{ID_CAT}}`**: Perbarui profil kucing & foto.
+    - **`PATCH /cats/{{ID_CAT}}/status`**: Update cepat `status` (`Tersedia`, `Dalam proses`, `Diadopsi`, `Tidak Tersedia`), `is_in_cafe`, atau `deceased_date`.
+    - **`PUT /cats/{{ID_CAT}}/photos`**: Ganti galeri foto kucing di Cloudinary.
+    - **`DELETE /cats/{{ID_CAT}}`**: Hapus kucing beserta foto di Cloudinary & cache Redis.
+    - Setiap perubahan memicu **Prototype Webhook Event** (`cat.created`, `cat.updated`, `cat.status_changed`, `cat.deleted`) ke `AI_CAT_WEBHOOK_URL` bila dikonfigurasi.
+  - **Model Rekomendasi AI Feed**:
+    - **`GET /cats/ai-feed`**: Tarik daftar data bersih 23 kolom Data Dictionary dengan header `x-ai-webhook-secret: {{AI_WEBHOOK_SECRET}}`.
+order: 5500

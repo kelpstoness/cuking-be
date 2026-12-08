@@ -1,0 +1,25 @@
+$kind: http-request
+description: |-
+  # Update Cepat Status Kucing (`PATCH /api/v1/cats/:id/status`)
+
+  Mengubah status adopsi kucing, penanda `is_in_cafe`, atau `deceased_date`.
+
+  - **Akses**: **Admin Only**
+  - **Otomatis**: Jika `status` diubah ke `Diadopsi` dan `is_in_cafe` tidak diisi, otomatis menjadi `Tidak`.
+  - **Prototype Sync**: Memicu webhook event `cat.status_changed` ke `AI_CAT_WEBHOOK_URL`.
+url: "{{LOCAL_BILIK}}api/v1/cats/{{ID_CAT}}/status"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      // Pilihan status: "Tersedia" | "Dalam proses" | "Diadopsi" | "Tidak Tersedia"
+      "status": "Dalam proses",
+      // Pilihan is_in_cafe (opsional): "Ya" | "Tidak"
+      "is_in_cafe": "Ya"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5000
