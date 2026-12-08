@@ -6,37 +6,41 @@ description: |-
 
   - **Akses**: Publik
   - **Filter Opsional**: `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, `search`
-url: "{{LOCAL_BILIK}}api/v1/cats?page=1&limit=12"
+url: "{{LOCAL_BILIK}}api/v1/cats?page=1&limit=2"
 method: GET
 queryParams:
   - key: page
     value: "1"
+    disabled: false
+    description: ""
   - key: limit
-    value: "12"
+    value: "2"
+    disabled: false
+    description: ""
   - key: status
-    value: "Tersedia"
+    value: Tersedia
     disabled: true
     description: "Pilihan: Tersedia | Dalam proses | Diadopsi | Tidak Tersedia"
   - key: age_category
-    value: "Dewasa"
+    value: Dewasa
     disabled: true
     description: "Pilihan: Kitten | Remaja | Dewasa"
   - key: gender
-    value: "Betina"
+    value: Betina
     disabled: true
     description: "Pilihan: Jantan | Betina"
   - key: is_in_cafe
-    value: "Ya"
+    value: Ya
     disabled: true
     description: "Pilihan: Ya | Tidak"
   - key: energy_level
-    value: "Tinggi"
+    value: Tinggi
     disabled: true
     description: "Pilihan: Rendah | Tinggi"
   - key: shelter_id
     value: ""
     disabled: true
-    description: "UUID shelter mitra"
+    description: UUID shelter mitra
   - key: include_deceased
     value: "false"
     disabled: true
@@ -44,7 +48,7 @@ queryParams:
   - key: search
     value: ""
     disabled: true
-    description: "Cari berdasarkan nama atau cat_code (mis. BK001)"
+    description: Cari berdasarkan nama atau cat_code (mis. BK001)
 scripts:
   - type: afterResponse
     code: |-

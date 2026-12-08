@@ -120,10 +120,12 @@ BE/
 │   ├── controllers/            # Layer handler HTTP request & response
 │   │   ├── article.controller.js
 │   │   ├── auth.controller.js
+│   │   ├── cat.controller.js
 │   │   ├── feedback.controller.js
 │   │   ├── health.controller.js
 │   │   ├── menu.controller.js
 │   │   ├── promo.controller.js
+│   │   ├── rag.controller.js
 │   │   ├── reservation.controller.js
 │   │   ├── shelter.controller.js
 │   │   ├── siteSetting.controller.js
@@ -137,9 +139,11 @@ BE/
 │   │   └── validate.middleware.js     # Request validator via Zod
 │   ├── repositories/           # Data Access Layer (interaksi DB via Knex)
 │   │   ├── article.repository.js
+│   │   ├── cat.repository.js
 │   │   ├── feedback.repository.js
 │   │   ├── menu.repository.js
 │   │   ├── promo.repository.js
+│   │   ├── rag.repository.js
 │   │   ├── reservation.repository.js
 │   │   ├── shelter.repository.js
 │   │   ├── siteSetting.repository.js
@@ -147,11 +151,13 @@ BE/
 │   ├── routes/                 # Definisi routing endpoint API (/api/v1)
 │   │   ├── article.route.js
 │   │   ├── auth.route.js
+│   │   ├── cat.route.js
 │   │   ├── feedback.route.js
 │   │   ├── health.route.js
 │   │   ├── index.js
 │   │   ├── menu.route.js
 │   │   ├── promo.route.js
+│   │   ├── rag.route.js
 │   │   ├── reservation.route.js
 │   │   ├── shelter.route.js
 │   │   ├── siteSetting.route.js
@@ -159,9 +165,11 @@ BE/
 │   ├── services/               # Business Logic Layer & Redis Caching
 │   │   ├── article.service.js
 │   │   ├── auth.service.js
+│   │   ├── cat.service.js
 │   │   ├── feedback.service.js
 │   │   ├── menu.service.js
 │   │   ├── promo.service.js
+│   │   ├── rag.service.js
 │   │   ├── reservation.service.js
 │   │   ├── shelter.service.js
 │   │   ├── siteSetting.service.js
@@ -174,13 +182,16 @@ BE/
 │   │   ├── appError.js         # Custom operational AppError class
 │   │   ├── cookie.js           # Helper HttpOnly cookie untuk refresh_token
 │   │   ├── logger.js           # Structured logger via Winston
-│   │   └── mailer.js           # Pengirim email SMTP via Nodemailer (+ dev fallback log)
+│   │   ├── mailer.js           # Pengirim email SMTP via Nodemailer (+ dev fallback log)
+│   │   └── spreadsheet.js      # Parser & generator Excel/CSV via SheetJS
 │   ├── validations/            # Skema validasi request (Zod)
 │   │   ├── article.validation.js
 │   │   ├── auth.validation.js
+│   │   ├── cat.validation.js
 │   │   ├── feedback.validation.js
 │   │   ├── menu.validation.js
 │   │   ├── promo.validation.js
+│   │   ├── rag.validation.js
 │   │   ├── reservation.validation.js
 │   │   ├── shelter.validation.js
 │   │   ├── siteSetting.validation.js
@@ -540,6 +551,8 @@ Buka tab **Environments** di Postman, buat environment baru (misal: `variables`)
 | `CUKING_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi Access Token saat login sebagai `user` |
 | `CUKING_ADMIN` | `secret` | *(kosongkan)* | Otomatis terisi Access Token saat login sebagai `admin` |
 | `REFRESH_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi dari `HttpOnly` cookie `refresh_token` |
+| `RAG_WEBHOOK_SECRET` | `secret` | *(samakan dengan `.env`)* | Secret untuk mengakses feed RAG Chatbot (`GET /api/v1/rag/documents`) |
+| `AI_WEBHOOK_SECRET` | `secret` | *(samakan dengan `.env`)* | Secret untuk mengakses feed Model Rekomendasi AI (`GET /api/v1/cats/ai-feed`) |
 | `ID_USER` / `ID_SHELTER` / `ID_CAT` / `CODE_CAT` / `ID_MENU` / `ID_PROMO` / `ID_ARTICLE` / `SLUG_ARTICLE` / `ID_RESERVATION` / `CODE_RESERVATION` / `ID_FEEDBACK` / `ID_KNOWLEDGE` | `default` | *(kosongkan)* | Otomatis terisi dari Post-response script masing-masing folder |
 
 > **Catatan Sinkronisasi Koleksi Postman**: Seluruh koleksi & definisi request sudah tersimpan di folder [`postman/collections/Bilik Kucing/`](postman/collections/Bilik%20Kucing/) (format YAML) dan seluruh request yang mendukung upload gambar sudah dikonfigurasi menggunakan `form-data`. Anggota tim cukup `git pull` lalu buka folder repository ini di Postman (*Open Local Folder / Connect Git Repository*).
