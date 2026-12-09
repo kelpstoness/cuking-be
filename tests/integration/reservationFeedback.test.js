@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 
 vi.mock('../../src/config/database.js', () => ({
@@ -29,6 +29,7 @@ vi.mock('../../src/repositories/reservation.repository.js');
 vi.mock('../../src/repositories/feedback.repository.js');
 vi.mock('../../src/repositories/siteSetting.repository.js');
 
+import { env } from '../../src/config/env.js';
 import { UserRepository } from '../../src/repositories/user.repository.js';
 import { ReservationRepository } from '../../src/repositories/reservation.repository.js';
 import { FeedbackRepository } from '../../src/repositories/feedback.repository.js';
@@ -51,8 +52,21 @@ describe('Reservations & Feedbacks Integration Tests', () => {
     role: 'user',
   });
 
+  let originalSentimentBaseUrl;
+  let originalSentimentApiKey;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    originalSentimentBaseUrl = env.SENTIMENT.BASE_URL;
+    originalSentimentApiKey = env.SENTIMENT.API_KEY;
+    env.SENTIMENT.BASE_URL = '';
+    env.SENTIMENT.API_KEY = '';
+  });
+
+  afterEach(() => {
+    env.SENTIMENT.BASE_URL = originalSentimentBaseUrl;
+    env.SENTIMENT.API_KEY = originalSentimentApiKey;
+    vi.restoreAllMocks();
   });
 
   describe('Reservations (/api/v1/reservations)', () => {
@@ -162,7 +176,7 @@ describe('Reservations & Feedbacks Integration Tests', () => {
   });
 
   describe('Feedbacks (/api/v1/feedbacks)', () => {
-    it('POST /api/v1/feedbacks should allow Guest review submission', async () => {
+    it('POST /api/v1/feedbacks should fall back to rating sentiment when SENTIMENT AI is unset or unreachable', async () => {
       FeedbackRepository.create.mockImplementationOnce(async (payload) => ({
         id: sampleId,
         ...payload,
@@ -177,6 +191,122 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.status).toBe(201);
       expect(res.body.data.user_id).toBeNull();
       expect(res.body.data.sentiment_label).toBe('Positif');
+      expect(res.body.data.sentiment_analysis.source).toBe('rating_fallback');
+    });
+
+    it('POST /api/v1/feedbacks should call Sentiment AI /predict with X-Sentiment-Key and persist predicted label & confidence', async () => {
+      env.SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
+      env.SENTIMENT.API_KEY = 'test-sentiment-key';
+
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          status: 'predicted',
+          sentiment_label: 'positive',
+          sentiment_score: 0.999999,
+          sentiment_score_0_100: 99.9999,
+          confidence: 0.9999995,
+          needs_review: false,
+          truncated: false,
+          model_version: 'ArtixZ20/Bilik-Kucing@358c7e4',
+        }),
+      });
+
+      FeedbackRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const res = await request(app).post('/api/v1/feedbacks').send({
+        customer_name: 'Budi Santoso',
+        rating: 5,
+        comment: 'Rekomendasinya cocok dan membantu saya memilih kucing.',
+      });
+
+      expect(res.status).toBe(201);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'https://artixz20-fundtest.hf.space/predict',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            'Content-Type': 'application/json',
+            'X-Sentiment-Key': 'test-sentiment-key',
+          }),
+          body: JSON.stringify({
+            text: 'Rekomendasinya cocok dan membantu saya memilih kucing.',
+          }),
+        })
+      );
+      expect(res.body.data.sentiment_label).toBe('Positif');
+      expect(res.body.data.sentiment_confidence).toBe(1);
+      expect(res.body.data.sentiment_analysis.source).toBe('ai_service');
+    });
+
+    it('POST /api/v1/feedbacks should fall back cleanly if Sentiment AI fails', async () => {
+      env.SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
+      vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('ETIMEDOUT'));
+
+      FeedbackRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const res = await request(app).post('/api/v1/feedbacks').send({
+        customer_name: 'Dewi',
+        rating: 2,
+        comment: 'Menunggu pesanan minuman cukup lama.',
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.sentiment_label).toBe('Negatif');
+      expect(res.body.data.sentiment_analysis.source).toBe('rating_fallback');
+    });
+
+    it('POST /api/v1/feedbacks/:id/analyze should re-analyze existing feedback via AI for Admin', async () => {
+      env.SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
+      env.SENTIMENT.API_KEY = 'test-sentiment-key';
+
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'admin-uuid-1',
+        email: 'admin@catcafe.com',
+        role: 'admin',
+      });
+      FeedbackRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        rating: 4,
+        comment: 'Pelayanan lambat sekali hari ini.',
+        sentiment_label: 'Positif',
+      });
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          status: 'predicted',
+          sentiment_label: 'negative',
+          sentiment_score: -0.99,
+          sentiment_score_0_100: 0.5,
+          confidence: 0.9987,
+          needs_review: false,
+          truncated: false,
+          model_version: 'ArtixZ20/Bilik-Kucing@358c7e4',
+        }),
+      });
+
+      FeedbackRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const res = await request(app)
+        .post(`/api/v1/feedbacks/${sampleId}/analyze`)
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.sentiment_label).toBe('Negatif');
+      expect(res.body.data.sentiment_confidence).toBe(0.9987);
+      expect(res.body.data.sentiment_analysis.source).toBe('ai_service');
     });
 
     it('GET /api/v1/feedbacks/summary should return rating & sentiment summary', async () => {

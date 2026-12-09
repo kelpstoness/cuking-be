@@ -23,7 +23,7 @@ router.post(
   FeedbackController.create
 );
 
-// Admin-only routes (Sentiment update & moderation)
+// Admin-only routes (Sentiment update, AI re-analysis & moderation)
 router.patch(
   '/:id/sentiment',
   authenticate,
@@ -31,6 +31,14 @@ router.patch(
   validate(feedbackIdParamSchema, 'params'),
   validate(updateFeedbackSentimentSchema, 'body'),
   FeedbackController.updateSentiment
+);
+
+router.post(
+  '/:id/analyze',
+  authenticate,
+  authorize('admin'),
+  validate(feedbackIdParamSchema, 'params'),
+  FeedbackController.reanalyzeSentiment
 );
 
 router.delete(

@@ -11615,6 +11615,70 @@
               "body": "{\n  \"success\": false,\n  \"message\": \"Feedback not found\"\n}"
             }
           ]
+        },
+        {
+          "name": "re-analyze feedback sentiment AI (ADMIN ONLY)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}/analyze",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "feedbacks",
+                "{{ID_FEEDBACK}}",
+                "analyze"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Analisis Ulang Sentimen AI (`POST /api/v1/feedbacks/:id/analyze`)\n\nMemanggil layanan Sentiment AI (`POST {{SENTIMENT_BASE_URL}}/predict` dengan header `X-Sentiment-Key`) untuk memprediksi ulang `sentiment_label` (`Positif` / `Netral` / `Negatif`) dan `sentiment_confidence` dari komentar ulasan yang sudah tersimpan.\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+          },
+          "response": [
+            {
+              "name": "200 OK - Sentiment Reanalyzed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}/analyze",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "feedbacks",
+                    "{{ID_FEEDBACK}}",
+                    "analyze"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Feedback sentiment re-analyzed successfully\",\n  \"data\": {\n    \"id\": \"52010c32-89e9-4c9a-9456-226688441100\",\n    \"customer_name\": \"Rina Wijaya\",\n    \"rating\": 5,\n    \"comment\": \"Kafe bersih dan kucingnya sangat ramah!\",\n    \"sentiment_label\": \"Positif\",\n    \"sentiment_confidence\": 1,\n    \"is_wa_notified\": false,\n    \"sentiment_analysis\": {\n      \"source\": \"ai_service\",\n      \"sentiment_score\": 0.9999990600434217,\n      \"sentiment_score_0_100\": 99.99995300217108,\n      \"needs_review\": false,\n      \"truncated\": false,\n      \"model_version\": \"ArtixZ20/Bilik-Kucing@358c7e49cb4e6989d30ba16aa9c6cb2fd3f8b998\"\n    }\n  }\n}"
+            }
+          ]
         }
       ],
       "description": "# Customer Feedbacks & Sentiment Analysis (`/api/v1/feedbacks`)\n\nModul ulasan pelanggan **Bilik Kucing — Cat Cafe & Eatery** yang terintegrasi dengan kolom hasil **Analisis Sentimen AI** (`sentiment_label`, `sentiment_confidence`, `is_wa_notified`).\n\n## Hak Akses & Fitur\n- **Publik (`GET /feedbacks` & `GET /feedbacks/summary`)**: Melihat daftar ulasan (filter `?rating=`, `?sentiment_label=Negatif`, `?search=`) serta ringkasan rata-rata bintang dan distribusi sentimen.\n- **Publik / Optional Auth (`POST /feedbacks`)**: Mengirim ulasan baru (Guest atau User login).\n- **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:\n  - **`PATCH /feedbacks/{{ID_FEEDBACK}}/sentiment`**: Update label sentimen AI (`Positif`, `Netral`, `Negatif`), skor confidence, dan status notifikasi WA otomatis.\n  - **`DELETE /feedbacks/{{ID_FEEDBACK}}`**: Menghapus ulasan."

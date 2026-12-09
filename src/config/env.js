@@ -69,5 +69,11 @@ export const env = {
     WEBHOOK_SECRET: process.env.AI_WEBHOOK_SECRET || '',
     INBOUND_TOKEN: process.env.AI_MODEL_INBOUND_TOKEN || '',
   },
+
+  SENTIMENT: {
+    BASE_URL: (process.env.SENTIMENT_BASE_URL || '').replace(/\/+$/, ''),
+    API_KEY: process.env.SENTIMENT_API_KEY || '',
+    TIMEOUT_MS: Number(process.env.SENTIMENT_TIMEOUT_MS) || 10000,
+  },
 };
 

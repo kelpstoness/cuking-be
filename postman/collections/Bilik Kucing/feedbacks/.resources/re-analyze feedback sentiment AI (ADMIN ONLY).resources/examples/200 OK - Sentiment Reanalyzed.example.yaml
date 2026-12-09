@@ -1,0 +1,34 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}/analyze"
+  method: POST
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Feedback sentiment re-analyzed successfully",
+        "data": {
+          "id": "52010c32-89e9-4c9a-9456-226688441100",
+          "customer_name": "Rina Wijaya",
+          "rating": 5,
+          "comment": "Kafe bersih dan kucingnya sangat ramah!",
+          "sentiment_label": "Positif",
+          "sentiment_confidence": 1,
+          "is_wa_notified": false,
+          "sentiment_analysis": {
+            "source": "ai_service",
+            "sentiment_score": 0.9999990600434217,
+            "sentiment_score_0_100": 99.99995300217108,
+            "needs_review": false,
+            "truncated": false,
+            "model_version": "ArtixZ20/Bilik-Kucing@358c7e49cb4e6989d30ba16aa9c6cb2fd3f8b998"
+          }
+        }
+      }
+order: 1000

@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**18 test suites / 137 tests**)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**18 test suites / 140 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -288,6 +288,11 @@ AI_CAT_WEBHOOK_URL=
 AI_RECOMMENDATION_URL=
 AI_WEBHOOK_SECRET=
 AI_MODEL_INBOUND_TOKEN=
+
+# AI Sentiment Analysis Configuration
+SENTIMENT_BASE_URL=
+SENTIMENT_API_KEY=
+SENTIMENT_TIMEOUT_MS=10000
 ```
 
 > **Catatan Mode Dev (SMTP)**: Jika `SMTP_USER` dan `SMTP_PASS` dikosongkan saat development lokal, pengiriman email tidak akan error melainkan otomatis mencetak kode OTP 6 digit di terminal server (`[DEV MAILER] ... >>> 123456 <<<`).
@@ -490,8 +495,9 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`GET /api/v1/feedbacks?rating=&sentiment_label=&search=`** *(Public)* — Daftar ulasan pelanggan (mendukung filter sentimen `Positif`/`Netral`/`Negatif`).
 - **`GET /api/v1/feedbacks/summary`** *(Public)* — Ringkasan `total_reviews`, `average_rating`, `positive_count`, `neutral_count`, dan `negative_count`.
 - **`GET /api/v1/feedbacks/:id`** *(Public)* — Detail ulasan berdasarkan UUID.
-- **`POST /api/v1/feedbacks`** *(Public / Optional Auth)* — Kirim ulasan baru (`customer_name`, `rating` 1–5, `comment`) dari Guest maupun User Login.
-- **`PATCH /api/v1/feedbacks/:id/sentiment`** *(Admin only / AI Service)* — Update `sentiment_label`, `sentiment_confidence`, dan `is_wa_notified`.
+- **`POST /api/v1/feedbacks`** *(Public / Optional Auth)* — Kirim ulasan baru (`customer_name`, `rating` 1–5, `comment`) dari Guest maupun User Login; otomatis memanggil Sentiment AI (`POST ${SENTIMENT_BASE_URL}/predict`, header `X-Sentiment-Key`) untuk mengisi `sentiment_label` & `sentiment_confidence` dengan *fallback* rating bila layanan AI tidak aktif/timeout.
+- **`PATCH /api/v1/feedbacks/:id/sentiment`** *(Admin only)* — Update manual `sentiment_label`, `sentiment_confidence`, dan `is_wa_notified`.
+- **`POST /api/v1/feedbacks/:id/analyze`** *(Admin only)* — Analisis ulang sentimen komentar ulasan yang sudah ada via Sentiment AI.
 - **`DELETE /api/v1/feedbacks/:id`** *(Admin only)* — Hapus ulasan.
 
 ### 11. Chatbot AI RAG & Knowledge Base (`/api/v1/rag`)
