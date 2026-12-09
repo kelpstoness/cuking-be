@@ -1,0 +1,60 @@
+$kind: http-request
+description: |-
+  # Step 1 — Submit Preferensi Lifestyle & Hitung Rekomendasi AI (`POST /api/v1/adoptions/preferences`)
+
+  Menyimpan **10 fitur inti AI** (`user_preferences`), memanggil Model Rekomendasi AI (atau fallback lokal rumus `Pencocokan` 15-bit Cosine + 8 Penalti), dan menyimpan ranking kucing ke `ai_recommendations`.
+
+  - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
+  - **Auto-Save Variables**: `{{ID_PREFERENCE}}`, `{{ID_RECOMMENDATION}}`, `{{ID_CAT}}`
+url: "{{LOCAL_BILIK}}api/v1/adoptions/preferences"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      // Pilihan housing_type: "Rumah tapak" | "Apartemen" | "Kontrakan" (Kuning) | "Kost" (Merah)
+      "housing_type": "Rumah tapak",
+      // Multiple choice care_location: ["Indoor", "Semi-Outdoor", "Outdoor"]
+      "care_location": ["Indoor", "Semi-Outdoor"],
+      // Pilihan existing_cat_count: "0" | "1-2" | "3-5" | ">5" (Merah)
+      "existing_cat_count": "1-2",
+      // Pilihan has_children: 0 (Tidak) | 1 (Ya)
+      "has_children": 0,
+      // Pilihan cat_experience: 0 (Pemula - Kuning) | 1 (Berpengalaman)
+      "cat_experience": 1,
+      // Pilihan daily_alone_hours: "0-4" | "5-8" | ">8"
+      "daily_alone_hours": "0-4",
+      // Rentang pref_friendly: 1 (Mandiri) s/d 5 (Sangat ramah)
+      "pref_friendly": 5,
+      // Pilihan pref_energy: 1 (Tenang) | 2 (Aktif)
+      "pref_energy": 2,
+      // Pilihan pref_gender: "Jantan" | "Betina" | "Tidak Ada"
+      "pref_gender": "Jantan",
+      // Pilihan pref_age: "Kitten" | "Remaja" | "Dewasa" | "Tidak Ada"
+      "pref_age": "Remaja"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const data = pm.response.json()?.data;
+          if (data?.preference?.id) {
+              pm.collectionVariables.set("ID_PREFERENCE", data.preference.id);
+              pm.environment.set("ID_PREFERENCE", data.preference.id);
+          }
+          const topRec = data?.recommendations?.[0];
+          if (topRec?.id) {
+              pm.collectionVariables.set("ID_RECOMMENDATION", topRec.id);
+              pm.environment.set("ID_RECOMMENDATION", topRec.id);
+          }
+          if (topRec?.cat_id) {
+              pm.collectionVariables.set("ID_CAT", topRec.cat_id);
+              pm.environment.set("ID_CAT", topRec.cat_id);
+          }
+      }
+    language: text/javascript
+order: 1000

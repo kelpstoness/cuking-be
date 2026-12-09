@@ -1,0 +1,28 @@
+$kind: http-request
+description: |-
+  # Update Jadwal & Status Tiket Adopsi (`PATCH /api/v1/adoptions/tickets/:id`)
+
+  Dipakai Kak Meydi / Admin di Dashboard untuk menetapkan jadwal wawancara fiks dan memperbarui status adopsi dengan **state machine** otomatis:
+  - `Menunggu Konfirmasi WA` -> `Jadwal Wawancara Disepakati` (kucing otomatis jadi `Dalam proses`)
+  - `Jadwal Wawancara Disepakati` -> `Wawancara Selesai`
+  - `Wawancara Selesai` -> `Disetujui (Diadopsi)` (kucing otomatis `Diadopsi` & `is_in_cafe = Tidak`) atau `Ditolak`
+  - `Disetujui (Diadopsi)` -> `Dikembalikan` (wajib isi `return_reason`, kucing kembali `Tersedia`)
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets/{{ID_ADOPTION_TICKET}}"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      // Pilihan status: "Menunggu Konfirmasi WA" | "Jadwal Wawancara Disepakati" | "Wawancara Selesai" | "Disetujui (Diadopsi)" | "Ditolak" | "Dibatalkan" | "Dikembalikan"
+      "status": "Jadwal Wawancara Disepakati",
+      "scheduled_interview_date": "2026-12-20",
+      "scheduled_interview_time": "14:00 WIB",
+      "admin_notes": "Sudah konfirmasi via WhatsApp, jadwal wawancara offline fiks Minggu jam 14.00."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 9000

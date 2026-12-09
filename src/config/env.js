@@ -65,6 +65,7 @@ export const env = {
 
   AI_MODEL: {
     CAT_WEBHOOK_URL: process.env.AI_CAT_WEBHOOK_URL || '',
+    RECOMMENDATION_URL: process.env.AI_RECOMMENDATION_URL || '',
     WEBHOOK_SECRET: process.env.AI_WEBHOOK_SECRET || '',
     INBOUND_TOKEN: process.env.AI_MODEL_INBOUND_TOKEN || '',
   },

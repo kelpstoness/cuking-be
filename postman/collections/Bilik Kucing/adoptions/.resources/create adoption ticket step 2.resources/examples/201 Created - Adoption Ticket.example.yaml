@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets"
+  method: POST
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Adoption ticket created successfully",
+        "data": {
+          "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          "ticket_code": "ADP-2026-A1B2",
+          "status": "Menunggu Konfirmasi WA",
+          "has_red_flag": false,
+          "risk_level": "Aman",
+          "red_flag_reasons": [],
+          "proposed_interview_date": "2026-12-20",
+          "proposed_interview_time": "Siang 13:00 - 15:00",
+          "whatsapp_confirmation_url": "https://wa.me/628990819994?text=Halo..."
+        }
+      }
+order: 1000

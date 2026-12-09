@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { CatController } from '../controllers/cat.controller.js';
-import { authenticate, authorize, verifyAiModelSecret } from '../middlewares/auth.middleware.js';
+import {
+  authenticate,
+  authorize,
+  optionalAuthenticate,
+  verifyAiModelSecret,
+} from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validate.middleware.js';
 import { uploadImageList } from '../middlewares/upload.middleware.js';
 import {
@@ -24,7 +29,12 @@ router.get(
 
 // Public catalog routes
 router.get('/', CatController.getAll);
-router.get('/:idOrCode', validate(catIdOrCodeParamSchema, 'params'), CatController.getById);
+router.get(
+  '/:idOrCode',
+  optionalAuthenticate,
+  validate(catIdOrCodeParamSchema, 'params'),
+  CatController.getById
+);
 
 // Admin-only routes
 router.post(

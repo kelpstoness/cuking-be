@@ -1,0 +1,425 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import request from 'supertest';
+
+vi.mock('../../src/config/database.js', () => ({
+  db: {
+    raw: vi.fn().mockResolvedValue([1]),
+    destroy: vi.fn(),
+  },
+  checkDbConnection: vi.fn().mockResolvedValue(true),
+}));
+
+vi.mock('../../src/config/redis.js', () => ({
+  redis: {
+    status: 'ready',
+    ping: vi.fn().mockResolvedValue('PONG'),
+    get: vi.fn().mockResolvedValue(null),
+    set: vi.fn().mockResolvedValue('OK'),
+    del: vi.fn().mockResolvedValue(1),
+    ttl: vi.fn().mockResolvedValue(-2),
+    scan: vi.fn().mockResolvedValue(['0', []]),
+    call: vi.fn().mockResolvedValue([1, 1]),
+    quit: vi.fn(),
+  },
+  checkRedisConnection: vi.fn().mockResolvedValue(true),
+}));
+
+vi.mock('../../src/repositories/user.repository.js');
+vi.mock('../../src/repositories/cat.repository.js');
+vi.mock('../../src/repositories/adoption.repository.js');
+vi.mock('../../src/repositories/siteSetting.repository.js');
+
+import { env } from '../../src/config/env.js';
+import { UserRepository } from '../../src/repositories/user.repository.js';
+import { CatRepository } from '../../src/repositories/cat.repository.js';
+import { AdoptionRepository } from '../../src/repositories/adoption.repository.js';
+import { SiteSettingRepository } from '../../src/repositories/siteSetting.repository.js';
+import { AuthService } from '../../src/services/auth.service.js';
+import app from '../../src/app.js';
+
+describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)', () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const otherUserId = '22222222-2222-4222-8222-222222222222';
+  const adminId = '99999999-9999-4999-8999-999999999999';
+  const catId = '8ce599f6-50a4-4d60-83fc-7aab98cd20c3';
+  const prefId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const recId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const ticketId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
+  const userToken = AuthService.generateToken({
+    id: userId,
+    email: 'adopter@example.com',
+    role: 'user',
+  });
+
+  const adminToken = AuthService.generateToken({
+    id: adminId,
+    email: 'admin@catcafe.com',
+    role: 'admin',
+  });
+
+  const mockUserAuth = () => {
+    UserRepository.findById.mockResolvedValueOnce({
+      id: userId,
+      full_name: 'Nadia Adopter',
+      email: 'adopter@example.com',
+      whatsapp_number: '081234567890',
+      city_or_address: 'Depok',
+      role: 'user',
+    });
+  };
+
+  const mockAdminAuth = () => {
+    UserRepository.findById.mockResolvedValueOnce({
+      id: adminId,
+      full_name: 'Kak Meydi',
+      email: 'admin@catcafe.com',
+      role: 'admin',
+    });
+  };
+
+  const futureDate = '2099-12-20';
+
+  const validStep1Body = {
+    housing_type: 'Rumah tapak',
+    care_location: ['Indoor', 'Semi-Outdoor'],
+    existing_cat_count: '1-2',
+    has_children: 0,
+    cat_experience: 1,
+    daily_alone_hours: '0-4',
+    pref_friendly: 5,
+    pref_energy: 2,
+    pref_gender: 'Jantan',
+    pref_age: 'Remaja',
+  };
+
+  const validStep2Body = {
+    recommendation_id: recId,
+    financial_readiness: 'Ya',
+    existing_cats_sterilized: 'Sudah',
+    occupation: 'Karyawan Swasta',
+    adoption_reason: 'Teman keluarga',
+    readiness_level: 'Sangat siap',
+    is_commitment_agreed: true,
+    proposed_interview_date: futureDate,
+    proposed_interview_time: 'Siang 13:00 WIB',
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    env.AI_MODEL.WEBHOOK_SECRET = 'test-ai-secret';
+    env.AI_MODEL.RECOMMENDATION_URL = '';
+  });
+
+  describe('Step 1 — Preferences & AI Recommendations', () => {
+    it('POST /api/v1/adoptions/preferences should encode 15-bit vector, rank candidates via local Pencocokan engine, and return 201', async () => {
+      mockUserAuth();
+      AdoptionRepository.getNextAdopterCode.mockResolvedValueOnce('U001');
+      CatRepository.findForAiFeed.mockResolvedValueOnce([
+        {
+          id: catId,
+          cat_code: 'BK002',
+          name: 'Spot',
+          photo_url: 'https://images.unsplash.com/photo-1',
+          age_category: 'Remaja',
+          gender: 'Jantan',
+          weight_kg: 3.0,
+          req_housing: 'Rumah tapak; Apartemen',
+          req_care_area: 'Indoor; Semi-Outdoor',
+          compatible_with_cats: 'Ya',
+          requires_cat_companion: 'Ya',
+          compatible_with_kids: 'Ya',
+          req_experience: 'Pemula',
+          friendliness_score: 5,
+          energy_level: 'Tinggi',
+          needs_regular_play: 'Ya',
+          status: 'Tersedia',
+          is_in_cafe: 'Ya',
+        },
+      ]);
+
+      AdoptionRepository.createPreferenceAndRecommendations.mockImplementationOnce(
+        async (_uid, prefPayload, scored) => ({
+          preference: { id: prefId, ...prefPayload },
+          recommendations: scored.map((s, idx) => ({
+            id: recId,
+            preference_id: prefId,
+            cat_id: s.cat.id,
+            rank_order: idx + 1,
+            cosine_score: s.cosine_score,
+            total_penalty: s.total_penalty,
+            raw_match_score: s.raw_match_score,
+            final_priority_score: s.final_priority_score,
+            penalty_details: s.penalty_details,
+            match_reasons: s.match_reasons,
+            cat: { id: s.cat.id, cat_code: s.cat.cat_code, name: s.cat.name },
+          })),
+        })
+      );
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/preferences')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(validStep1Body);
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.recommendation_source).toBe('local_pencocokan_fallback');
+      expect(res.body.data.preference.care_location).toBe('Indoor; Semi-Outdoor');
+      expect(res.body.data.recommendations[0].raw_match_score).toBeGreaterThan(0.9);
+    });
+
+    it('GET /api/v1/cats/:idOrCode should attach my_recommendation when logged in', async () => {
+      mockUserAuth();
+      CatRepository.findByCatCode.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        name: 'Spot',
+        photos: [],
+      });
+      AdoptionRepository.findActiveRecommendationForUserCat.mockResolvedValueOnce({
+        recommendation_id: recId,
+        rank_order: 1,
+        raw_match_score: 0.9428,
+      });
+
+      const res = await request(app)
+        .get('/api/v1/cats/BK002')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.my_recommendation.recommendation_id).toBe(recId);
+    });
+  });
+
+  describe('Step 2 — Anti-Bypass & Adoption Ticket Submission', () => {
+    it('should return 422 when recommendation_id is missing (anti-bypass)', async () => {
+      mockUserAuth();
+      const { recommendation_id: _omitted, ...noRecBody } = validStep2Body;
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(noRecBody);
+
+      expect(res.status).toBe(422);
+    });
+
+    it('should return 422 when AI match score is 0 (Policy 1A)', async () => {
+      mockUserAuth();
+      AdoptionRepository.findRecommendationById.mockResolvedValueOnce({
+        id: recId,
+        user_id: userId,
+        preference_id: prefId,
+        cat_id: catId,
+        raw_match_score: '0.0000',
+      });
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
+        id: prefId,
+        user_id: userId,
+        is_active: true,
+      });
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(validStep2Body);
+
+      expect(res.status).toBe(422);
+    });
+
+    it('should return 403 if recommendation belongs to another user', async () => {
+      mockUserAuth();
+      AdoptionRepository.findRecommendationById.mockResolvedValueOnce({
+        id: recId,
+        user_id: otherUserId,
+        preference_id: prefId,
+        cat_id: catId,
+        raw_match_score: '0.9000',
+      });
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(validStep2Body);
+
+      expect(res.status).toBe(403);
+    });
+
+    it('should create adoption ticket with Red Flag badge & WA link (Policy 2A)', async () => {
+      mockUserAuth();
+      AdoptionRepository.findRecommendationById.mockResolvedValueOnce({
+        id: recId,
+        user_id: userId,
+        preference_id: prefId,
+        cat_id: catId,
+        raw_match_score: '0.4500',
+        penalty_details: [],
+      });
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
+        id: prefId,
+        user_id: userId,
+        housing_type: 'Kost',
+        existing_cat_count: '0',
+        cat_experience: 0,
+        is_active: true,
+      });
+      CatRepository.findById.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        name: 'Spot',
+        status: 'Tersedia',
+        deceased_date: null,
+      });
+      AdoptionRepository.findActiveTicketByUserAndCat.mockResolvedValueOnce(null);
+      AdoptionRepository.findTicketByCode.mockResolvedValueOnce(null);
+      AdoptionRepository.createTicket.mockImplementationOnce(async (payload) => ({
+        id: ticketId,
+        ...payload,
+      }));
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
+      AdoptionRepository.findTicketById.mockResolvedValueOnce({
+        id: ticketId,
+        ticket_code: 'ADP-2026-ABCD',
+        has_red_flag: true,
+        risk_level: 'Red Flag',
+        status: 'Menunggu Konfirmasi WA',
+      });
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          ...validStep2Body,
+          occupation: 'Pelajar / Mahasiswa',
+          adoption_reason: 'Ingin merawat kucing bersama keluarga besar',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.has_red_flag).toBe(true);
+      expect(res.body.data.risk_level).toBe('Red Flag');
+      expect(res.body.data.whatsapp_confirmation_url).toContain('https://wa.me/628990819994');
+    });
+  });
+
+  describe('Step 3 — Admin Review, Cat Status Sync (Policy 3A), & Training Pairs', () => {
+    it('PATCH /api/v1/adoptions/tickets/:id should transition to Jadwal Wawancara Disepakati -> cat Dalam proses, and Disetujui -> cat Diadopsi + training pair', async () => {
+      mockAdminAuth();
+      AdoptionRepository.findTicketById
+        .mockResolvedValueOnce({
+          id: ticketId,
+          user_id: userId,
+          cat_id: catId,
+          preference_id: prefId,
+          status: 'Menunggu Konfirmasi WA',
+          cat: { id: catId, cat_code: 'BK002', status: 'Tersedia' },
+        })
+        .mockResolvedValueOnce({
+          id: ticketId,
+          status: 'Jadwal Wawancara Disepakati',
+          cat: { id: catId, cat_code: 'BK002', status: 'Dalam proses' },
+        });
+      AdoptionRepository.updateTicket.mockResolvedValueOnce({ id: ticketId });
+      CatRepository.update.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        status: 'Dalam proses',
+        updated_at: '2026-12-09T12:00:00.000Z',
+      });
+
+      const schedRes = await request(app)
+        .patch(`/api/v1/adoptions/tickets/${ticketId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          status: 'Jadwal Wawancara Disepakati',
+          scheduled_interview_date: futureDate,
+          scheduled_interview_time: '14:00 WIB',
+        });
+
+      expect(schedRes.status).toBe(200);
+      expect(CatRepository.update).toHaveBeenCalledWith(
+        catId,
+        { status: 'Dalam proses' },
+        null
+      );
+
+      // Approve after Wawancara Selesai
+      mockAdminAuth();
+      AdoptionRepository.findTicketById
+        .mockResolvedValueOnce({
+          id: ticketId,
+          user_id: userId,
+          cat_id: catId,
+          preference_id: prefId,
+          status: 'Wawancara Selesai',
+          cat: { id: catId, cat_code: 'BK002', status: 'Dalam proses' },
+        })
+        .mockResolvedValueOnce({
+          id: ticketId,
+          status: 'Disetujui (Diadopsi)',
+          cat: { id: catId, cat_code: 'BK002', status: 'Diadopsi', is_in_cafe: 'Tidak' },
+        });
+      AdoptionRepository.updateTicket.mockResolvedValueOnce({ id: ticketId });
+      CatRepository.update.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        status: 'Diadopsi',
+        is_in_cafe: 'Tidak',
+        updated_at: '2026-12-09T12:00:00.000Z',
+      });
+      AdoptionRepository.findPreferenceById.mockResolvedValueOnce({
+        id: prefId,
+        adopter_code: 'U001',
+        ...validStep1Body,
+        care_location: 'Indoor; Semi-Outdoor',
+      });
+      CatRepository.findById.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        age_category: 'Remaja',
+        gender: 'Jantan',
+        req_housing: 'Rumah tapak; Apartemen',
+        req_care_area: 'Indoor; Semi-Outdoor',
+        compatible_with_cats: 'Ya',
+        requires_cat_companion: 'Ya',
+        compatible_with_kids: 'Ya',
+        req_experience: 'Pemula',
+        friendliness_score: 5,
+        energy_level: 'Tinggi',
+        needs_regular_play: 'Ya',
+      });
+      AdoptionRepository.createTrainingPair.mockResolvedValueOnce({ id: 'pair-1' });
+
+      const approveRes = await request(app)
+        .patch(`/api/v1/adoptions/tickets/${ticketId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'Disetujui (Diadopsi)', admin_notes: 'Wawancara lancar dan cocok' });
+
+      expect(approveRes.status).toBe(200);
+      expect(CatRepository.update).toHaveBeenCalledWith(
+        catId,
+        { status: 'Diadopsi', is_in_cafe: 'Tidak' },
+        null
+      );
+      expect(AdoptionRepository.createTrainingPair).toHaveBeenCalledWith(
+        expect.objectContaining({
+          target_kecocokan: 1,
+          labeling_source: 'adoption_outcome',
+        })
+      );
+    });
+
+    it('GET /api/v1/adoptions/training-pairs should accept x-ai-webhook-secret', async () => {
+      AdoptionRepository.findTrainingPairs.mockResolvedValueOnce({
+        pairs: [{ id: 'pair-1', target_kecocokan: 0.9428, labeling_source: 'cosine_penalty' }],
+        total: 1,
+      });
+
+      const res = await request(app)
+        .get('/api/v1/adoptions/training-pairs')
+        .set('x-ai-webhook-secret', 'test-ai-secret');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toHaveLength(1);
+    });
+  });
+});

@@ -1,0 +1,23 @@
+$kind: http-request
+description: |-
+  # Export AI Training Pairs (`GET /api/v1/adoptions/training-pairs`)
+
+  Mengambil snapshot pasangan `adopter x kucing` beserta label `target_kecocokan` (`cosine_penalty`, `admin_feedback`, `adoption_outcome`) untuk kebutuhan retraining model ML tim Data Science.
+
+  - **Akses**: **Admin (`Bearer {{CUKING_ADMIN}}`)** ATAU **Layanan Model AI (`x-ai-webhook-secret: {{AI_WEBHOOK_SECRET}}`)**
+url: "{{LOCAL_BILIK}}api/v1/adoptions/training-pairs?page=1&limit=50"
+method: GET
+headers:
+  - key: x-ai-webhook-secret
+    value: "{{AI_WEBHOOK_SECRET}}"
+    description: "Opsional jika tidak memakai Bearer Admin"
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "50"
+  - key: labeling_source
+    value: "cosine_penalty"
+    disabled: true
+    description: "Pilihan: cosine_penalty | admin_feedback | adoption_outcome"
+order: 10000

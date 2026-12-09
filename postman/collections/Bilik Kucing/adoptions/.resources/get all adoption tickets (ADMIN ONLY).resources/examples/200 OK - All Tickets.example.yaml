@@ -1,0 +1,36 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Adoption tickets retrieved successfully",
+        "data": [
+          {
+            "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+            "ticket_code": "ADP-2026-A1B2",
+            "applicant_name": "Nadia Adopter",
+            "cat_code": "BK002",
+            "cat_name": "Spot",
+            "raw_match_score": 0.9428,
+            "has_red_flag": false,
+            "risk_level": "Aman",
+            "status": "Menunggu Konfirmasi WA"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 10,
+          "total": 1,
+          "totalPages": 1
+        }
+      }
+order: 1000

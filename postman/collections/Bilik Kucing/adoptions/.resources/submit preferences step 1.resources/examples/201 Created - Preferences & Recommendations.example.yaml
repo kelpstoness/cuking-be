@@ -1,0 +1,56 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/preferences"
+  method: POST
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Preferences saved and AI cat recommendations generated successfully",
+        "data": {
+          "preference": {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "adopter_code": "U001",
+            "housing_type": "Rumah tapak",
+            "care_location": "Indoor; Semi-Outdoor",
+            "existing_cat_count": "1-2",
+            "has_children": 0,
+            "cat_experience": 1,
+            "daily_alone_hours": "0-4",
+            "pref_friendly": 5,
+            "pref_energy": 2,
+            "pref_gender": "Jantan",
+            "pref_age": "Remaja",
+            "is_active": true
+          },
+          "recommendation_source": "local_pencocokan_fallback",
+          "total_candidates": 1,
+          "recommendations": [
+            {
+              "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+              "preference_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "cat_id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
+              "rank_order": 1,
+              "cosine_score": 0.9428,
+              "total_penalty": 0,
+              "raw_match_score": 0.9428,
+              "final_priority_score": 0.9428,
+              "penalty_details": [],
+              "match_reasons": "Cocok 94% karena tingkat keramahan (5/5) sesuai keinginanmu, energi tinggi selaras dengan preferensimu, kelamin Jantan sesuai preferensi, kategori usia Remaja cocok, kondisi hunian dan kesiapan rumah memenuhi syarat.",
+              "cat": {
+                "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
+                "cat_code": "BK002",
+                "name": "Spot",
+                "status": "Tersedia"
+              }
+            }
+          ]
+        }
+      }
+order: 1000

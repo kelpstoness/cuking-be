@@ -1,0 +1,10 @@
+$kind: collection
+description: |-
+  # Adoption Flow & AI Matchmaking (`/api/v1/adoptions`)
+
+  Alur adopsi kucing **Bilik Kucing** (Wajib melewati Rekomendasi AI — anti-bypass `recommendation_id NOT NULL`):
+
+  1. **Step 1 (`POST /preferences`)**: Calon adopter mengisi 10 fitur gaya hidup -> sistem meng-encode vektor 15-bit & memanggil AI Recommendation Service (atau fallback lokal rumus `Pencocokan`) -> menyimpan ranking ke `ai_recommendations` (`{{ID_RECOMMENDATION}}`).
+  2. **Step 2 (`POST /tickets`)**: Calon adopter memilih kucing dari hasil rekomendasi (`raw_match_score > 0`) dan mengisi 5 pertanyaan Hard Filter + jadwal wawancara -> sistem mengevaluasi `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`), menerbitkan `ticket_code` (`ADP-YYYY-XXXX`), dan mengembalikan link WhatsApp konfirmasi.
+  3. **Step 3 (`PATCH /tickets/:id`)**: Admin / Kak Meydi meninjau skor AI + flag, menetapkan jadwal wawancara fiks (`cats.status` otomatis jadi `Dalam proses`), dan menyetujui/menolak adopsi (`Disetujui (Diadopsi)` -> `cats.status = Diadopsi`, `is_in_cafe = Tidak`, plus mencatat outcome ke `ai_training_pairs`).
+order: 5600

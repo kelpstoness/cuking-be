@@ -1,0 +1,53 @@
+$kind: http-request
+description: |-
+  # Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)
+
+  Mengajukan keseriusan adopsi **wajib menggunakan `recommendation_id`** dari hasil Step 1 dengan `raw_match_score > 0`.
+
+  - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
+  - **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).
+  - **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).
+  - **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`
+url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "recommendation_id": "{{ID_RECOMMENDATION}}",
+      "applicant_name": "Nadia Adopter",
+      "whatsapp_number": "081234567890",
+      "city_or_address": "Jl. Margonda Raya No. 10, Depok",
+      // Pilihan financial_readiness: "Ya" | "Tidak" (Merah)
+      "financial_readiness": "Ya",
+      // Pilihan existing_cats_sterilized: "Sudah" | "Belum" (Merah) | "Tidak punya"
+      "existing_cats_sterilized": "Sudah",
+      // Pilihan occupation (12 Opsi + Free Text):
+      // Aman: "Karyawan Swasta" | "Pegawai Negeri Sipil (PNS / ASN)" | "TNI / Polri" | "Karyawan BUMN / BUMD" | "Wiraswasta / Pengusaha / Pemilik Usaha" | "Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)" | "Pensiunan"
+      // Kuning: "Pelajar / Mahasiswa" | "Pekerja Lepas (Freelancer)" | "Ibu Rumah Tangga (IRT)" | teks bebas Lainnya
+      // Merah: "Belum / Tidak Bekerja"
+      "occupation": "Karyawan Swasta",
+      // Pilihan adoption_reason: "Teman keluarga" | "Suka kucing" | "Menambah koleksi" (Merah) | Free Text (Kuning)
+      "adoption_reason": "Teman keluarga",
+      // Pilihan readiness_level: "Sangat siap" | "Jangka dekat" | "Masih jauh" (Kuning) | "Tidak Siap" (Merah)
+      "readiness_level": "Sangat siap",
+      "is_commitment_agreed": true,
+      "proposed_interview_date": "2026-12-20",
+      "proposed_interview_time": "Siang 13:00 - 15:00"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const ticket = pm.response.json()?.data;
+          if (ticket?.id) {
+              pm.collectionVariables.set("ID_ADOPTION_TICKET", ticket.id);
+              pm.environment.set("ID_ADOPTION_TICKET", ticket.id);
+          }
+      }
+    language: text/javascript
+order: 4000

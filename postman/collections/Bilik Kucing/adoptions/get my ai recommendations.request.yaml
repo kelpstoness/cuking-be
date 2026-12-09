@@ -1,0 +1,26 @@
+$kind: http-request
+description: |-
+  # Ambil Hasil Rekomendasi AI Terakhir (`GET /api/v1/adoptions/recommendations/me`)
+
+  Mengambil ranking rekomendasi kucing AI terbaru milik user lengkap dengan `cosine_score`, `total_penalty`, `raw_match_score`, `penalty_details`, dan `match_reasons`.
+
+  - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
+  - **Auto-Save Variables**: `{{ID_RECOMMENDATION}}`
+url: "{{LOCAL_BILIK}}api/v1/adoptions/recommendations/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const topRec = pm.response.json()?.data?.recommendations?.[0];
+          if (topRec?.id) {
+              pm.collectionVariables.set("ID_RECOMMENDATION", topRec.id);
+              pm.environment.set("ID_RECOMMENDATION", topRec.id);
+          }
+      }
+    language: text/javascript
+order: 3000

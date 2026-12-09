@@ -1,0 +1,76 @@
+import { Router } from 'express';
+import { AdoptionController } from '../controllers/adoption.controller.js';
+import {
+  authenticate,
+  authorize,
+  verifyAiModelSecret,
+} from '../middlewares/auth.middleware.js';
+import { validate } from '../middlewares/validate.middleware.js';
+import {
+  createPreferenceSchema,
+  createTicketSchema,
+  adminUpdateTicketSchema,
+  ticketIdParamSchema,
+} from '../validations/adoption.validation.js';
+
+const router = Router();
+
+/**
+ * Allow either AI Recommendation Model secret (`x-ai-webhook-secret`) OR Admin JWT Bearer token
+ */
+const authenticateAiOrAdmin = (req, res, next) => {
+  if (req.headers['x-ai-webhook-secret']) {
+    return verifyAiModelSecret(req, res, next);
+  }
+  return authenticate(req, res, (err) => {
+    if (err) return next(err);
+    return authorize('admin')(req, res, next);
+  });
+};
+
+// Step 1 — Lifestyle Preferences & AI Recommendations (Authenticated User)
+router.post(
+  '/preferences',
+  authenticate,
+  validate(createPreferenceSchema, 'body'),
+  AdoptionController.submitPreferences
+);
+router.get('/preferences/me', authenticate, AdoptionController.getMyPreferences);
+router.get('/recommendations/me', authenticate, AdoptionController.getMyRecommendations);
+
+// Step 2 — Serious Adoption Tickets (User; /tickets/me must precede /tickets/:id)
+router.post(
+  '/tickets',
+  authenticate,
+  validate(createTicketSchema, 'body'),
+  AdoptionController.createTicket
+);
+router.get('/tickets/me', authenticate, AdoptionController.getMyTickets);
+router.patch(
+  '/tickets/:id/cancel',
+  authenticate,
+  validate(ticketIdParamSchema, 'params'),
+  AdoptionController.cancelMyTicket
+);
+
+// Step 3 — Admin Dashboard & Ticket Review
+router.get('/tickets', authenticate, authorize('admin'), AdoptionController.getAllTickets);
+router.get(
+  '/tickets/:id',
+  authenticate,
+  validate(ticketIdParamSchema, 'params'),
+  AdoptionController.getTicketById
+);
+router.patch(
+  '/tickets/:id',
+  authenticate,
+  authorize('admin'),
+  validate(ticketIdParamSchema, 'params'),
+  validate(adminUpdateTicketSchema, 'body'),
+  AdoptionController.updateTicketByAdmin
+);
+
+// AI Training Pairs Export (Admin or AI Service)
+router.get('/training-pairs', authenticateAiOrAdmin, AdoptionController.getTrainingPairs);
+
+export default router;

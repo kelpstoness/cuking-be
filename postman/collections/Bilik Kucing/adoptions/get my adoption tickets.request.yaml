@@ -1,0 +1,34 @@
+$kind: http-request
+description: |-
+  # Riwayat Tiket Adopsi Saya (`GET /api/v1/adoptions/tickets/me`)
+
+  Mengambil daftar tiket pengajuan adopsi milik user yang sedang login.
+
+  - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets/me?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: status
+    value: "Menunggu Konfirmasi WA"
+    disabled: true
+    description: "Pilihan: Menunggu Konfirmasi WA | Jadwal Wawancara Disepakati | Wawancara Selesai | Disetujui (Diadopsi) | Ditolak | Dibatalkan | Dikembalikan"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const first = pm.response.json()?.data?.[0];
+          if (first?.id) {
+              pm.collectionVariables.set("ID_ADOPTION_TICKET", first.id);
+              pm.environment.set("ID_ADOPTION_TICKET", first.id);
+          }
+      }
+    language: text/javascript
+order: 5000
