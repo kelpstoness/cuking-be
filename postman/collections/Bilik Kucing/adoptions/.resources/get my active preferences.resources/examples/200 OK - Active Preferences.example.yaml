@@ -1,0 +1,32 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/preferences/me"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Active adoption preferences retrieved successfully",
+        "data": {
+          "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "adopter_code": "U001",
+          "housing_type": "Rumah tapak",
+          "care_location": "Indoor; Semi-Outdoor",
+          "existing_cat_count": "1-2",
+          "has_children": 0,
+          "cat_experience": 1,
+          "daily_alone_hours": "0-4",
+          "pref_friendly": 5,
+          "pref_energy": 2,
+          "pref_gender": "Jantan",
+          "pref_age": "Remaja",
+          "is_active": true
+        }
+      }
+order: 1000

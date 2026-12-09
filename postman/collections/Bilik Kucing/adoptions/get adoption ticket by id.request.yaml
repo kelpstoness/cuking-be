@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Detail Lengkap Tiket Adopsi (`GET /api/v1/adoptions/tickets/:id`)
+
+  Mengembalikan detail tiket lengkap beserta profil `cat`, snapshot Step 1 (`preference_summary`), skor AI (`recommendation_summary`), dan alasan Red/Yellow Flag (`red_flag_reasons`).
+
+  - **Akses**: Pemilik tiket (`{{CUKING_TOKEN}}`) atau **Admin** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets/{{ID_ADOPTION_TICKET}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 8000

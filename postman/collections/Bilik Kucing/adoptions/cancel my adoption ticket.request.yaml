@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Batalkan Tiket Adopsi Saya (`PATCH /api/v1/adoptions/tickets/:id/cancel`)
+
+  User membatalkan tiket miliknya sendiri selama status masih `Menunggu Konfirmasi WA` atau `Jadwal Wawancara Disepakati`. Jika sebelumnya sudah dijadwalkan (`cats.status = Dalam proses`), status kucing otomatis dikembalikan ke `Tersedia`.
+
+  - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets/{{ID_ADOPTION_TICKET}}/cancel"
+method: PATCH
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 6000

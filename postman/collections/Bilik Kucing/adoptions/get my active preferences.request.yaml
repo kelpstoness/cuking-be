@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Ambil Preferensi Aktif Terakhir (`GET /api/v1/adoptions/preferences/me`)
+
+  Mengambil data kuesioner Step 1 aktif terakhir milik user yang sedang login.
+
+  - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/preferences/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 2000

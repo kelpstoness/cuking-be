@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**16 test suites / 120 tests**)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**18 test suites / 136 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -68,7 +68,11 @@ BE/
 │   │   ├── 20261130000001_create_chatbot_knowledge_table.js
 │   │   ├── 20261203000001_merge_faq_umum_category_in_chatbot_knowledge.js
 │   │   ├── 20261208000001_create_cats_table.js
-│   │   └── 20261208000002_create_cat_photos_table.js
+│   │   ├── 20261208000002_create_cat_photos_table.js
+│   │   ├── 20261209000001_create_user_preferences_table.js
+│   │   ├── 20261209000002_create_ai_recommendations_table.js
+│   │   ├── 20261209000003_create_adoption_tickets_table.js
+│   │   └── 20261209000004_create_ai_training_pairs_table.js
 │   └── seeds/
 │       ├── 01_seed_users.js                  # Data awal user & admin Bilik Kucing
 │       ├── 02_seed_shelters.js               # Data awal mitra shelter
@@ -82,6 +86,7 @@ BE/
 │       ├── user/
 │       ├── shelters/
 │       ├── cats/
+│       ├── adoptions/
 │       ├── menus/
 │       ├── promos/
 │       ├── articles/
@@ -91,6 +96,7 @@ BE/
 │       └── knowledges/
 ├── tests/                      # Automated Testing Suite (Vitest + Supertest)
 │   ├── integration/
+│   │   ├── adoption.test.js            # Adoption Flow, AI Matchmaking & Red Flags
 │   │   ├── auth.test.js                # Auth, OTP, Refresh, RBAC & Avatar
 │   │   ├── cat.test.js                 # Cat Catalog & AI Prototype Feed
 │   │   ├── cms.test.js                 # Menus, Promos, Articles & Site Settings
@@ -99,6 +105,7 @@ BE/
 │   │   ├── reservationFeedback.test.js # Table Reservations & Customer Feedbacks
 │   │   └── shelter.test.js             # Partner Shelters
 │   └── unit/
+│       ├── adoptionMatcher.test.js
 │       ├── apiResponse.test.js
 │       ├── appError.test.js
 │       ├── auth.service.test.js
@@ -118,6 +125,7 @@ BE/
 │   ├── constants/              # HTTP Status & konstanta global
 │   │   └── httpStatus.js
 │   ├── controllers/            # Layer handler HTTP request & response
+│   │   ├── adoption.controller.js
 │   │   ├── article.controller.js
 │   │   ├── auth.controller.js
 │   │   ├── cat.controller.js
@@ -138,6 +146,7 @@ BE/
 │   │   ├── upload.middleware.js       # Single & Multiple image upload middleware (Multer)
 │   │   └── validate.middleware.js     # Request validator via Zod
 │   ├── repositories/           # Data Access Layer (interaksi DB via Knex)
+│   │   ├── adoption.repository.js
 │   │   ├── article.repository.js
 │   │   ├── cat.repository.js
 │   │   ├── feedback.repository.js
@@ -149,6 +158,7 @@ BE/
 │   │   ├── siteSetting.repository.js
 │   │   └── user.repository.js
 │   ├── routes/                 # Definisi routing endpoint API (/api/v1)
+│   │   ├── adoption.route.js
 │   │   ├── article.route.js
 │   │   ├── auth.route.js
 │   │   ├── cat.route.js
@@ -163,6 +173,7 @@ BE/
 │   │   ├── siteSetting.route.js
 │   │   └── user.route.js
 │   ├── services/               # Business Logic Layer & Redis Caching
+│   │   ├── adoption.service.js
 │   │   ├── article.service.js
 │   │   ├── auth.service.js
 │   │   ├── cat.service.js
@@ -178,6 +189,7 @@ BE/
 │   │   ├── otp-email.html      # Raw HTML template email OTP (bisa dibuka di Live Server)
 │   │   └── otpEmail.template.js # Renderer HTML (escaped) & plain-text MIME fallback
 │   ├── utils/                  # Utility & helper functions
+│   │   ├── adoptionMatcher.js    # Engine 15-bit Cosine + 8 Penalti & Evaluator Flag Adopsi
 │   │   ├── apiResponse.js      # Standardized JSON response envelope
 │   │   ├── appError.js         # Custom operational AppError class
 │   │   ├── cookie.js           # Helper HttpOnly cookie untuk refresh_token
@@ -185,6 +197,7 @@ BE/
 │   │   ├── mailer.js           # Pengirim email SMTP via Nodemailer (+ dev fallback log)
 │   │   └── spreadsheet.js      # Parser & generator Excel/CSV via SheetJS
 │   ├── validations/            # Skema validasi request (Zod)
+│   │   ├── adoption.validation.js
 │   │   ├── article.validation.js
 │   │   ├── auth.validation.js
 │   │   ├── cat.validation.js
@@ -272,6 +285,7 @@ CHATBOT_INBOUND_TOKEN=
 
 # AI Recommendation Model Sync Configuration (Prototype)
 AI_CAT_WEBHOOK_URL=
+AI_RECOMMENDATION_URL=
 AI_WEBHOOK_SECRET=
 AI_MODEL_INBOUND_TOKEN=
 ```
@@ -498,6 +512,18 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`DELETE /api/v1/cats/:id`** *(Admin only)* — Hapus kucing beserta `cat_photos`, bersihkan Cloudinary & Redis cache, dan kirim prototype webhook `cat.deleted`.
 - **`GET /api/v1/cats/ai-feed?status=&updated_after=&include_deceased=`** & **`GET /api/v1/cats/ai-feed/:idOrCode`** *(Prototype Model Rekomendasi AI — Header `x-ai-webhook-secret: <AI_WEBHOOK_SECRET>`)* — Feed data bersih 23 kolom Data Dictionary untuk sinkronisasi model rekomendasi AI.
 
+### 13. Adoption Flow & AI Matchmaking (`/api/v1/adoptions`) — Anti-Bypass via AI Recommendation
+- **`POST /api/v1/adoptions/preferences`** *(Authenticated User — Step 1)* — Simpan 10 fitur preferensi gaya hidup (termasuk multi-label `care_location`), hitung vektor biner 15-bit + skor rekomendasi (panggil `AI_RECOMMENDATION_URL` atau fallback lokal rumus `Pencocokan`: Cosine 15-bit − 8 Penalti), dan simpan ranking ke `ai_recommendations`.
+- **`GET /api/v1/adoptions/preferences/me`** *(Authenticated User)* — Ambil kuesioner preferensi aktif terakhir.
+- **`GET /api/v1/adoptions/recommendations/me`** *(Authenticated User)* — Ambil hasil ranking rekomendasi AI terakhir beserta detail kucing.
+- **`POST /api/v1/adoptions/tickets`** *(Authenticated User — Step 2)* — Ajukan tiket adopsi (**wajib menyertakan `recommendation_id`** milik sendiri dengan `raw_match_score > 0`), isi 5 pertanyaan Hard Filter + jadwal wawancara, auto-evaluasi `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`), terbitkan `ADP-YYYY-XXXX`, dan buat link WhatsApp konfirmasi.
+- **`GET /api/v1/adoptions/tickets/me`** *(Authenticated User)* — Riwayat tiket adopsi milik user.
+- **`PATCH /api/v1/adoptions/tickets/:id/cancel`** *(Authenticated User)* — Batalkan tiket sendiri (selama belum wawancara selesai; mengembalikan status kucing ke `Tersedia` jika perlu).
+- **`GET /api/v1/adoptions/tickets?status=&risk_level=&has_red_flag=&cat_id=&search=`** *(Admin only — Step 3)* — Daftar seluruh tiket pengajuan adopsi beserta filter risiko.
+- **`GET /api/v1/adoptions/tickets/:id`** *(Ticket Owner atau Admin)* — Detail tiket lengkap dengan profil kucing, preferensi Step 1, skor AI, dan daftar alasan flag.
+- **`PATCH /api/v1/adoptions/tickets/:id`** *(Admin only — Step 3)* — Tetapkan jadwal wawancara fiks & perbarui status state-machine (`Jadwal Wawancara Disepakati` → `cats.status = Dalam proses`, `Disetujui (Diadopsi)` → `cats.status = Diadopsi` & `is_in_cafe = Tidak`, `Ditolak`/`Dibatalkan`/`Dikembalikan` → `Tersedia`), kirim prototype webhook `cat.status_changed`, dan catat outcome ke `ai_training_pairs`.
+- **`GET /api/v1/adoptions/training-pairs?labeling_source=`** *(Admin atau `x-ai-webhook-secret`)* — Export pasangan data & label untuk retraining model ML tim Data Science.
+
 ---
 
 ## 📦 Standar Response API
@@ -553,7 +579,7 @@ Buka tab **Environments** di Postman, buat environment baru (misal: `variables`)
 | `REFRESH_TOKEN` | `secret` | *(kosongkan)* | Otomatis terisi dari `HttpOnly` cookie `refresh_token` |
 | `RAG_WEBHOOK_SECRET` | `secret` | *(samakan dengan `.env`)* | Secret untuk mengakses feed RAG Chatbot (`GET /api/v1/rag/documents`) |
 | `AI_WEBHOOK_SECRET` | `secret` | *(samakan dengan `.env`)* | Secret untuk mengakses feed Model Rekomendasi AI (`GET /api/v1/cats/ai-feed`) |
-| `ID_USER` / `ID_SHELTER` / `ID_CAT` / `CODE_CAT` / `ID_MENU` / `ID_PROMO` / `ID_ARTICLE` / `SLUG_ARTICLE` / `ID_RESERVATION` / `CODE_RESERVATION` / `ID_FEEDBACK` / `ID_KNOWLEDGE` | `default` | *(kosongkan)* | Otomatis terisi dari Post-response script masing-masing folder |
+| `ID_USER` / `ID_SHELTER` / `ID_CAT` / `CODE_CAT` / `ID_PREFERENCE` / `ID_RECOMMENDATION` / `ID_ADOPTION_TICKET` / `ID_MENU` / `ID_PROMO` / `ID_ARTICLE` / `SLUG_ARTICLE` / `ID_RESERVATION` / `CODE_RESERVATION` / `ID_FEEDBACK` / `ID_KNOWLEDGE` | `default` | *(kosongkan)* | Otomatis terisi dari Post-response script masing-masing folder |
 
 > **Catatan Sinkronisasi Koleksi Postman**: Seluruh koleksi & definisi request sudah tersimpan di folder [`postman/collections/Bilik Kucing/`](postman/collections/Bilik%20Kucing/) (format YAML) dan seluruh request yang mendukung upload gambar sudah dikonfigurasi menggunakan `form-data`. Anggota tim cukup `git pull` lalu buka folder repository ini di Postman (*Open Local Folder / Connect Git Repository*).
 

@@ -1,0 +1,50 @@
+$kind: http-request
+description: |-
+  # Daftar Seluruh Tiket Adopsi (`GET /api/v1/adoptions/tickets`)
+
+  Daftar tiket pengajuan adopsi untuk Dashboard Admin / Kak Meydi beserta filter `risk_level`, `has_red_flag`, `status`, dan `search`.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: status
+    value: "Menunggu Konfirmasi WA"
+    disabled: true
+    description: "Pilihan: Menunggu Konfirmasi WA | Jadwal Wawancara Disepakati | Wawancara Selesai | Disetujui (Diadopsi) | Ditolak | Dibatalkan | Dikembalikan"
+  - key: risk_level
+    value: "Red Flag"
+    disabled: true
+    description: "Pilihan: Aman | Perlu Konfirmasi | Red Flag"
+  - key: has_red_flag
+    value: "true"
+    disabled: true
+    description: "Pilihan: true | false"
+  - key: cat_id
+    value: ""
+    disabled: true
+    description: "UUID kucing"
+  - key: search
+    value: ""
+    disabled: true
+    description: "Cari berdasarkan ticket_code, applicant_name, atau whatsapp_number"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const first = pm.response.json()?.data?.[0];
+          if (first?.id) {
+              pm.collectionVariables.set("ID_ADOPTION_TICKET", first.id);
+              pm.environment.set("ID_ADOPTION_TICKET", first.id);
+          }
+      }
+    language: text/javascript
+order: 7000

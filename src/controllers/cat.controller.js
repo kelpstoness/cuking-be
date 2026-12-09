@@ -1,4 +1,5 @@
 import { CatService } from '../services/cat.service.js';
+import { AdoptionRepository } from '../repositories/adoption.repository.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
@@ -56,7 +57,21 @@ export class CatController {
     try {
       const { idOrCode } = req.params;
       const cat = await CatService.getCatByIdOrCode(idOrCode);
-      return ApiResponse.success(res, 'Cat retrieved successfully', cat, HttpStatus.OK);
+
+      let myRecommendation = null;
+      if (req.user?.id && cat?.id) {
+        myRecommendation = await AdoptionRepository.findActiveRecommendationForUserCat(
+          req.user.id,
+          cat.id
+        );
+      }
+
+      return ApiResponse.success(
+        res,
+        'Cat retrieved successfully',
+        { ...cat, my_recommendation: myRecommendation },
+        HttpStatus.OK
+      );
     } catch (error) {
       next(error);
     }

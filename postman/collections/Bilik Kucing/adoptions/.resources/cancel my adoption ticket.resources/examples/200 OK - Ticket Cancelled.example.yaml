@@ -1,0 +1,22 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets/{{ID_ADOPTION_TICKET}}/cancel"
+  method: PATCH
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Adoption ticket cancelled successfully",
+        "data": {
+          "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          "ticket_code": "ADP-2026-A1B2",
+          "status": "Dibatalkan"
+        }
+      }
+order: 1000
