@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Ringkasan Serangan & Top IP (`GET /api/v1/security/summary`)
+
+  Menampilkan total event keamanan, jumlah alert brute-force, distribusi per jenis event, dan **Top 10 IP** dengan pelanggaran terbanyak.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/security/summary"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 2000

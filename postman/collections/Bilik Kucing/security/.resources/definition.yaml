@@ -1,0 +1,9 @@
+$kind: collection
+description: |-
+  # Security Logs & Attacker IP Monitoring (`/api/v1/security`)
+
+  Endpoint monitoring keamanan untuk **Admin** guna melacak IP penyerang (*brute force*, *rate limit*, scanning `/.env` / `/wp-admin`, `401`/`403`, dan reuse refresh token) tanpa perlu SSH langsung ke server.
+
+  - **Log File Produksi**: Tersimpan dalam format JSON lines di `logs/security.log` (rotasi 5MB x 5 file).
+  - **Eskalasi Alert**: IP dengan `>= 10` pelanggaran dalam 15 menit otomatis ditandai `alert: "SUSPECTED_BRUTE_FORCE_OR_ABUSE"`.
+order: 14000

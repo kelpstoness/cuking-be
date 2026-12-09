@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**18 test suites / 140 tests**)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**19 test suites / 145 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -93,7 +93,8 @@ BE/
 │       ├── site_settings/
 │       ├── reservations/
 │       ├── feedbacks/
-│       └── knowledges/
+│       ├── knowledges/
+│       └── security/
 ├── tests/                      # Automated Testing Suite (Vitest + Supertest)
 │   ├── integration/
 │   │   ├── adoption.test.js            # Adoption Flow, AI Matchmaking & Red Flags
@@ -103,6 +104,7 @@ BE/
 │   │   ├── health.test.js              # Health & 404
 │   │   ├── rag.test.js                 # RAG Documents Feed & Chatbot Knowledge + Webhook
 │   │   ├── reservationFeedback.test.js # Table Reservations & Customer Feedbacks
+│   │   ├── security.test.js            # Security Logs & Attacker IP Tracking
 │   │   └── shelter.test.js             # Partner Shelters
 │   └── unit/
 │       ├── adoptionMatcher.test.js
@@ -135,16 +137,18 @@ BE/
 │   │   ├── promo.controller.js
 │   │   ├── rag.controller.js
 │   │   ├── reservation.controller.js
+│   │   ├── security.controller.js
 │   │   ├── shelter.controller.js
 │   │   ├── siteSetting.controller.js
 │   │   └── user.controller.js
 │   ├── middlewares/            # Middleware kustom Express
-│   │   ├── auth.middleware.js         # JWT Authentication, Optional Auth & RBAC
-│   │   ├── errorHandler.middleware.js # Centralized error & malformed JSON handler
-│   │   ├── notFound.middleware.js     # 404 Not Found handler
-│   │   ├── rateLimiter.middleware.js  # Rate Limiter berbasis Redis (configurable via .env)
-│   │   ├── upload.middleware.js       # Single & Multiple image upload middleware (Multer)
-│   │   └── validate.middleware.js     # Request validator via Zod
+│   │   ├── auth.middleware.js            # JWT Authentication, Optional Auth & RBAC
+│   │   ├── errorHandler.middleware.js    # Centralized error & security event handler
+│   │   ├── notFound.middleware.js        # 404 Not Found handler
+│   │   ├── rateLimiter.middleware.js     # Rate Limiter berbasis Redis + logging 429
+│   │   ├── securityMonitor.middleware.js # Passive probe detector (.env, XSS, SQLi)
+│   │   ├── upload.middleware.js          # Single & Multiple image upload middleware (Multer)
+│   │   └── validate.middleware.js        # Request validator via Zod
 │   ├── repositories/           # Data Access Layer (interaksi DB via Knex)
 │   │   ├── adoption.repository.js
 │   │   ├── article.repository.js
@@ -169,6 +173,7 @@ BE/
 │   │   ├── promo.route.js
 │   │   ├── rag.route.js
 │   │   ├── reservation.route.js
+│   │   ├── security.route.js
 │   │   ├── shelter.route.js
 │   │   ├── siteSetting.route.js
 │   │   └── user.route.js
@@ -195,6 +200,7 @@ BE/
 │   │   ├── cookie.js           # Helper HttpOnly cookie untuk refresh_token
 │   │   ├── logger.js           # Structured logger via Winston
 │   │   ├── mailer.js           # Pengirim email SMTP via Nodemailer (+ dev fallback log)
+│   │   ├── securityLogger.js   # Security event & IP strike tracker (`logs/security.log`)
 │   │   └── spreadsheet.js      # Parser & generator Excel/CSV via SheetJS
 │   ├── validations/            # Skema validasi request (Zod)
 │   │   ├── adoption.validation.js
@@ -529,6 +535,11 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`GET /api/v1/adoptions/tickets/:id`** *(Ticket Owner atau Admin)* — Detail tiket lengkap dengan profil kucing, preferensi Step 1, skor AI, dan daftar alasan flag.
 - **`PATCH /api/v1/adoptions/tickets/:id`** *(Admin only — Step 3)* — Tetapkan jadwal wawancara fiks & perbarui status state-machine (`Jadwal Wawancara Disepakati` → `cats.status = Dalam proses`, `Disetujui (Diadopsi)` → `cats.status = Diadopsi` & `is_in_cafe = Tidak`, `Ditolak`/`Dibatalkan`/`Dikembalikan` → `Tersedia`), kirim prototype webhook `cat.status_changed`, dan catat outcome ke `ai_training_pairs`.
 - **`GET /api/v1/adoptions/training-pairs?labeling_source=`** *(Admin atau `x-ai-webhook-secret`)* — Export pasangan data & label untuk retraining model ML tim Data Science.
+
+### 14. Security Logs & Attacker IP Tracking (`/api/v1/security`) — Admin Only
+- Secara otomatis mencatat event **`RATE_LIMIT_EXCEEDED`** (`429`), **`AUTH_FAILED`** (`401`), **`ACCESS_FORBIDDEN`** (`403`), **`REFRESH_TOKEN_REUSE`**, serta **`SUSPICIOUS_PROBE`** (scanning `/.env`, `/.git`, `/wp-admin`, `../`, pola SQLi/XSS) beserta IP penyerang, user-agent, dan penghitung strike 15 menit (`logs/security.log` + Redis `sec:strikes:<ip>`). Eskalasi alert otomatis terjadi saat IP mencapai `>= 10` strike.
+- **`GET /api/v1/security/logs?limit=50&event=&ip=&level=`** *(Admin only)* — Lihat log event keamanan terbaru dengan filter IP, jenis event, dan level.
+- **`GET /api/v1/security/summary`** *(Admin only)* — Ringkasan total event, jumlah alert brute-force, distribusi event, dan Top 10 IP terbanyak.
 
 ---
 

@@ -12,6 +12,7 @@ import siteSettingRoute from './siteSetting.route.js';
 import reservationRoute from './reservation.route.js';
 import feedbackRoute from './feedback.route.js';
 import ragRoute from './rag.route.js';
+import securityRoute from './security.route.js';
 
 const router = Router();
 
@@ -29,5 +30,6 @@ router.use('/site-settings', siteSettingRoute);
 router.use('/reservations', reservationRoute);
 router.use('/feedbacks', feedbackRoute);
 router.use('/rag', ragRoute);
+router.use('/security', securityRoute);
 
 export default router;

@@ -4,6 +4,7 @@ import { redis } from '../config/redis.js';
 import { env } from '../config/env.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { logSecurityEvent } from '../utils/securityLogger.js';
 
 /**
  * Factory to create rate limiter middlewares backed by Redis
@@ -35,7 +36,14 @@ export const createRateLimiter = ({
     legacyHeaders: false,
     passOnStoreError: true, // If Redis is down, don't block user requests
     store,
-    handler: (req, res) => {
+    handler: async (req, res) => {
+      await logSecurityEvent({
+        event: 'RATE_LIMIT_EXCEEDED',
+        req,
+        status: HttpStatus.TOO_MANY_REQUESTS,
+        message,
+        meta: { limiter: prefix },
+      });
       return ApiResponse.error(res, message, HttpStatus.TOO_MANY_REQUESTS);
     },
   });
