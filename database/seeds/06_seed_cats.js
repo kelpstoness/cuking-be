@@ -12,6 +12,7 @@ export const seed = async (knex) => {
 
   const seedCats = [
     {
+      id: '10000000-0000-4000-8000-000000000001',
       cat_code: 'BK001',
       shelter_id: primaryShelterId,
       name: 'Petsy',
@@ -40,6 +41,7 @@ export const seed = async (knex) => {
       is_simulated: true,
     },
     {
+      id: '10000000-0000-4000-8000-000000000002',
       cat_code: 'BK002',
       shelter_id: primaryShelterId,
       name: 'Spot',
@@ -68,6 +70,7 @@ export const seed = async (knex) => {
       is_simulated: true,
     },
     {
+      id: '10000000-0000-4000-8000-000000000003',
       cat_code: 'BK003',
       shelter_id: secondaryShelterId,
       name: 'Merry',
@@ -97,6 +100,7 @@ export const seed = async (knex) => {
       is_simulated: true,
     },
     {
+      id: '10000000-0000-4000-8000-000000000004',
       cat_code: 'BK004',
       shelter_id: secondaryShelterId,
       name: 'Boncil',
@@ -125,6 +129,7 @@ export const seed = async (knex) => {
       is_simulated: true,
     },
     {
+      id: '10000000-0000-4000-8000-000000000005',
       cat_code: 'BK005',
       shelter_id: null,
       name: 'Maya',
@@ -154,6 +159,7 @@ export const seed = async (knex) => {
       is_simulated: true,
     },
     {
+      id: '10000000-0000-4000-8000-000000000006',
       cat_code: 'BK006',
       shelter_id: null,
       name: 'Micah',
