@@ -150,6 +150,8 @@ export class AdoptionService {
     }
 
     scored.sort((a, b) => {
+      if (a.rank_order !== null && b.rank_order === null) return -1;
+      if (a.rank_order === null && b.rank_order !== null) return 1;
       if (a.rank_order !== null && b.rank_order !== null && a.rank_order !== b.rank_order) {
         return a.rank_order - b.rank_order;
       }
@@ -159,7 +161,7 @@ export class AdoptionService {
 
     const ranked = scored.map((item, idx) => ({
       ...item,
-      rank_order: item.rank_order ?? idx + 1,
+      rank_order: idx + 1,
     }));
 
     return { scored: ranked, recommendationSource };
