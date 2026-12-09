@@ -11256,7 +11256,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customer_name\": \"Rina Wijaya\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Tempatnya bersih, kucing-kucingnya ramah dan terawat, minuman Catpuccino enak sekali!\"\n}",
+              "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11284,7 +11284,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Rina Wijaya\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Tempatnya bersih, kucing-kucingnya ramah dan terawat, minuman Catpuccino enak sekali!\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11322,7 +11322,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Rina Wijaya\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Tempatnya bersih, kucing-kucingnya ramah dan terawat, minuman Catpuccino enak sekali!\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -12598,6 +12598,166 @@
         }
       ],
       "description": "# Chatbot AI RAG & Knowledge Base (`/api/v1/rag`)\n\nModul **Retrieval-Augmented Generation (RAG) Feed** dan manajemen **Knowledge Base Tambahan (`chatbot_knowledge`)** untuk AI Chatbot **Bilik Kucing**.\n\n## Hak Akses & Fitur\n- **Layanan AI Chatbot (`GET /rag/documents` & `GET /rag/knowledge/:id`) — Wajib Header `x-rag-webhook-secret: {{RAG_WEBHOOK_SECRET}}`**:\n  - Mengagregasi dokumen teks bersih siap *chunking & embedding* dari `site_settings`, `chatbot_knowledge`, `menus`, `promos`, `shelters`, dan `articles` (`Published`).\n  - Mendukung `?sources=...` dan `?updated_after=...` untuk sinkronisasi inkremental.\n- **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:\n  - **`GET /rag/knowledge`**: Daftar dokumen knowledge tambahan dengan filter & pagination.\n  - **`POST /rag/knowledge`**: Tambah knowledge baru (JSON atau upload file `.txt`/`.md` via `form-data`), otomatis mengirim webhook `knowledge.created` ke `RAG_WEBHOOK_URL` dengan header `x-rag-webhook-secret: <RAG_WEBHOOK_SECRET>` & `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`.\n  - **`PUT /rag/knowledge/{{ID_KNOWLEDGE}}`**: Update knowledge + kirim webhook `knowledge.updated`.\n  - **`DELETE /rag/knowledge/{{ID_KNOWLEDGE}}`**: Hapus knowledge + kirim webhook `knowledge.deleted`."
+    },
+    {
+      "name": "security",
+      "item": [
+        {
+          "name": "get security logs (ADMIN ONLY)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/security/logs?limit=50",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "security",
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "event",
+                  "value": "RATE_LIMIT_EXCEEDED",
+                  "description": "Pilihan: RATE_LIMIT_EXCEEDED | AUTH_FAILED | ACCESS_FORBIDDEN | REFRESH_TOKEN_REUSE | SUSPICIOUS_PROBE | SECURITY_ALERT",
+                  "disabled": true
+                },
+                {
+                  "key": "ip",
+                  "value": "203.0.113.10",
+                  "description": "Filter berdasarkan alamat IP tertentu",
+                  "disabled": true
+                },
+                {
+                  "key": "level",
+                  "value": "error",
+                  "description": "Pilihan: warn | error",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Daftar Log Keamanan & IP Penyerang (`GET /api/v1/security/logs`)\n\nMenampilkan daftar event keamanan terbaru beserta alamat IP, endpoint target, user-agent, dan jumlah strike dalam 15 menit terakhir.\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)\n- **Query Params Opsional**: `limit` (1–200), `event`, `ip`, `level` (`warn` | `error`)"
+          },
+          "response": [
+            {
+              "name": "200 OK - Security Logs",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/security/logs?limit=50",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "security",
+                    "logs"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "50"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Security logs retrieved successfully\",\n  \"data\": [\n    {\n      \"timestamp\": \"2026-12-09T15:30:01.000Z\",\n      \"level\": \"error\",\n      \"event\": \"RATE_LIMIT_EXCEEDED\",\n      \"ip\": \"203.0.113.45\",\n      \"method\": \"POST\",\n      \"url\": \"/api/v1/auth/login\",\n      \"status\": 429,\n      \"user_agent\": \"python-requests/2.31.0\",\n      \"user_id\": null,\n      \"strikes_15m\": 10,\n      \"alert\": \"SUSPECTED_BRUTE_FORCE_OR_ABUSE\",\n      \"message\": \"Too many authentication attempts. Please try again after 15 minutes.\",\n      \"limiter\": \"rl:auth:\"\n    }\n  ],\n  \"meta\": {\n    \"limit\": 50,\n    \"total\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "get security summary (ADMIN ONLY)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/security/summary",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "security",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Ringkasan Serangan & Top IP (`GET /api/v1/security/summary`)\n\nMenampilkan total event keamanan, jumlah alert brute-force, distribusi per jenis event, dan **Top 10 IP** dengan pelanggaran terbanyak.\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+          },
+          "response": [
+            {
+              "name": "200 OK - Security Summary",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/security/summary",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "security",
+                    "summary"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Security summary retrieved successfully\",\n  \"data\": {\n    \"total_events\": 12,\n    \"alert_count\": 3,\n    \"event_counts\": {\n      \"AUTH_FAILED\": 8,\n      \"RATE_LIMIT_EXCEEDED\": 2,\n      \"SUSPICIOUS_PROBE\": 2\n    },\n    \"top_ips\": [\n      {\n        \"ip\": \"203.0.113.45\",\n        \"count\": 10,\n        \"last_seen\": \"2026-12-09T15:30:01.000Z\",\n        \"last_event\": \"RATE_LIMIT_EXCEEDED\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ],
+      "description": "# Security Logs & Attacker IP Monitoring (`/api/v1/security`)\n\nEndpoint monitoring keamanan untuk **Admin** guna melacak IP penyerang (*brute force*, *rate limit*, scanning `/.env` / `/wp-admin`, `401`/`403`, dan reuse refresh token) tanpa perlu SSH langsung ke server.\n\n- **Log File Produksi**: Tersimpan dalam format JSON lines di `logs/security.log` (rotasi 5MB x 5 file).\n- **Eskalasi Alert**: IP dengan `>= 10` pelanggaran dalam 15 menit otomatis ditandai `alert: \"SUSPECTED_BRUTE_FORCE_OR_ABUSE\"`."
     }
   ],
   "variable": [

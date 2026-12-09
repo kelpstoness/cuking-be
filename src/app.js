@@ -9,6 +9,7 @@ import { logger } from './utils/logger.js';
 import { notFound } from './middlewares/notFound.middleware.js';
 import { errorHandler } from './middlewares/errorHandler.middleware.js';
 import { globalLimiter } from './middlewares/rateLimiter.middleware.js';
+import { securityMonitor } from './middlewares/securityMonitor.middleware.js';
 
 const app = express();
 
@@ -29,11 +30,16 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// Passive Security Probe Tracker
+app.use(securityMonitor);
+
 // HTTP Request Logger
 const morganStream = {
   write: (message) => logger.info(message.trim()),
 };
-app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev', { stream: morganStream }));
+const morganFormat =
+  env.NODE_ENV === 'production' ? 'combined' : ':remote-addr :method :url :status :response-time ms';
+app.use(morgan(morganFormat, { stream: morganStream }));
 
 // Base API route
 app.get('/', (req, res) => {

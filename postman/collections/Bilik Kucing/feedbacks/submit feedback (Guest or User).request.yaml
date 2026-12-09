@@ -11,9 +11,9 @@ body:
   type: json
   content: |-
     {
-      "customer_name": "Rina Wijaya",
+      "customer_name": "Danendra 3",
       "rating": 5, // Pilihan: 1 | 2 | 3 | 4 | 5
-      "comment": "Tempatnya bersih, kucing-kucingnya ramah dan terawat, minuman Catpuccino enak sekali!"
+      "comment": "Jelek"
     }
 scripts:
   - type: afterResponse

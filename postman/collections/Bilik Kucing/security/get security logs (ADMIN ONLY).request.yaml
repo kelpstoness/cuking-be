@@ -1,0 +1,30 @@
+$kind: http-request
+description: |-
+  # Daftar Log Keamanan & IP Penyerang (`GET /api/v1/security/logs`)
+
+  Menampilkan daftar event keamanan terbaru beserta alamat IP, endpoint target, user-agent, dan jumlah strike dalam 15 menit terakhir.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+  - **Query Params Opsional**: `limit` (1–200), `event`, `ip`, `level` (`warn` | `error`)
+url: "{{LOCAL_BILIK}}api/v1/security/logs?limit=50"
+method: GET
+queryParams:
+  - key: limit
+    value: "50"
+  - key: event
+    value: "RATE_LIMIT_EXCEEDED"
+    disabled: true
+    description: "Pilihan: RATE_LIMIT_EXCEEDED | AUTH_FAILED | ACCESS_FORBIDDEN | REFRESH_TOKEN_REUSE | SUSPICIOUS_PROBE | SECURITY_ALERT"
+  - key: ip
+    value: "203.0.113.10"
+    disabled: true
+    description: "Filter berdasarkan alamat IP tertentu"
+  - key: level
+    value: "error"
+    disabled: true
+    description: "Pilihan: warn | error"
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 1000
