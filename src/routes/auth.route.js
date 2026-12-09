@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { AuthController } from '../controllers/auth.controller.js';
 import { authenticate } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validate.middleware.js';
-import { authLimiter } from '../middlewares/rateLimiter.middleware.js';
+import { authLimiter, otpEmailLimiter } from '../middlewares/rateLimiter.middleware.js';
 import {
   registerSchema,
   loginSchema,
@@ -25,13 +25,13 @@ router.post('/refresh', AuthController.refresh);
 router.post('/verify-email', authLimiter, validate(verifyEmailSchema, 'body'), AuthController.verifyEmail);
 router.post(
   '/resend-verification',
-  authLimiter,
+  otpEmailLimiter,
   validate(emailOnlySchema, 'body'),
   AuthController.resendVerification
 );
 router.post(
   '/forgot-password',
-  authLimiter,
+  otpEmailLimiter,
   validate(emailOnlySchema, 'body'),
   AuthController.forgotPassword
 );

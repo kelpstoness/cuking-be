@@ -52,7 +52,7 @@ export const env = {
 
   RATE_LIMIT: {
     GLOBAL_WINDOW_MINUTES: Number(process.env.RATE_LIMIT_GLOBAL_WINDOW_MINUTES) || 15,
-    GLOBAL_MAX: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 100,
+    GLOBAL_MAX: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 300,
     AUTH_WINDOW_MINUTES: Number(process.env.RATE_LIMIT_AUTH_WINDOW_MINUTES) || 15,
     AUTH_MAX: Number(process.env.RATE_LIMIT_AUTH_MAX) || 10,
   },
