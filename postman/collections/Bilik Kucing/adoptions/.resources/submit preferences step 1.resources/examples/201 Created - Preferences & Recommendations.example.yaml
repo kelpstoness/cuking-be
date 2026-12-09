@@ -37,12 +37,14 @@ response:
               "preference_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
               "cat_id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
               "rank_order": 1,
-              "cosine_score": 0.9428,
-              "total_penalty": 0,
-              "raw_match_score": 0.9428,
-              "final_priority_score": 0.9428,
-              "penalty_details": [],
-              "match_reasons": "Cocok 94% karena tingkat keramahan (5/5) sesuai keinginanmu, energi tinggi selaras dengan preferensimu, kelamin Jantan sesuai preferensi, kategori usia Remaja cocok, kondisi hunian dan kesiapan rumah memenuhi syarat.",
+              "match_score": 0.9428,
+              "match_reasons": [
+                "Tingkat keramahan (5/5) sesuai preferensi",
+                "Energi tinggi selaras dengan gaya hidupmu",
+                "Jenis kelamin Jantan sesuai preferensi",
+                "Kategori usia Remaja cocok",
+                "Kondisi hunian dan kesiapan rumah memenuhi syarat"
+              ],
               "cat": {
                 "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
                 "cat_code": "BK002",

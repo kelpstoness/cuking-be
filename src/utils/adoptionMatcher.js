@@ -181,39 +181,31 @@ export const scoreCatForAdopter = (preference, cat) => {
   const vecK = encodeCatVector(cat);
   const cosineScore = computeCosineSimilarity(vecA, vecK);
   const { totalPenalty, penaltyDetails } = evaluatePenalties(preference, cat);
-  const rawMatchScore = round4(Math.max(0, cosineScore - totalPenalty));
-  const finalPriorityScore = rawMatchScore;
+  const matchScore = round4(Math.max(0, cosineScore - totalPenalty));
 
-  const positiveReasons = [];
+  const reasons = [];
   if (Math.abs(Number(preference.pref_friendly) - Number(cat.friendliness_score)) <= 1) {
-    positiveReasons.push(`tingkat keramahan (${cat.friendliness_score}/5) sesuai keinginanmu`);
+    reasons.push(`Tingkat keramahan (${cat.friendliness_score}/5) sesuai preferensi`);
   }
   const energyMatch =
     (Number(preference.pref_energy) === 1 && cat.energy_level === 'Rendah') ||
     (Number(preference.pref_energy) === 2 && cat.energy_level === 'Tinggi');
   if (energyMatch) {
-    positiveReasons.push(`energi ${cat.energy_level.toLowerCase()} selaras dengan preferensimu`);
+    reasons.push(`Energi ${cat.energy_level.toLowerCase()} selaras dengan gaya hidupmu`);
   }
   if (preference.pref_gender === 'Tidak Ada' || preference.pref_gender === cat.gender) {
-    positiveReasons.push(`kelamin ${cat.gender} sesuai preferensi`);
+    reasons.push(`Jenis kelamin ${cat.gender} sesuai preferensi`);
   }
   if (preference.pref_age === 'Tidak Ada' || preference.pref_age === cat.age_category) {
-    positiveReasons.push(`kategori usia ${cat.age_category} cocok`);
+    reasons.push(`Kategori usia ${cat.age_category} cocok`);
   }
   if (penaltyDetails.length === 0) {
-    positiveReasons.push('kondisi hunian dan kesiapan rumah memenuhi syarat');
+    reasons.push('Kondisi hunian dan kesiapan rumah memenuhi syarat');
+  } else {
+    for (const p of penaltyDetails) {
+      reasons.push(p.message);
+    }
   }
-
-  const matchPct = Math.round(rawMatchScore * 100);
-  const summaryPrefix =
-    positiveReasons.length > 0
-      ? `Cocok ${matchPct}% karena ${positiveReasons.join(', ')}.`
-      : `Skor kecocokan ${matchPct}%.`;
-
-  const penaltyNote =
-    penaltyDetails.length > 0
-      ? ` Catatan penyesuaian: ${penaltyDetails.map((p) => p.message).join(' ')}`
-      : '';
 
   const featureSnapshot = {
     adopter_id: preference.adopter_code || null,
@@ -242,22 +234,16 @@ export const scoreCatForAdopter = (preference, cat) => {
   };
 
   return {
-    cosine_score: cosineScore,
-    total_penalty: totalPenalty,
-    raw_match_score: rawMatchScore,
-    final_priority_score: finalPriorityScore,
-    penalty_details: penaltyDetails,
-    match_reasons: `${summaryPrefix}${penaltyNote}`.trim(),
-    post_processing_note:
-      penaltyDetails.length > 0 ? penaltyDetails.map((p) => p.message).join(' | ') : null,
+    match_score: matchScore,
+    match_reasons: reasons,
     feature_snapshot: featureSnapshot,
   };
 };
 
 /**
- * Evaluate Red & Yellow Flags across Step-1 preferences, Step-2 answers, and recommendation penalties.
+ * Evaluate Red & Yellow Flags across Step-1 preferences and Step-2 answers.
  */
-export const evaluateAdoptionRisk = (preference, ticketInput, recommendation = null) => {
+export const evaluateAdoptionRisk = (preference, ticketInput) => {
   const reasons = [];
 
   // Step 1 Red & Yellow Flags
@@ -361,19 +347,6 @@ export const evaluateAdoptionRisk = (preference, ticketInput, recommendation = n
       field: 'readiness_level',
       message: 'Tingkat kesiapan "Masih jauh" memicu Flag Kuning (konfirmasi timeline kesiapan).',
     });
-  }
-
-  // Propagate non-housing penalty notes as yellow warnings if not already captured
-  if (Array.isArray(recommendation?.penalty_details)) {
-    for (const p of recommendation.penalty_details) {
-      if (p?.code && !['HOUSING_KOST', 'HOUSING_KONTRAKAN'].includes(p.code)) {
-        reasons.push({
-          level: 'yellow',
-          field: p.code.toLowerCase(),
-          message: p.message,
-        });
-      }
-    }
   }
 
   const hasRedFlag = reasons.some((r) => r.level === 'red');

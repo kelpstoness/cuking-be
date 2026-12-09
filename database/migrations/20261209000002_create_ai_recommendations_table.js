@@ -25,13 +25,8 @@ export const up = async (knex) => {
       .onDelete('CASCADE');
 
     table.integer('rank_order').notNullable();
-    table.decimal('cosine_score', 5, 4).notNullable();
-    table.decimal('total_penalty', 5, 4).notNullable().defaultTo(0);
-    table.decimal('raw_match_score', 5, 4).notNullable();
-    table.decimal('final_priority_score', 5, 4).notNullable();
-    table.jsonb('penalty_details').notNullable().defaultTo('[]');
-    table.text('match_reasons').notNullable();
-    table.text('post_processing_note').nullable();
+    table.decimal('match_score', 5, 4).notNullable();
+    table.jsonb('match_reasons').notNullable().defaultTo('[]');
     table.timestamp('created_at').defaultTo(knex.fn.now());
 
     table.unique(['preference_id', 'cat_id']);

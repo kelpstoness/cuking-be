@@ -2,12 +2,15 @@
 workspace:
   id: 13e59092-fe36-449a-81d4-b2c536307a80
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
 cloudResources:
   collections:
     ../postman/collections/Bilik Kucing: 4b126dff-c4fb-492c-a538-f78b15e78723
 
-# All resources in the `postman/` folder are automatically registered in Local View.
-# Point to additional files outside the `postman/` folder to register them individually. Example:
-#localResources:
-#  collections:
-#    - ../tests/E2E Test Collection/
+localResources:
+  specs:
+    - ../postman/specs/Bilik Kucing/Bilik Kucing.json
+resourceNameMappings:
+  specs:
+    - ../postman/specs/Bilik Kucing/Bilik Kucing.json: Bilik Kucing

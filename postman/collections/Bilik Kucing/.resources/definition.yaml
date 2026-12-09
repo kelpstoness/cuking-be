@@ -20,6 +20,9 @@ description: |-
   - `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`
   - `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`
   - `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)
+  - `{{AI_WEBHOOK_SECRET}}`: Secret header `x-ai-webhook-secret` untuk Model Rekomendasi AI (`/api/v1/cats/ai-feed` & `/api/v1/adoptions/training-pairs`)
+  - `{{ID_CAT}}` / `{{CODE_CAT}}`: UUID / kode kucing aktif (`BK001`, dst.)
+  - `{{ID_PREFERENCE}}` / `{{ID_RECOMMENDATION}}` / `{{ID_ADOPTION_TICKET}}`: UUID preferensi Step 1, rekomendasi AI, dan tiket adopsi aktif
 
   ## Akun Seeder Default (`password123`)
   - **Admin**: `admin@catcafe.com` (`is_email_verified: true`)
@@ -41,5 +44,9 @@ variables:
   ID_FEEDBACK: ""
   ID_KNOWLEDGE: ""
   RAG_WEBHOOK_SECRET: ""
+  AI_WEBHOOK_SECRET: ""
   ID_CAT: ""
   CODE_CAT: ""
+  ID_PREFERENCE: ""
+  ID_RECOMMENDATION: ""
+  ID_ADOPTION_TICKET: ""

@@ -6,7 +6,7 @@ description: |-
 
   - **Akses**: Publik
   - **Filter Opsional**: `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, `search`
-url: "{{LOCAL_BILIK}}api/v1/cats?page=1&limit=2"
+url: "{{LOCAL_BILIK}}api/v1/cats?page=1&limit=12"
 method: GET
 queryParams:
   - key: page
@@ -14,7 +14,7 @@ queryParams:
     disabled: false
     description: ""
   - key: limit
-    value: "2"
+    value: "12"
     disabled: false
     description: ""
   - key: status

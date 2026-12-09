@@ -23,10 +23,10 @@ response:
             {
               "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
               "rank_order": 1,
-              "cosine_score": 0.9428,
-              "total_penalty": 0,
-              "raw_match_score": 0.9428,
-              "final_priority_score": 0.9428,
+              "match_score": 0.9428,
+              "match_reasons": [
+                "Tingkat keramahan (5/5) sesuai preferensi"
+              ],
               "cat": {
                 "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
                 "cat_code": "BK002",

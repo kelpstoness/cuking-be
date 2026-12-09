@@ -19,7 +19,7 @@ response:
             "ticket_code": "ADP-2026-A1B2",
             "cat_code": "BK002",
             "cat_name": "Spot",
-            "raw_match_score": 0.9428,
+            "match_score": 0.9428,
             "risk_level": "Aman",
             "status": "Menunggu Konfirmasi WA"
           }
