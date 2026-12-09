@@ -66,15 +66,23 @@ describe('Cat Catalog & AI Prototype Feed Integration Tests (/api/v1/cats)', () 
   };
 
   let originalAiSecret;
+  let originalCatWebhookUrl;
+  let originalInboundToken;
 
   beforeEach(() => {
     vi.clearAllMocks();
     originalAiSecret = env.AI_MODEL.WEBHOOK_SECRET;
+    originalCatWebhookUrl = env.AI_MODEL.CAT_WEBHOOK_URL;
+    originalInboundToken = env.AI_MODEL.INBOUND_TOKEN;
     env.AI_MODEL.WEBHOOK_SECRET = 'test-ai-webhook-secret';
+    env.AI_MODEL.CAT_WEBHOOK_URL = '';
+    env.AI_MODEL.INBOUND_TOKEN = '';
   });
 
   afterEach(() => {
     env.AI_MODEL.WEBHOOK_SECRET = originalAiSecret;
+    env.AI_MODEL.CAT_WEBHOOK_URL = originalCatWebhookUrl;
+    env.AI_MODEL.INBOUND_TOKEN = originalInboundToken;
   });
 
   describe('GET /api/v1/cats & GET /api/v1/cats/:idOrCode (Public)', () => {
