@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Analisis Ulang Sentimen AI (`POST /api/v1/feedbacks/:id/analyze`)
+
+  Memanggil layanan Sentiment AI (`POST {{SENTIMENT_BASE_URL}}/predict` dengan header `X-Sentiment-Key`) untuk memprediksi ulang `sentiment_label` (`Positif` / `Netral` / `Negatif`) dan `sentiment_confidence` dari komentar ulasan yang sudah tersimpan.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}/analyze"
+method: POST
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 6000

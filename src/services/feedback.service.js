@@ -1,27 +1,116 @@
 import { FeedbackRepository } from '../repositories/feedback.repository.js';
+import { env } from '../config/env.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { logger } from '../utils/logger.js';
+
+const SENTIMENT_LABEL_MAP = {
+  positive: 'Positif',
+  neutral: 'Netral',
+  negative: 'Negatif',
+};
+
+const clamp01Round4 = (val) => {
+  const num = Number(val);
+  if (Number.isNaN(num)) return null;
+  const clamped = Math.max(0, Math.min(1, num));
+  return Math.round(clamped * 10000) / 10000;
+};
+
+export const mapSentimentLabel = (rawLabel) => {
+  const normalized = String(rawLabel || '').trim().toLowerCase();
+  return SENTIMENT_LABEL_MAP[normalized] || null;
+};
 
 export class FeedbackService {
   /**
-   * Create customer feedback / review (supports Guest or Logged-in user)
+   * Call external Sentiment AI service (`POST /predict` with `X-Sentiment-Key`).
+   * Non-fatal: logs warning and returns null on missing config, non-2xx, or timeout.
+   */
+  static async analyzeCommentSentiment(text) {
+    const baseUrl = env.SENTIMENT?.BASE_URL;
+    if (!baseUrl) {
+      return null;
+    }
+
+    const timeoutMs = env.SENTIMENT?.TIMEOUT_MS || 10000;
+    const headers = { 'Content-Type': 'application/json' };
+    if (env.SENTIMENT?.API_KEY) {
+      headers['X-Sentiment-Key'] = env.SENTIMENT.API_KEY;
+    }
+
+    try {
+      const response = await fetch(`${baseUrl}/predict`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ text }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+
+      if (!response.ok) {
+        logger.warn(`[SENTIMENT AI] Service returned HTTP ${response.status}`);
+        return null;
+      }
+
+      const data = await response.json();
+      const mappedLabel = mapSentimentLabel(data?.sentiment_label);
+      if (!mappedLabel) {
+        logger.warn(`[SENTIMENT AI] Unexpected sentiment_label: ${data?.sentiment_label}`);
+        return null;
+      }
+
+      return {
+        sentiment_label: mappedLabel,
+        sentiment_confidence: clamp01Round4(data.confidence),
+        sentiment_score: data.sentiment_score ?? null,
+        sentiment_score_0_100: data.sentiment_score_0_100 ?? null,
+        needs_review: Boolean(data.needs_review),
+        truncated: Boolean(data.truncated),
+        model_version: data.model_version || null,
+      };
+    } catch (err) {
+      logger.warn(`[SENTIMENT AI] Request failed (${err.message}), falling back to rating baseline`);
+      return null;
+    }
+  }
+
+  /**
+   * Create customer feedback / review (supports Guest or Logged-in user).
+   * Predicts sentiment via AI Sentiment Service with automatic rating-based fallback.
    */
   static async createFeedback(feedbackData, currentUser = null) {
-    // Baseline fallback sentiment before AI sentiment service updates it asynchronously
-    let initialSentiment = 'Netral';
-    if (feedbackData.rating >= 4) initialSentiment = 'Positif';
-    else if (feedbackData.rating <= 2) initialSentiment = 'Negatif';
+    let fallbackSentiment = 'Netral';
+    if (feedbackData.rating >= 4) fallbackSentiment = 'Positif';
+    else if (feedbackData.rating <= 2) fallbackSentiment = 'Negatif';
 
-    return FeedbackRepository.create({
+    const aiResult = await this.analyzeCommentSentiment(feedbackData.comment);
+
+    const created = await FeedbackRepository.create({
       user_id: currentUser?.id || null,
       customer_name: feedbackData.customer_name || currentUser?.full_name,
       rating: feedbackData.rating,
       comment: feedbackData.comment,
-      sentiment_label: initialSentiment,
-      sentiment_confidence: null,
+      sentiment_label: aiResult ? aiResult.sentiment_label : fallbackSentiment,
+      sentiment_confidence: aiResult ? aiResult.sentiment_confidence : null,
       is_wa_notified: false,
       is_simulated: false,
     });
+
+    const sentimentAnalysis = aiResult
+      ? {
+          source: 'ai_service',
+          sentiment_score: aiResult.sentiment_score,
+          sentiment_score_0_100: aiResult.sentiment_score_0_100,
+          needs_review: aiResult.needs_review,
+          truncated: aiResult.truncated,
+          model_version: aiResult.model_version,
+        }
+      : { source: 'rating_fallback' };
+
+    return {
+      ...created,
+      sentiment_analysis: sentimentAnalysis,
+    };
   }
 
   static async getFeedbacks({ page = 1, limit = 10, rating, sentimentLabel, search } = {}) {
@@ -58,7 +147,7 @@ export class FeedbackService {
   }
 
   /**
-   * Update sentiment analysis result & WA notification status (Admin / AI service)
+   * Update sentiment analysis result & WA notification status (Admin manual override)
    */
   static async updateSentiment(id, sentimentData) {
     const existing = await FeedbackRepository.findById(id);
@@ -67,6 +156,48 @@ export class FeedbackService {
     }
 
     return FeedbackRepository.update(id, sentimentData);
+  }
+
+  /**
+   * Re-analyze an existing feedback comment via Sentiment AI Service (Admin)
+   */
+  static async reanalyzeFeedbackSentiment(id) {
+    const existing = await FeedbackRepository.findById(id);
+    if (!existing) {
+      throw new AppError('Feedback not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (!env.SENTIMENT?.BASE_URL) {
+      throw new AppError(
+        'SENTIMENT_BASE_URL is not configured on the server',
+        HttpStatus.SERVICE_UNAVAILABLE
+      );
+    }
+
+    const aiResult = await this.analyzeCommentSentiment(existing.comment);
+    if (!aiResult) {
+      throw new AppError(
+        'Sentiment AI service is temporarily unavailable',
+        HttpStatus.BAD_GATEWAY
+      );
+    }
+
+    const updated = await FeedbackRepository.update(id, {
+      sentiment_label: aiResult.sentiment_label,
+      sentiment_confidence: aiResult.sentiment_confidence,
+    });
+
+    return {
+      ...updated,
+      sentiment_analysis: {
+        source: 'ai_service',
+        sentiment_score: aiResult.sentiment_score,
+        sentiment_score_0_100: aiResult.sentiment_score_0_100,
+        needs_review: aiResult.needs_review,
+        truncated: aiResult.truncated,
+        model_version: aiResult.model_version,
+      },
+    };
   }
 
   static async deleteFeedback(id) {

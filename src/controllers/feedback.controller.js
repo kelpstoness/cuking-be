@@ -98,6 +98,23 @@ export class FeedbackController {
   }
 
   /**
+   * POST /api/v1/feedbacks/:id/analyze (Admin Only - Re-analyze via AI Sentiment Service)
+   */
+  static async reanalyzeSentiment(req, res, next) {
+    try {
+      const updated = await FeedbackService.reanalyzeFeedbackSentiment(req.params.id);
+      return ApiResponse.success(
+        res,
+        'Feedback sentiment re-analyzed successfully',
+        updated,
+        HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * DELETE /api/v1/feedbacks/:id (Admin Only)
    */
   static async delete(req, res, next) {
