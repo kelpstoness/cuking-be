@@ -59,6 +59,22 @@ const buildExternalAdopterPayload = (adopterProfile) => ({
       .find(Boolean) || 'Indoor',
 });
 
+const buildRecommendationSourceNote = ({
+  matchedExternalCount,
+  totalCandidates,
+  fallbackReason = null,
+}) => {
+  if (matchedExternalCount > 0 && matchedExternalCount === totalCandidates) {
+    return 'Kalkulasi rekomendasi berasal dari model AI eksternal';
+  }
+  if (matchedExternalCount > 0 && matchedExternalCount < totalCandidates) {
+    return `Sebagian kalkulasi (${matchedExternalCount}/${totalCandidates} kucing) berasal dari model AI eksternal, sisanya menggunakan fallback backend`;
+  }
+  return fallbackReason
+    ? `Kalkulasi rekomendasi berasal dari fallback backend (${fallbackReason})`
+    : 'Kalkulasi rekomendasi berasal dari fallback backend';
+};
+
 export class AdoptionService {
   static async buildWhatsappConfirmationUrl(ticket, cat) {
     let cafeWa = '6281234567890';
@@ -91,6 +107,7 @@ export class AdoptionService {
     const recUrl = env.AI_MODEL?.RECOMMENDATION_URL;
     let externalByCatId = null;
     let recommendationSource = 'local_pencocokan_fallback';
+    let fallbackReason = !recUrl ? 'AI_RECOMMENDATION_URL belum dikonfigurasi' : null;
 
     if (recUrl && candidates.length > 0) {
       const headers = { 'Content-Type': 'application/json' };
@@ -115,11 +132,15 @@ export class AdoptionService {
             externalByCatId = new Map(
               list.map((item) => [item.cat_id || item.id, item]).filter(([k]) => Boolean(k))
             );
+          } else {
+            fallbackReason = 'Model AI eksternal mengembalikan daftar rekomendasi kosong';
           }
         } else {
+          fallbackReason = `Model AI eksternal mengembalikan HTTP ${res.status}`;
           logger.warn(`[AI RECOMMENDATION] External service returned ${res.status}, using local fallback`);
         }
       } catch (err) {
+        fallbackReason = `Model AI eksternal tidak dapat dihubungi (${err.message})`;
         logger.warn(`[AI RECOMMENDATION] External service unreachable (${err.message}), using local fallback`);
       }
     }
@@ -135,15 +156,22 @@ export class AdoptionService {
           match_score: roundScore4(ext.match_score),
           match_reasons: Array.isArray(ext.match_reasons) ? ext.match_reasons : [],
           rank_order: typeof ext.rank_order === 'number' ? ext.rank_order : null,
+          score_source: 'ai_service',
           feature_snapshot: local.feature_snapshot,
         };
       }
-      return { cat, rank_order: null, ...local };
+      return {
+        cat,
+        rank_order: null,
+        score_source: 'local_pencocokan_fallback',
+        ...local,
+      };
     });
 
     if (matchedExternalCount > 0) {
       recommendationSource = 'ai_service';
     } else if (externalByCatId && externalByCatId.size > 0) {
+      fallbackReason = 'cat_id dari model AI eksternal tidak cocok dengan data kucing di database backend';
       logger.warn(
         '[AI RECOMMENDATION] External service returned cat_ids not matching local DB candidates, using local fallback'
       );
@@ -164,7 +192,13 @@ export class AdoptionService {
       rank_order: idx + 1,
     }));
 
-    return { scored: ranked, recommendationSource };
+    const recommendationSourceNote = buildRecommendationSourceNote({
+      matchedExternalCount,
+      totalCandidates: ranked.length,
+      fallbackReason,
+    });
+
+    return { scored: ranked, recommendationSource, recommendationSourceNote };
   }
 
   /**
@@ -180,10 +214,8 @@ export class AdoptionService {
       includeDeceased: false,
     });
 
-    const { scored, recommendationSource } = await this.computeCandidateScores(
-      adopterProfile,
-      candidates
-    );
+    const { scored, recommendationSource, recommendationSourceNote } =
+      await this.computeCandidateScores(adopterProfile, candidates);
 
     const prefPayload = {
       adopter_code: adopterCode,
@@ -207,6 +239,7 @@ export class AdoptionService {
     return {
       preference,
       recommendation_source: recommendationSource,
+      recommendation_source_note: recommendationSourceNote,
       total_candidates: recommendations.length,
       recommendations,
     };
@@ -226,8 +259,17 @@ export class AdoptionService {
   static async getMyRecommendations(userId) {
     const preference = await this.getMyActivePreference(userId);
     const recommendations = await AdoptionRepository.findRecommendationsByPreferenceId(preference.id);
+    const matchedExternalCount = recommendations.filter((r) => r.score_source === 'ai_service').length;
+    const recommendationSource =
+      matchedExternalCount > 0 ? 'ai_service' : 'local_pencocokan_fallback';
+
     return {
       preference,
+      recommendation_source: recommendationSource,
+      recommendation_source_note: buildRecommendationSourceNote({
+        matchedExternalCount,
+        totalCandidates: recommendations.length,
+      }),
       total_candidates: recommendations.length,
       recommendations,
     };
