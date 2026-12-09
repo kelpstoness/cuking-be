@@ -344,6 +344,19 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       expect(res.body.data.recommendations[0].cat_id).toBe(catId);
     });
 
+    it('POST /api/v1/adoptions/preferences should return 401 when JWT user no longer exists in DB', async () => {
+      UserRepository.findById.mockResolvedValueOnce(null);
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/preferences')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(validStep1Body);
+
+      expect(res.status).toBe(401);
+      expect(res.body.success).toBe(false);
+      expect(AdoptionRepository.createPreferenceAndRecommendations).not.toHaveBeenCalled();
+    });
+
     it('GET /api/v1/cats/:idOrCode should attach my_recommendation when logged in', async () => {
       mockUserAuth();
       CatRepository.findByCatCode.mockResolvedValueOnce({

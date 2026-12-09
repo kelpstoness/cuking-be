@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { AuthService } from '../services/auth.service.js';
+import { UserRepository } from '../repositories/user.repository.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 
@@ -35,10 +36,13 @@ export const authenticate = async (req, res, next) => {
       throw new AppError('Invalid authentication token', HttpStatus.UNAUTHORIZED);
     }
 
-    // Load active user profile (cached in Redis)
-    const user = await AuthService.getProfile(decoded.id);
+    // Verify active user directly against PostgreSQL so stale Redis cache never triggers FK 500s
+    const user = await UserRepository.findById(decoded.id);
     if (!user) {
-      throw new AppError('User belonging to this token no longer exists', HttpStatus.UNAUTHORIZED);
+      throw new AppError(
+        'User belonging to this token no longer exists. Please login again.',
+        HttpStatus.UNAUTHORIZED
+      );
     }
 
     req.user = user;
@@ -67,7 +71,7 @@ export const optionalAuthenticate = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, env.JWT.SECRET);
-    const user = await AuthService.getProfile(decoded.id);
+    const user = await UserRepository.findById(decoded.id);
     if (user) {
       req.user = user;
       req.token = token;
