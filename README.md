@@ -19,7 +19,7 @@ Backend REST API siap produksi untuk platform **Bilik Kucing — Cat Cafe & Eate
 - **Email & Transactional OTP**: [Nodemailer](https://nodemailer.com/) (HTML & Plain-Text MIME sesuai *Design Guide Bilik Kucing*)
 - **Validation**: [Zod](https://zod.dev/)
 - **Rate Limiting**: [express-rate-limit](https://express-rate-limit.mintlify.app/) + [rate-limit-redis](https://github.com/express-rate-limit/rate-limit-redis) (Configurable via `.env`)
-- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**18 test suites / 136 tests**)
+- **Testing**: [Vitest](https://vitest.dev/) & [Supertest](https://github.com/ladjs/supertest) (**18 test suites / 137 tests**)
 - **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
 - **Security & Logging**: Helmet, CORS, Morgan, Winston
 
@@ -516,7 +516,7 @@ Semua endpoint diawali dengan prefix `/api/v1` dan dilindungi oleh `globalLimite
 - **`POST /api/v1/adoptions/preferences`** *(Authenticated User — Step 1)* — Simpan 10 fitur preferensi gaya hidup (termasuk multi-label `care_location`), hitung vektor biner 15-bit + skor rekomendasi (panggil `AI_RECOMMENDATION_URL` atau fallback lokal rumus `Pencocokan`: Cosine 15-bit − 8 Penalti), dan simpan ranking ke `ai_recommendations`.
 - **`GET /api/v1/adoptions/preferences/me`** *(Authenticated User)* — Ambil kuesioner preferensi aktif terakhir.
 - **`GET /api/v1/adoptions/recommendations/me`** *(Authenticated User)* — Ambil hasil ranking rekomendasi AI terakhir beserta detail kucing.
-- **`POST /api/v1/adoptions/tickets`** *(Authenticated User — Step 2)* — Ajukan tiket adopsi (**wajib menyertakan `recommendation_id`** milik sendiri dengan `raw_match_score > 0`), isi 5 pertanyaan Hard Filter + jadwal wawancara, auto-evaluasi `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`), terbitkan `ADP-YYYY-XXXX`, dan buat link WhatsApp konfirmasi.
+- **`POST /api/v1/adoptions/tickets`** *(Authenticated User — Step 2)* — Ajukan tiket adopsi (**wajib menyertakan `recommendation_id`** milik sendiri dengan `match_score > 0`), isi 5 pertanyaan Hard Filter + jadwal wawancara, auto-evaluasi `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`), terbitkan `ADP-YYYY-XXXX`, dan buat link WhatsApp konfirmasi.
 - **`GET /api/v1/adoptions/tickets/me`** *(Authenticated User)* — Riwayat tiket adopsi milik user.
 - **`PATCH /api/v1/adoptions/tickets/:id/cancel`** *(Authenticated User)* — Batalkan tiket sendiri (selama belum wawancara selesai; mengembalikan status kucing ke `Tersedia` jika perlu).
 - **`GET /api/v1/adoptions/tickets?status=&risk_level=&has_red_flag=&cat_id=&search=`** *(Admin only — Step 3)* — Daftar seluruh tiket pengajuan adopsi beserta filter risiko.

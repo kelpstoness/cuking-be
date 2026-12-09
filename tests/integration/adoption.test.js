@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 
 vi.mock('../../src/config/database.js', () => ({
@@ -111,6 +111,10 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
     env.AI_MODEL.RECOMMENDATION_URL = '';
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   describe('Step 1 — Preferences & AI Recommendations', () => {
     it('POST /api/v1/adoptions/preferences should encode 15-bit vector, rank candidates via local Pencocokan engine, and return 201', async () => {
       mockUserAuth();
@@ -141,16 +145,12 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       AdoptionRepository.createPreferenceAndRecommendations.mockImplementationOnce(
         async (_uid, prefPayload, scored) => ({
           preference: { id: prefId, ...prefPayload },
-          recommendations: scored.map((s, idx) => ({
+          recommendations: scored.map((s) => ({
             id: recId,
             preference_id: prefId,
             cat_id: s.cat.id,
-            rank_order: idx + 1,
-            cosine_score: s.cosine_score,
-            total_penalty: s.total_penalty,
-            raw_match_score: s.raw_match_score,
-            final_priority_score: s.final_priority_score,
-            penalty_details: s.penalty_details,
+            rank_order: s.rank_order,
+            match_score: s.match_score,
             match_reasons: s.match_reasons,
             cat: { id: s.cat.id, cat_code: s.cat.cat_code, name: s.cat.name },
           })),
@@ -165,7 +165,78 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       expect(res.status).toBe(201);
       expect(res.body.data.recommendation_source).toBe('local_pencocokan_fallback');
       expect(res.body.data.preference.care_location).toBe('Indoor; Semi-Outdoor');
-      expect(res.body.data.recommendations[0].raw_match_score).toBeGreaterThan(0.9);
+      expect(res.body.data.recommendations[0].match_score).toBeGreaterThan(0.9);
+      expect(Array.isArray(res.body.data.recommendations[0].match_reasons)).toBe(true);
+    });
+
+    it('POST /api/v1/adoptions/preferences should accept lean external AI model response { cat_id, match_score, match_reasons, rank_order }', async () => {
+      env.AI_MODEL.RECOMMENDATION_URL = 'https://ai.bilikkucing.test/recommend';
+      mockUserAuth();
+      AdoptionRepository.getNextAdopterCode.mockResolvedValueOnce('U002');
+      CatRepository.findForAiFeed.mockResolvedValueOnce([
+        {
+          id: catId,
+          cat_code: 'BK002',
+          name: 'Spot',
+          age_category: 'Remaja',
+          gender: 'Jantan',
+          req_housing: 'Rumah tapak',
+          req_care_area: 'Indoor',
+          compatible_with_cats: 'Ya',
+          requires_cat_companion: 'Tidak',
+          compatible_with_kids: 'Ya',
+          req_experience: 'Pemula',
+          friendliness_score: 5,
+          energy_level: 'Tinggi',
+          needs_regular_play: 'Ya',
+          status: 'Tersedia',
+          is_in_cafe: 'Ya',
+        },
+      ]);
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          recommendations: [
+            {
+              cat_id: catId,
+              match_score: 0.7936,
+              match_reasons: [],
+              rank_order: 1,
+            },
+          ],
+        }),
+      });
+
+      AdoptionRepository.createPreferenceAndRecommendations.mockImplementationOnce(
+        async (_uid, prefPayload, scored) => ({
+          preference: { id: prefId, ...prefPayload },
+          recommendations: scored.map((s) => ({
+            id: recId,
+            preference_id: prefId,
+            cat_id: s.cat.id,
+            rank_order: s.rank_order,
+            match_score: s.match_score,
+            match_reasons: s.match_reasons,
+            cat: { id: s.cat.id, cat_code: s.cat.cat_code, name: s.cat.name },
+          })),
+        })
+      );
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/preferences')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(validStep1Body);
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.recommendation_source).toBe('ai_service');
+      expect(res.body.data.recommendations[0]).toMatchObject({
+        cat_id: catId,
+        match_score: 0.7936,
+        match_reasons: [],
+        rank_order: 1,
+      });
     });
 
     it('GET /api/v1/cats/:idOrCode should attach my_recommendation when logged in', async () => {
@@ -179,7 +250,8 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       AdoptionRepository.findActiveRecommendationForUserCat.mockResolvedValueOnce({
         recommendation_id: recId,
         rank_order: 1,
-        raw_match_score: 0.9428,
+        match_score: 0.9428,
+        match_reasons: [],
       });
 
       const res = await request(app)
@@ -188,6 +260,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
 
       expect(res.status).toBe(200);
       expect(res.body.data.my_recommendation.recommendation_id).toBe(recId);
+      expect(res.body.data.my_recommendation.match_score).toBe(0.9428);
     });
   });
 
@@ -211,7 +284,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         user_id: userId,
         preference_id: prefId,
         cat_id: catId,
-        raw_match_score: '0.0000',
+        match_score: '0.0000',
       });
       AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
         id: prefId,
@@ -234,7 +307,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         user_id: otherUserId,
         preference_id: prefId,
         cat_id: catId,
-        raw_match_score: '0.9000',
+        match_score: '0.9000',
       });
 
       const res = await request(app)
@@ -252,8 +325,8 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         user_id: userId,
         preference_id: prefId,
         cat_id: catId,
-        raw_match_score: '0.4500',
-        penalty_details: [],
+        match_score: '0.4500',
+        match_reasons: [],
       });
       AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
         id: prefId,

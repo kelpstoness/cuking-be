@@ -104,36 +104,32 @@ export class AdoptionService {
     const scored = candidates.map((cat) => {
       const local = scoreCatForAdopter(adopterProfile, cat);
       const ext = externalByCatId?.get(cat.id);
-      if (ext && typeof ext.raw_match_score === 'number') {
+      if (ext && typeof ext.match_score === 'number') {
         return {
           cat,
-          cosine_score:
-            typeof ext.cosine_score === 'number' ? ext.cosine_score : local.cosine_score,
-          total_penalty:
-            typeof ext.total_penalty === 'number' ? ext.total_penalty : local.total_penalty,
-          raw_match_score: ext.raw_match_score,
-          final_priority_score:
-            typeof ext.final_priority_score === 'number'
-              ? ext.final_priority_score
-              : ext.raw_match_score,
-          penalty_details: Array.isArray(ext.penalty_details)
-            ? ext.penalty_details
-            : local.penalty_details,
-          match_reasons: ext.match_reasons || local.match_reasons,
-          post_processing_note: ext.post_processing_note ?? local.post_processing_note,
+          match_score: ext.match_score,
+          match_reasons: Array.isArray(ext.match_reasons) ? ext.match_reasons : [],
+          rank_order: typeof ext.rank_order === 'number' ? ext.rank_order : null,
           feature_snapshot: local.feature_snapshot,
         };
       }
-      return { cat, ...local };
+      return { cat, rank_order: null, ...local };
     });
 
     scored.sort((a, b) => {
-      if (b.raw_match_score !== a.raw_match_score) return b.raw_match_score - a.raw_match_score;
-      if (b.cosine_score !== a.cosine_score) return b.cosine_score - a.cosine_score;
+      if (a.rank_order !== null && b.rank_order !== null && a.rank_order !== b.rank_order) {
+        return a.rank_order - b.rank_order;
+      }
+      if (b.match_score !== a.match_score) return b.match_score - a.match_score;
       return String(a.cat.cat_code).localeCompare(String(b.cat.cat_code));
     });
 
-    return { scored, recommendationSource };
+    const ranked = scored.map((item, idx) => ({
+      ...item,
+      rank_order: item.rank_order ?? idx + 1,
+    }));
+
+    return { scored: ranked, recommendationSource };
   }
 
   /**
@@ -228,7 +224,7 @@ export class AdoptionService {
     }
 
     // Policy 1A: reject cats whose AI match score is 0
-    if (Number(recommendation.raw_match_score) <= 0) {
+    if (Number(recommendation.match_score) <= 0) {
       throw new AppError(
         'This cat cannot be adopted because the AI compatibility score is 0 due to critical mismatch penalties.',
         HttpStatus.UNPROCESSABLE_ENTITY
@@ -269,7 +265,7 @@ export class AdoptionService {
     }
 
     // Policy 2A: keep ticket submission open for Red Flag education/review in Admin Dashboard
-    const risk = evaluateAdoptionRisk(activePreference, ticketInput, recommendation);
+    const risk = evaluateAdoptionRisk(activePreference, ticketInput);
 
     let ticketCode = generateTicketCode();
     if (await AdoptionRepository.findTicketByCode(ticketCode)) {

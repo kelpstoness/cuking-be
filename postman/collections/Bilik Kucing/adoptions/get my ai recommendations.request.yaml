@@ -2,7 +2,7 @@ $kind: http-request
 description: |-
   # Ambil Hasil Rekomendasi AI Terakhir (`GET /api/v1/adoptions/recommendations/me`)
 
-  Mengambil ranking rekomendasi kucing AI terbaru milik user lengkap dengan `cosine_score`, `total_penalty`, `raw_match_score`, `penalty_details`, dan `match_reasons`.
+  Mengambil ranking rekomendasi kucing AI terbaru milik user lengkap dengan `match_score`, `match_reasons`, dan `rank_order`.
 
   - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
   - **Auto-Save Variables**: `{{ID_RECOMMENDATION}}`

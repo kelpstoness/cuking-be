@@ -61,14 +61,11 @@ export class AdoptionRepository {
           preference_id: preference.id,
           user_id: userId,
           cat_id: item.cat.id,
-          rank_order: idx + 1,
-          cosine_score: item.cosine_score,
-          total_penalty: item.total_penalty,
-          raw_match_score: item.raw_match_score,
-          final_priority_score: item.final_priority_score,
-          penalty_details: JSON.stringify(item.penalty_details || []),
-          match_reasons: item.match_reasons,
-          post_processing_note: item.post_processing_note || null,
+          rank_order: item.rank_order ?? idx + 1,
+          match_score: item.match_score,
+          match_reasons: JSON.stringify(
+            Array.isArray(item.match_reasons) ? item.match_reasons : []
+          ),
           created_at: trx.fn.now(),
         }));
 
@@ -78,7 +75,7 @@ export class AdoptionRepository {
           preference_id: preference.id,
           cat_id: item.cat.id,
           feature_snapshot: JSON.stringify(item.feature_snapshot || {}),
-          target_kecocokan: item.raw_match_score,
+          target_kecocokan: item.match_score,
           labeling_source: 'cosine_penalty',
           created_at: trx.fn.now(),
         }));
@@ -90,10 +87,8 @@ export class AdoptionRepository {
           const c = catMap.get(rec.cat_id);
           return {
             ...rec,
-            cosine_score: Number(rec.cosine_score),
-            total_penalty: Number(rec.total_penalty),
-            raw_match_score: Number(rec.raw_match_score),
-            final_priority_score: Number(rec.final_priority_score),
+            match_score: Number(rec.match_score),
+            match_reasons: Array.isArray(rec.match_reasons) ? rec.match_reasons : [],
             cat: c
               ? {
                   id: c.id,
@@ -165,10 +160,8 @@ export class AdoptionRepository {
 
       return {
         ...recFields,
-        cosine_score: Number(recFields.cosine_score),
-        total_penalty: Number(recFields.total_penalty),
-        raw_match_score: Number(recFields.raw_match_score),
-        final_priority_score: Number(recFields.final_priority_score),
+        match_score: Number(recFields.match_score),
+        match_reasons: Array.isArray(recFields.match_reasons) ? recFields.match_reasons : [],
         cat: {
           id: recFields.cat_id,
           cat_code,
@@ -197,11 +190,7 @@ export class AdoptionRepository {
         'rec.id as recommendation_id',
         'rec.preference_id',
         'rec.rank_order',
-        'rec.cosine_score',
-        'rec.total_penalty',
-        'rec.raw_match_score',
-        'rec.final_priority_score',
-        'rec.penalty_details',
+        'rec.match_score',
         'rec.match_reasons'
       )
       .where({
@@ -215,10 +204,8 @@ export class AdoptionRepository {
     if (!row) return null;
     return {
       ...row,
-      cosine_score: Number(row.cosine_score),
-      total_penalty: Number(row.total_penalty),
-      raw_match_score: Number(row.raw_match_score),
-      final_priority_score: Number(row.final_priority_score),
+      match_score: Number(row.match_score),
+      match_reasons: Array.isArray(row.match_reasons) ? row.match_reasons : [],
     };
   }
 
@@ -277,9 +264,7 @@ export class AdoptionRepository {
         'p.cat_experience as pref_cat_experience',
         'p.daily_alone_hours as pref_daily_alone_hours',
         'r.rank_order as rec_rank_order',
-        'r.raw_match_score as rec_raw_match_score',
-        'r.cosine_score as rec_cosine_score',
-        'r.total_penalty as rec_total_penalty',
+        'r.match_score as rec_match_score',
         'r.match_reasons as rec_match_reasons',
         'u.email as user_email'
       )
@@ -301,9 +286,7 @@ export class AdoptionRepository {
       pref_cat_experience,
       pref_daily_alone_hours,
       rec_rank_order,
-      rec_raw_match_score,
-      rec_cosine_score,
-      rec_total_penalty,
+      rec_match_score,
       rec_match_reasons,
       user_email,
       ...ticketFields
@@ -332,10 +315,8 @@ export class AdoptionRepository {
       recommendation_summary: {
         id: ticketFields.recommendation_id,
         rank_order: rec_rank_order,
-        cosine_score: rec_cosine_score !== null ? Number(rec_cosine_score) : null,
-        total_penalty: rec_total_penalty !== null ? Number(rec_total_penalty) : null,
-        raw_match_score: rec_raw_match_score !== null ? Number(rec_raw_match_score) : null,
-        match_reasons: rec_match_reasons,
+        match_score: rec_match_score !== null ? Number(rec_match_score) : null,
+        match_reasons: Array.isArray(rec_match_reasons) ? rec_match_reasons : [],
       },
     };
   }
@@ -385,7 +366,7 @@ export class AdoptionRepository {
         'c.name as cat_name',
         'c.photo_url as cat_photo_url',
         'c.status as cat_status',
-        'r.raw_match_score'
+        'r.match_score'
       )
       .modify(applyFilters)
       .orderBy('t.created_at', 'desc')
@@ -401,7 +382,7 @@ export class AdoptionRepository {
     return {
       tickets: rows.map((r) => ({
         ...r,
-        raw_match_score: r.raw_match_score !== null ? Number(r.raw_match_score) : null,
+        match_score: r.match_score !== null ? Number(r.match_score) : null,
       })),
       total: Number(totalCount?.count || 0),
     };

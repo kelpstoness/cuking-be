@@ -20,7 +20,7 @@ response:
             "applicant_name": "Nadia Adopter",
             "cat_code": "BK002",
             "cat_name": "Spot",
-            "raw_match_score": 0.9428,
+            "match_score": 0.9428,
             "has_red_flag": false,
             "risk_level": "Aman",
             "status": "Menunggu Konfirmasi WA"

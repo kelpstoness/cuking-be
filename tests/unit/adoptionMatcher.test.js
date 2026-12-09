@@ -127,9 +127,9 @@ describe('adoptionMatcher Unit Tests', () => {
         }
       );
 
-      expect(scored.raw_match_score).toBe(0);
-      expect(scored.cosine_score).toBeGreaterThan(0);
-      expect(scored.total_penalty).toBe(1);
+      expect(scored.match_score).toBe(0);
+      expect(Array.isArray(scored.match_reasons)).toBe(true);
+      expect(scored.match_reasons.length).toBeGreaterThan(0);
     });
   });
 
@@ -143,7 +143,7 @@ describe('adoptionMatcher Unit Tests', () => {
     };
 
     it('should return Aman when Step 1 and Step 2 answers have zero flags', () => {
-      const res = evaluateAdoptionRisk(idealPreference, safeTicketInput, { penalty_details: [] });
+      const res = evaluateAdoptionRisk(idealPreference, safeTicketInput);
       expect(res.has_red_flag).toBe(false);
       expect(res.risk_level).toBe('Aman');
       expect(res.red_flag_reasons).toEqual([]);
