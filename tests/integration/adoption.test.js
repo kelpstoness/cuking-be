@@ -105,13 +105,28 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
     proposed_interview_time: 'Siang 13:00 WIB',
   };
 
+  let originalAiSecret;
+  let originalRecUrl;
+  let originalInboundToken;
+  let originalCatWebhookUrl;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    originalAiSecret = env.AI_MODEL.WEBHOOK_SECRET;
+    originalRecUrl = env.AI_MODEL.RECOMMENDATION_URL;
+    originalInboundToken = env.AI_MODEL.INBOUND_TOKEN;
+    originalCatWebhookUrl = env.AI_MODEL.CAT_WEBHOOK_URL;
     env.AI_MODEL.WEBHOOK_SECRET = 'test-ai-secret';
     env.AI_MODEL.RECOMMENDATION_URL = '';
+    env.AI_MODEL.INBOUND_TOKEN = '';
+    env.AI_MODEL.CAT_WEBHOOK_URL = '';
   });
 
   afterEach(() => {
+    env.AI_MODEL.WEBHOOK_SECRET = originalAiSecret;
+    env.AI_MODEL.RECOMMENDATION_URL = originalRecUrl;
+    env.AI_MODEL.INBOUND_TOKEN = originalInboundToken;
+    env.AI_MODEL.CAT_WEBHOOK_URL = originalCatWebhookUrl;
     vi.restoreAllMocks();
   });
 
@@ -169,8 +184,9 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       expect(Array.isArray(res.body.data.recommendations[0].match_reasons)).toBe(true);
     });
 
-    it('POST /api/v1/adoptions/preferences should accept lean external AI model response { cat_id, match_score, match_reasons, rank_order }', async () => {
-      env.AI_MODEL.RECOMMENDATION_URL = 'https://ai.bilikkucing.test/recommend';
+    it('POST /api/v1/adoptions/preferences should send OpenAPI AdopterProfile only and accept lean external AI model response', async () => {
+      env.AI_MODEL.RECOMMENDATION_URL = 'https://ai.bilikkucing.test/recommendations';
+      env.AI_MODEL.INBOUND_TOKEN = 'test-hf-bearer';
       mockUserAuth();
       AdoptionRepository.getNextAdopterCode.mockResolvedValueOnce('U002');
       CatRepository.findForAiFeed.mockResolvedValueOnce([
@@ -194,14 +210,14 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         },
       ]);
 
-      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
         ok: true,
         status: 200,
         json: async () => ({
           recommendations: [
             {
               cat_id: catId,
-              match_score: 0.7936,
+              match_score: 0.79364,
               match_reasons: [],
               rank_order: 1,
             },
@@ -230,6 +246,30 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         .send(validStep1Body);
 
       expect(res.status).toBe(201);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      const [calledUrl, fetchOpts] = fetchSpy.mock.calls[0];
+      expect(calledUrl).toBe('https://ai.bilikkucing.test/recommendations');
+      expect(fetchOpts.headers).toMatchObject({
+        Authorization: 'Bearer test-hf-bearer',
+        'x-ai-webhook-secret': 'test-ai-secret',
+      });
+      const sentBody = JSON.parse(fetchOpts.body);
+      expect(sentBody).toEqual({
+        adopter: {
+          adopter_id: 'U002',
+          pref_ramah: 5,
+          pref_energi: 'Aktif',
+          jam_ditinggal: '0-4',
+          pref_gender: 'Jantan',
+          pref_umur: 'Remaja',
+          ada_anak: 'Tidak',
+          jml_kucing: '1-2',
+          pengalaman: 'Berpengalaman',
+          tipe_hunian: 'Rumah tapak',
+          lokasi_pemeliharaan: 'Indoor',
+        },
+      });
+      expect(sentBody.cats).toBeUndefined();
       expect(res.body.data.recommendation_source).toBe('ai_service');
       expect(res.body.data.recommendations[0]).toMatchObject({
         cat_id: catId,
@@ -237,6 +277,71 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         match_reasons: [],
         rank_order: 1,
       });
+    });
+
+    it('POST /api/v1/adoptions/preferences should fall back to local Pencocokan when external AI cat_ids do not match DB candidates', async () => {
+      env.AI_MODEL.RECOMMENDATION_URL = 'https://ai.bilikkucing.test/recommendations';
+      mockUserAuth();
+      AdoptionRepository.getNextAdopterCode.mockResolvedValueOnce('U003');
+      CatRepository.findForAiFeed.mockResolvedValueOnce([
+        {
+          id: catId,
+          cat_code: 'BK002',
+          name: 'Spot',
+          age_category: 'Remaja',
+          gender: 'Jantan',
+          req_housing: 'Rumah tapak',
+          req_care_area: 'Indoor',
+          compatible_with_cats: 'Ya',
+          requires_cat_companion: 'Tidak',
+          compatible_with_kids: 'Ya',
+          req_experience: 'Pemula',
+          friendliness_score: 5,
+          energy_level: 'Tinggi',
+          needs_regular_play: 'Ya',
+          status: 'Tersedia',
+          is_in_cafe: 'Ya',
+        },
+      ]);
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          recommendations: [
+            {
+              cat_id: '99999999-0000-4000-8000-000000000000',
+              match_score: 0.99,
+              match_reasons: [],
+              rank_order: 1,
+            },
+          ],
+        }),
+      });
+
+      AdoptionRepository.createPreferenceAndRecommendations.mockImplementationOnce(
+        async (_uid, prefPayload, scored) => ({
+          preference: { id: prefId, ...prefPayload },
+          recommendations: scored.map((s) => ({
+            id: recId,
+            preference_id: prefId,
+            cat_id: s.cat.id,
+            rank_order: s.rank_order,
+            match_score: s.match_score,
+            match_reasons: s.match_reasons,
+            cat: { id: s.cat.id, cat_code: s.cat.cat_code, name: s.cat.name },
+          })),
+        })
+      );
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/preferences')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(validStep1Body);
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.recommendation_source).toBe('local_pencocokan_fallback');
+      expect(res.body.data.recommendations[0].cat_id).toBe(catId);
     });
 
     it('GET /api/v1/cats/:idOrCode should attach my_recommendation when logged in', async () => {

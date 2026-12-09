@@ -35,6 +35,30 @@ const formatWaNumber = (raw) => {
   return digits || '6281234567890';
 };
 
+const roundScore4 = (val) => Math.round(Math.min(1, Math.max(0, Number(val))) * 10000) / 10000;
+
+/**
+ * Map internal adopter profile fields to the live Hugging Face OpenAPI AdopterProfile contract.
+ */
+const buildExternalAdopterPayload = (adopterProfile) => ({
+  adopter_id: adopterProfile.adopter_code,
+  pref_ramah: Number(adopterProfile.pref_friendly),
+  pref_energi: Number(adopterProfile.pref_energy) === 1 ? 'Tenang' : 'Aktif',
+  jam_ditinggal: adopterProfile.daily_alone_hours,
+  pref_gender: adopterProfile.pref_gender || 'Tidak Ada',
+  pref_umur: adopterProfile.pref_age || 'Tidak Ada',
+  ada_anak: Number(adopterProfile.has_children) === 1 ? 'Ya' : 'Tidak',
+  jml_kucing: adopterProfile.existing_cat_count,
+  pengalaman: Number(adopterProfile.cat_experience) === 1 ? 'Berpengalaman' : 'Pemula',
+  tipe_hunian: adopterProfile.housing_type,
+  // shortcut: AI service currently accepts single enum for lokasi_pemeliharaan, upgrade when AI supports multi-label
+  lokasi_pemeliharaan:
+    String(adopterProfile.care_location || 'Indoor')
+      .split(/[;,]/)
+      .map((item) => item.trim())
+      .find(Boolean) || 'Indoor',
+});
+
 export class AdoptionService {
   static async buildWhatsappConfirmationUrl(ticket, cat) {
     let cafeWa = '6281234567890';
@@ -81,8 +105,8 @@ export class AdoptionService {
         const res = await fetch(recUrl, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ adopter: adopterProfile, cats: candidates }),
-          signal: AbortSignal.timeout(5000),
+          body: JSON.stringify({ adopter: buildExternalAdopterPayload(adopterProfile) }),
+          signal: AbortSignal.timeout(env.AI_MODEL?.TIMEOUT_MS || 10000),
         });
         if (res.ok) {
           const json = await res.json();
@@ -91,7 +115,6 @@ export class AdoptionService {
             externalByCatId = new Map(
               list.map((item) => [item.cat_id || item.id, item]).filter(([k]) => Boolean(k))
             );
-            recommendationSource = 'ai_service';
           }
         } else {
           logger.warn(`[AI RECOMMENDATION] External service returned ${res.status}, using local fallback`);
@@ -101,13 +124,15 @@ export class AdoptionService {
       }
     }
 
+    let matchedExternalCount = 0;
     const scored = candidates.map((cat) => {
       const local = scoreCatForAdopter(adopterProfile, cat);
       const ext = externalByCatId?.get(cat.id);
       if (ext && typeof ext.match_score === 'number') {
+        matchedExternalCount += 1;
         return {
           cat,
-          match_score: ext.match_score,
+          match_score: roundScore4(ext.match_score),
           match_reasons: Array.isArray(ext.match_reasons) ? ext.match_reasons : [],
           rank_order: typeof ext.rank_order === 'number' ? ext.rank_order : null,
           feature_snapshot: local.feature_snapshot,
@@ -115,6 +140,14 @@ export class AdoptionService {
       }
       return { cat, rank_order: null, ...local };
     });
+
+    if (matchedExternalCount > 0) {
+      recommendationSource = 'ai_service';
+    } else if (externalByCatId && externalByCatId.size > 0) {
+      logger.warn(
+        '[AI RECOMMENDATION] External service returned cat_ids not matching local DB candidates, using local fallback'
+      );
+    }
 
     scored.sort((a, b) => {
       if (a.rank_order !== null && b.rank_order !== null && a.rank_order !== b.rank_order) {

@@ -80,7 +80,7 @@ export class CatService {
         method: 'POST',
         headers,
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(env.AI_MODEL?.TIMEOUT_MS || 10000),
       });
 
       if (!response.ok) {

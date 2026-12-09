@@ -52,7 +52,7 @@ export const env = {
 
   RATE_LIMIT: {
     GLOBAL_WINDOW_MINUTES: Number(process.env.RATE_LIMIT_GLOBAL_WINDOW_MINUTES) || 15,
-    GLOBAL_MAX: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 100,
+    GLOBAL_MAX: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 300,
     AUTH_WINDOW_MINUTES: Number(process.env.RATE_LIMIT_AUTH_WINDOW_MINUTES) || 15,
     AUTH_MAX: Number(process.env.RATE_LIMIT_AUTH_MAX) || 10,
   },
@@ -68,6 +68,7 @@ export const env = {
     RECOMMENDATION_URL: process.env.AI_RECOMMENDATION_URL || '',
     WEBHOOK_SECRET: process.env.AI_WEBHOOK_SECRET || '',
     INBOUND_TOKEN: process.env.AI_MODEL_INBOUND_TOKEN || '',
+    TIMEOUT_MS: Number(process.env.AI_MODEL_TIMEOUT_MS) || 10000,
   },
 
   SENTIMENT: {
