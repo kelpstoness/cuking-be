@@ -76,19 +76,21 @@ export class AdoptionRepository {
           cat_id: item.cat.id,
           feature_snapshot: JSON.stringify(item.feature_snapshot || {}),
           target_kecocokan: item.match_score,
-          labeling_source: 'cosine_penalty',
+          labeling_source: item.score_source === 'ai_service' ? 'ai_service' : 'cosine_penalty',
           created_at: trx.fn.now(),
         }));
 
         await trx(this.trainingPairsTable).insert(pairRows);
 
-        const catMap = new Map(scoredItems.map((s) => [s.cat.id, s.cat]));
+        const scoredByCatId = new Map(scoredItems.map((s) => [s.cat.id, s]));
         recommendations = insertedRecs.map((rec) => {
-          const c = catMap.get(rec.cat_id);
+          const item = scoredByCatId.get(rec.cat_id);
+          const c = item?.cat;
           return {
             ...rec,
             match_score: Number(rec.match_score),
             match_reasons: Array.isArray(rec.match_reasons) ? rec.match_reasons : [],
+            score_source: item?.score_source || 'local_pencocokan_fallback',
             cat: c
               ? {
                   id: c.id,
@@ -138,7 +140,15 @@ export class AdoptionRepository {
         'c.friendliness_score as cat_friendliness_score',
         'c.energy_level as cat_energy_level',
         'c.status as cat_status',
-        'c.is_in_cafe as cat_is_in_cafe'
+        'c.is_in_cafe as cat_is_in_cafe',
+        db.raw(
+          `(SELECT tp.labeling_source FROM ai_training_pairs tp
+            WHERE tp.preference_id = rec.preference_id
+              AND tp.cat_id = rec.cat_id
+              AND tp.labeling_source IN ('ai_service', 'cosine_penalty')
+            ORDER BY tp.created_at DESC
+            LIMIT 1) as score_labeling_source`
+        )
       )
       .where('rec.preference_id', preferenceId)
       .orderBy('rec.rank_order', 'asc');
@@ -155,6 +165,7 @@ export class AdoptionRepository {
         cat_energy_level,
         cat_status,
         cat_is_in_cafe,
+        score_labeling_source,
         ...recFields
       } = r;
 
@@ -162,6 +173,8 @@ export class AdoptionRepository {
         ...recFields,
         match_score: Number(recFields.match_score),
         match_reasons: Array.isArray(recFields.match_reasons) ? recFields.match_reasons : [],
+        score_source:
+          score_labeling_source === 'ai_service' ? 'ai_service' : 'local_pencocokan_fallback',
         cat: {
           id: recFields.cat_id,
           cat_code,

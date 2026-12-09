@@ -167,6 +167,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
             rank_order: s.rank_order,
             match_score: s.match_score,
             match_reasons: s.match_reasons,
+            score_source: s.score_source,
             cat: { id: s.cat.id, cat_code: s.cat.cat_code, name: s.cat.name },
           })),
         })
@@ -179,8 +180,10 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
 
       expect(res.status).toBe(201);
       expect(res.body.data.recommendation_source).toBe('local_pencocokan_fallback');
+      expect(res.body.data.recommendation_source_note).toContain('fallback backend');
       expect(res.body.data.preference.care_location).toBe('Indoor; Semi-Outdoor');
       expect(res.body.data.recommendations[0].match_score).toBeGreaterThan(0.9);
+      expect(res.body.data.recommendations[0].score_source).toBe('local_pencocokan_fallback');
       expect(Array.isArray(res.body.data.recommendations[0].match_reasons)).toBe(true);
     });
 
@@ -235,6 +238,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
             rank_order: s.rank_order,
             match_score: s.match_score,
             match_reasons: s.match_reasons,
+            score_source: s.score_source,
             cat: { id: s.cat.id, cat_code: s.cat.cat_code, name: s.cat.name },
           })),
         })
@@ -271,11 +275,15 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       });
       expect(sentBody.cats).toBeUndefined();
       expect(res.body.data.recommendation_source).toBe('ai_service');
+      expect(res.body.data.recommendation_source_note).toBe(
+        'Kalkulasi rekomendasi berasal dari model AI eksternal'
+      );
       expect(res.body.data.recommendations[0]).toMatchObject({
         cat_id: catId,
         match_score: 0.7936,
         match_reasons: [],
         rank_order: 1,
+        score_source: 'ai_service',
       });
     });
 
@@ -329,6 +337,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
             rank_order: s.rank_order,
             match_score: s.match_score,
             match_reasons: s.match_reasons,
+            score_source: s.score_source,
             cat: { id: s.cat.id, cat_code: s.cat.cat_code, name: s.cat.name },
           })),
         })
@@ -341,7 +350,39 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
 
       expect(res.status).toBe(201);
       expect(res.body.data.recommendation_source).toBe('local_pencocokan_fallback');
+      expect(res.body.data.recommendation_source_note).toContain('cat_id dari model AI eksternal tidak cocok');
       expect(res.body.data.recommendations[0].cat_id).toBe(catId);
+      expect(res.body.data.recommendations[0].score_source).toBe('local_pencocokan_fallback');
+    });
+
+    it('GET /api/v1/adoptions/recommendations/me should return recommendation_source and recommendation_source_note', async () => {
+      mockUserAuth();
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
+        id: prefId,
+        adopter_code: 'U001',
+      });
+      AdoptionRepository.findRecommendationsByPreferenceId.mockResolvedValueOnce([
+        {
+          id: recId,
+          preference_id: prefId,
+          cat_id: catId,
+          rank_order: 1,
+          match_score: 0.85,
+          match_reasons: ['Cocok tinggal di rumah tapak'],
+          score_source: 'ai_service',
+        },
+      ]);
+
+      const res = await request(app)
+        .get('/api/v1/adoptions/recommendations/me')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.recommendation_source).toBe('ai_service');
+      expect(res.body.data.recommendation_source_note).toBe(
+        'Kalkulasi rekomendasi berasal dari model AI eksternal'
+      );
+      expect(res.body.data.recommendations[0].score_source).toBe('ai_service');
     });
 
     it('POST /api/v1/adoptions/preferences should return 401 when JWT user no longer exists in DB', async () => {
