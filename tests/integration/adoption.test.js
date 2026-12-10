@@ -838,5 +838,55 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
 
       expect(res.status).toBe(422);
     });
+
+    it('GET /api/v1/adoptions/tickets/me and GET /api/v1/adoptions/tickets should include nested cat info', async () => {
+      const ticketSample = {
+        id: ticketId,
+        ticket_code: 'ADP-2026-DIR1',
+        applicant_name: 'Nadia Adopter',
+        status: 'Menunggu Konfirmasi WA',
+        risk_level: 'Aman',
+        cat: {
+          id: catId,
+          cat_code: 'BK002',
+          name: 'Spot',
+          photo_url: 'https://images.unsplash.com/photo-1',
+          age_category: 'Remaja',
+          gender: 'Jantan',
+          status: 'Dalam proses',
+        },
+      };
+
+      mockUserAuth();
+      AdoptionRepository.findAllTickets.mockResolvedValueOnce({ tickets: [ticketSample], total: 1 });
+      const userRes = await request(app)
+        .get('/api/v1/adoptions/tickets/me')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(userRes.status).toBe(200);
+      expect(userRes.body.data[0].cat).toMatchObject({
+        id: catId,
+        cat_code: 'BK002',
+        name: 'Spot',
+        status: 'Dalam proses',
+      });
+
+      mockAdminAuth();
+      AdoptionRepository.findAllTickets.mockResolvedValueOnce({ tickets: [ticketSample], total: 1 });
+      const adminRes = await request(app)
+        .get('/api/v1/adoptions/tickets?search=Spot')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(adminRes.status).toBe(200);
+      expect(AdoptionRepository.findAllTickets).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: 'Spot' })
+      );
+      expect(adminRes.body.data[0].cat).toMatchObject({
+        id: catId,
+        cat_code: 'BK002',
+        name: 'Spot',
+        status: 'Dalam proses',
+      });
+    });
   });
 });
