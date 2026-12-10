@@ -2,7 +2,8 @@ $kind: http-request
 description: |-
   # Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)
 
-  Mengajukan keseriusan adopsi **wajib menggunakan `recommendation_id`** dari hasil Step 1 dengan `match_score > 0`.
+  Mengajukan keseriusan adopsi dapat **memilih kucing tersedia langsung (`cat_id`)** ataupun lewat hasil rekomendasi AI (`recommendation_id`) — wajib kirim minimal salah satu.
+  Saat tiket berhasil dibuat, status kucing otomatis berubah menjadi **`Dalam proses`** dan memicu webhook `cat.status_changed` ke AI model.
 
   - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
   - **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).
@@ -14,6 +15,8 @@ body:
   type: json
   content: |-
     {
+      // Wajib isi salah satu: "cat_id" (pilih kucing tersedia langsung) ATAU "recommendation_id" (opsional dari Step 1)
+      "cat_id": "{{ID_CAT}}",
       "recommendation_id": "{{ID_RECOMMENDATION}}",
       "applicant_name": "Nadia Adopter",
       "whatsapp_number": "081234567890",

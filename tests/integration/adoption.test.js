@@ -423,40 +423,84 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
     });
   });
 
-  describe('Step 2 — Anti-Bypass & Adoption Ticket Submission', () => {
-    it('should return 422 when recommendation_id is missing (anti-bypass)', async () => {
+  describe('Step 2 — Direct Cat Pick or AI Recommendation & Adoption Ticket Submission', () => {
+    it('should return 422 when both cat_id and recommendation_id are missing', async () => {
       mockUserAuth();
-      const { recommendation_id: _omitted, ...noRecBody } = validStep2Body;
+      const { recommendation_id: _omitted, ...noTargetBody } = validStep2Body;
 
       const res = await request(app)
         .post('/api/v1/adoptions/tickets')
         .set('Authorization', `Bearer ${userToken}`)
-        .send(noRecBody);
+        .send(noTargetBody);
 
       expect(res.status).toBe(422);
     });
 
-    it('should return 422 when AI match score is 0 (Policy 1A)', async () => {
-      mockUserAuth();
-      AdoptionRepository.findRecommendationById.mockResolvedValueOnce({
-        id: recId,
-        user_id: userId,
-        preference_id: prefId,
-        cat_id: catId,
-        match_score: '0.0000',
-      });
-      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
-        id: prefId,
-        user_id: userId,
-        is_active: true,
+    it('should allow direct cat_id adoption without recommendation_id, set cat Dalam proses, and trigger AI webhook', async () => {
+      env.AI_MODEL.CAT_WEBHOOK_URL = 'https://ai.bilikkucing.test/events';
+      env.AI_MODEL.WEBHOOK_SECRET = 'test-ai-secret';
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
       });
 
+      mockUserAuth();
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce(null);
+      CatRepository.findById.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        name: 'Spot',
+        status: 'Tersedia',
+        deceased_date: null,
+      });
+      AdoptionRepository.findActiveTicketByUserAndCat.mockResolvedValueOnce(null);
+      AdoptionRepository.findTicketByCode.mockResolvedValueOnce(null);
+      AdoptionRepository.createTicket.mockImplementationOnce(async (payload) => ({
+        id: ticketId,
+        ...payload,
+      }));
+      CatRepository.update.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        status: 'Dalam proses',
+        updated_at: '2026-12-10T04:00:00.000Z',
+      });
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
+      AdoptionRepository.findTicketById.mockResolvedValueOnce({
+        id: ticketId,
+        ticket_code: 'ADP-2026-DIR1',
+        preference_id: null,
+        recommendation_id: null,
+        preference_summary: null,
+        recommendation_summary: null,
+        status: 'Menunggu Konfirmasi WA',
+        cat: { id: catId, cat_code: 'BK002', name: 'Spot', status: 'Dalam proses' },
+      });
+
+      const { recommendation_id: _omitted, ...directBody } = validStep2Body;
       const res = await request(app)
         .post('/api/v1/adoptions/tickets')
         .set('Authorization', `Bearer ${userToken}`)
-        .send(validStep2Body);
+        .send({ ...directBody, cat_id: catId });
 
-      expect(res.status).toBe(422);
+      expect(res.status).toBe(201);
+      expect(AdoptionRepository.createTicket).toHaveBeenCalledWith(
+        expect.objectContaining({
+          cat_id: catId,
+          preference_id: null,
+          recommendation_id: null,
+        })
+      );
+      expect(CatRepository.update).toHaveBeenCalledWith(catId, { status: 'Dalam proses' }, null);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      const [hookUrl, hookOpts] = fetchSpy.mock.calls[0];
+      expect(hookUrl).toBe('https://ai.bilikkucing.test/events');
+      expect(JSON.parse(hookOpts.body)).toMatchObject({
+        event: 'cat.status_changed',
+        cat_id: catId,
+        cat_code: 'BK002',
+        status: 'Dalam proses',
+      });
     });
 
     it('should return 403 if recommendation belongs to another user', async () => {
@@ -508,6 +552,12 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         id: ticketId,
         ...payload,
       }));
+      CatRepository.update.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        status: 'Dalam proses',
+        updated_at: '2026-12-10T04:00:00.000Z',
+      });
       SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
       AdoptionRepository.findTicketById.mockResolvedValueOnce({
         id: ticketId,
@@ -582,6 +632,12 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         id: ticketId,
         ...payload,
       }));
+      CatRepository.update.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        status: 'Dalam proses',
+        updated_at: '2026-12-10T04:00:00.000Z',
+      });
       SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
       AdoptionRepository.findTicketById.mockResolvedValueOnce({
         id: ticketId,
@@ -600,6 +656,52 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         expect.objectContaining({ proposed_interview_time: '13:30' })
       );
       expect(decodeURIComponent(okRes.body.data.whatsapp_confirmation_url)).toContain('(13:30 WIB)');
+    });
+
+    it('PATCH /api/v1/adoptions/tickets/:id/cancel from Menunggu Konfirmasi WA should revert cat to Tersedia and dispatch AI webhook', async () => {
+      env.AI_MODEL.CAT_WEBHOOK_URL = 'https://ai.bilikkucing.test/events';
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+      });
+
+      mockUserAuth();
+      AdoptionRepository.findTicketById
+        .mockResolvedValueOnce({
+          id: ticketId,
+          user_id: userId,
+          cat_id: catId,
+          status: 'Menunggu Konfirmasi WA',
+          cat: { id: catId, cat_code: 'BK002', status: 'Dalam proses' },
+        })
+        .mockResolvedValueOnce({
+          id: ticketId,
+          user_id: userId,
+          cat_id: catId,
+          status: 'Dibatalkan',
+          cat: { id: catId, cat_code: 'BK002', status: 'Tersedia' },
+        });
+      AdoptionRepository.updateTicket.mockResolvedValueOnce({ id: ticketId });
+      AdoptionRepository.countOtherActiveInterviewTicketsForCat.mockResolvedValueOnce(0);
+      CatRepository.update.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        status: 'Tersedia',
+        updated_at: '2026-12-10T04:05:00.000Z',
+      });
+
+      const res = await request(app)
+        .patch(`/api/v1/adoptions/tickets/${ticketId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(CatRepository.update).toHaveBeenCalledWith(catId, { status: 'Tersedia' }, null);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toMatchObject({
+        event: 'cat.status_changed',
+        cat_id: catId,
+        status: 'Tersedia',
+      });
     });
   });
 

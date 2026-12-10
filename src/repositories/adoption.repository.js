@@ -238,7 +238,7 @@ export class AdoptionRepository {
     const row = await db(this.ticketsTable)
       .count('id as count')
       .where({ cat_id: catId })
-      .whereIn('status', ['Jadwal Wawancara Disepakati', 'Wawancara Selesai'])
+      .whereIn('status', ACTIVE_TICKET_STATUSES)
       .whereNot({ id: excludeTicketId })
       .first();
 
@@ -315,22 +315,26 @@ export class AdoptionRepository {
         photo_url: cat_photo_url,
         status: cat_status,
       },
-      preference_summary: {
-        id: ticketFields.preference_id,
-        adopter_code,
-        housing_type: pref_housing_type,
-        care_location: pref_care_location,
-        existing_cat_count: pref_existing_cat_count,
-        has_children: pref_has_children,
-        cat_experience: pref_cat_experience,
-        daily_alone_hours: pref_daily_alone_hours,
-      },
-      recommendation_summary: {
-        id: ticketFields.recommendation_id,
-        rank_order: rec_rank_order,
-        match_score: rec_match_score !== null ? Number(rec_match_score) : null,
-        match_reasons: Array.isArray(rec_match_reasons) ? rec_match_reasons : [],
-      },
+      preference_summary: ticketFields.preference_id
+        ? {
+            id: ticketFields.preference_id,
+            adopter_code,
+            housing_type: pref_housing_type,
+            care_location: pref_care_location,
+            existing_cat_count: pref_existing_cat_count,
+            has_children: pref_has_children,
+            cat_experience: pref_cat_experience,
+            daily_alone_hours: pref_daily_alone_hours,
+          }
+        : null,
+      recommendation_summary: ticketFields.recommendation_id
+        ? {
+            id: ticketFields.recommendation_id,
+            rank_order: rec_rank_order,
+            match_score: rec_match_score !== null ? Number(rec_match_score) : null,
+            match_reasons: Array.isArray(rec_match_reasons) ? rec_match_reasons : [],
+          }
+        : null,
     };
   }
 

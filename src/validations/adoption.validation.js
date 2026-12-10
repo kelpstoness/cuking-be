@@ -192,39 +192,48 @@ export const createPreferenceSchema = z.object({
   pref_age: z.enum(PREF_AGES).optional().default('Tidak Ada'),
 });
 
-export const createTicketSchema = z.object({
-  recommendation_id: z
-    .string({ required_error: 'recommendation_id is required (must adopt via AI recommendation)' })
-    .trim()
-    .uuid('recommendation_id must be a valid UUID'),
-  applicant_name: optionalTrimmedString(100, 'applicant_name'),
-  whatsapp_number: optionalTrimmedString(30, 'whatsapp_number'),
-  city_or_address: optionalTrimmedString(500, 'city_or_address'),
-  financial_readiness: z.enum(FINANCIAL_OPTIONS, {
-    required_error: 'financial_readiness is required (Ya | Tidak)',
-  }),
-  existing_cats_sterilized: z.enum(STERILIZED_OPTIONS, {
-    required_error: 'existing_cats_sterilized is required (Sudah | Belum | Tidak punya)',
-  }),
-  occupation: z
-    .string({ required_error: 'occupation is required' })
-    .trim()
-    .min(2, 'occupation must be at least 2 characters')
-    .max(100, 'occupation must be at most 100 characters'),
-  adoption_reason: z
-    .string({ required_error: 'adoption_reason is required' })
-    .trim()
-    .min(3, 'adoption_reason must be at least 3 characters')
-    .max(500, 'adoption_reason must be at most 500 characters'),
-  readiness_level: z.enum(READINESS_LEVELS, {
-    required_error: 'readiness_level is required',
-  }),
-  is_commitment_agreed: z.literal(true, {
-    errorMap: () => ({ message: 'Commitment agreement must be accepted (true)' }),
-  }),
-  proposed_interview_date: dateNotPastField,
-  proposed_interview_time: requiredTimeField('proposed_interview_time'),
-});
+const optionalUuidField = (label) =>
+  z.preprocess(
+    (v) => (v === '' || v === null || v === undefined ? undefined : typeof v === 'string' ? v.trim() : v),
+    z.string().uuid(`${label} must be a valid UUID`).optional()
+  );
+
+export const createTicketSchema = z
+  .object({
+    cat_id: optionalUuidField('cat_id'),
+    recommendation_id: optionalUuidField('recommendation_id'),
+    applicant_name: optionalTrimmedString(100, 'applicant_name'),
+    whatsapp_number: optionalTrimmedString(30, 'whatsapp_number'),
+    city_or_address: optionalTrimmedString(500, 'city_or_address'),
+    financial_readiness: z.enum(FINANCIAL_OPTIONS, {
+      required_error: 'financial_readiness is required (Ya | Tidak)',
+    }),
+    existing_cats_sterilized: z.enum(STERILIZED_OPTIONS, {
+      required_error: 'existing_cats_sterilized is required (Sudah | Belum | Tidak punya)',
+    }),
+    occupation: z
+      .string({ required_error: 'occupation is required' })
+      .trim()
+      .min(2, 'occupation must be at least 2 characters')
+      .max(100, 'occupation must be at most 100 characters'),
+    adoption_reason: z
+      .string({ required_error: 'adoption_reason is required' })
+      .trim()
+      .min(3, 'adoption_reason must be at least 3 characters')
+      .max(500, 'adoption_reason must be at most 500 characters'),
+    readiness_level: z.enum(READINESS_LEVELS, {
+      required_error: 'readiness_level is required',
+    }),
+    is_commitment_agreed: z.literal(true, {
+      errorMap: () => ({ message: 'Commitment agreement must be accepted (true)' }),
+    }),
+    proposed_interview_date: dateNotPastField,
+    proposed_interview_time: requiredTimeField('proposed_interview_time'),
+  })
+  .refine((data) => Boolean(data.cat_id || data.recommendation_id), {
+    message: 'Either cat_id or recommendation_id is required',
+    path: ['cat_id'],
+  });
 
 export const adminUpdateTicketSchema = z.object({
   status: z.enum(TICKET_STATUSES).optional(),

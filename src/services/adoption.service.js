@@ -282,41 +282,53 @@ export class AdoptionService {
   }
 
   /**
-   * Step 2: Create serious adoption ticket (strictly gated via AI recommendation)
+   * Step 2: Create serious adoption ticket (supports direct cat_id pick or AI recommendation_id),
+   * lock cat status to 'Dalam proses', and dispatch AI status-change webhook.
    */
   static async createAdoptionTicket(user, ticketInput) {
-    const recommendation = await AdoptionRepository.findRecommendationById(
-      ticketInput.recommendation_id
-    );
-    if (!recommendation) {
-      throw new AppError('AI recommendation not found', HttpStatus.NOT_FOUND);
-    }
-    if (recommendation.user_id !== user.id) {
-      throw new AppError(
-        'Forbidden: Recommendation does not belong to the current user',
-        HttpStatus.FORBIDDEN
-      );
-    }
-
     const activePreference = await AdoptionRepository.findActivePreferenceByUserId(user.id);
-    if (!activePreference || recommendation.preference_id !== activePreference.id) {
-      throw new AppError(
-        'Recommendation is outdated. Please submit an adoption ticket using your latest active preferences.',
-        HttpStatus.BAD_REQUEST
+    let targetCatId = ticketInput.cat_id || null;
+    let recommendationId = null;
+
+    if (ticketInput.recommendation_id) {
+      const recommendation = await AdoptionRepository.findRecommendationById(
+        ticketInput.recommendation_id
       );
+      if (!recommendation) {
+        throw new AppError('AI recommendation not found', HttpStatus.NOT_FOUND);
+      }
+      if (recommendation.user_id !== user.id) {
+        throw new AppError(
+          'Forbidden: Recommendation does not belong to the current user',
+          HttpStatus.FORBIDDEN
+        );
+      }
+      if (!activePreference || recommendation.preference_id !== activePreference.id) {
+        throw new AppError(
+          'Recommendation is outdated. Please submit an adoption ticket using your latest active preferences.',
+          HttpStatus.BAD_REQUEST
+        );
+      }
+      if (targetCatId && targetCatId !== recommendation.cat_id) {
+        throw new AppError(
+          'cat_id does not match the provided recommendation_id',
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      targetCatId = recommendation.cat_id;
+      recommendationId = recommendation.id;
+    } else if (activePreference && targetCatId) {
+      const matchedRec = await AdoptionRepository.findActiveRecommendationForUserCat(
+        user.id,
+        targetCatId
+      );
+      recommendationId = matchedRec?.recommendation_id || null;
     }
 
-    // Policy 1A: reject cats whose AI match score is 0
-    if (Number(recommendation.match_score) <= 0) {
-      throw new AppError(
-        'This cat cannot be adopted because the AI compatibility score is 0 due to critical mismatch penalties.',
-        HttpStatus.UNPROCESSABLE_ENTITY
-      );
-    }
-
-    const cat = await CatRepository.findById(recommendation.cat_id);
+    const cat = await CatRepository.findById(targetCatId);
     if (!cat) {
-      throw new AppError('Cat referenced by recommendation no longer exists', HttpStatus.NOT_FOUND);
+      throw new AppError('Selected cat not found', HttpStatus.NOT_FOUND);
     }
     if (cat.status !== 'Tersedia' || cat.deceased_date) {
       throw new AppError(
@@ -359,8 +371,8 @@ export class AdoptionService {
       ticket_code: ticketCode,
       user_id: user.id,
       cat_id: cat.id,
-      preference_id: activePreference.id,
-      recommendation_id: recommendation.id,
+      preference_id: activePreference?.id || null,
+      recommendation_id: recommendationId,
       applicant_name: applicantName,
       whatsapp_number: whatsappNumber,
       city_or_address: cityOrAddress,
@@ -378,6 +390,8 @@ export class AdoptionService {
       status: 'Menunggu Konfirmasi WA',
       is_simulated: false,
     });
+
+    await this.syncCatStatusFromTicket(cat.id, { status: 'Dalam proses' });
 
     const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(created, cat);
     const fullTicket = await AdoptionRepository.findTicketById(created.id);
@@ -442,7 +456,7 @@ export class AdoptionService {
 
     await AdoptionRepository.updateTicket(ticketId, { status: 'Dibatalkan' });
 
-    if (ticket.status === 'Jadwal Wawancara Disepakati' && ticket.cat?.status === 'Dalam proses') {
+    if (ticket.cat?.status === 'Dalam proses') {
       await this.revertCatToAvailableIfNoOtherInterviews(ticket.cat_id, ticketId);
     }
 
@@ -502,6 +516,7 @@ export class AdoptionService {
   }
 
   static async recordOutcomeTrainingPair(ticket, targetKecocokan, labelingSource) {
+    if (!ticket?.preference_id) return;
     const preference = await AdoptionRepository.findPreferenceById(ticket.preference_id);
     const cat = await CatRepository.findById(ticket.cat_id);
     if (!preference || !cat) return;
@@ -571,7 +586,9 @@ export class AdoptionService {
     // Policy 3A Cat Status Synchronization + AI Outcome Recording
     if (nextStatus && nextStatus !== existing.status) {
       if (nextStatus === 'Jadwal Wawancara Disepakati') {
-        await this.syncCatStatusFromTicket(existing.cat_id, { status: 'Dalam proses' });
+        if (existing.cat?.status !== 'Dalam proses') {
+          await this.syncCatStatusFromTicket(existing.cat_id, { status: 'Dalam proses' });
+        }
       } else if (nextStatus === 'Disetujui (Diadopsi)') {
         await this.syncCatStatusFromTicket(existing.cat_id, {
           status: 'Diadopsi',

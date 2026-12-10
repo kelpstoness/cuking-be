@@ -22,6 +22,12 @@ response:
           "red_flag_reasons": [],
           "proposed_interview_date": "2026-12-20",
           "proposed_interview_time": "13:00",
+          "cat": {
+            "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
+            "cat_code": "BK002",
+            "name": "Spot",
+            "status": "Dalam proses"
+          },
           "whatsapp_confirmation_url": "https://wa.me/628990819994?text=Halo..."
         }
       }
