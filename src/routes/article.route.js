@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { ArticleController } from '../controllers/article.controller.js';
-import { authenticate, authorize } from '../middlewares/auth.middleware.js';
+import { authenticate, authorize, optionalAuthenticate } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validate.middleware.js';
 import { uploadImageList } from '../middlewares/upload.middleware.js';
 import {
@@ -12,9 +12,14 @@ import {
 
 const router = Router();
 
-// Public routes
-router.get('/', ArticleController.getAll);
-router.get('/:idOrSlug', validate(articleIdOrSlugParamSchema, 'params'), ArticleController.getByIdOrSlug);
+// Public routes (Draft articles are visible to Admin only)
+router.get('/', optionalAuthenticate, ArticleController.getAll);
+router.get(
+  '/:idOrSlug',
+  optionalAuthenticate,
+  validate(articleIdOrSlugParamSchema, 'params'),
+  ArticleController.getByIdOrSlug
+);
 
 // Admin-only routes
 router.post(

@@ -22,7 +22,7 @@ response:
             "whatsapp_number": "6281299887766",
             "customer_email": "nadia.putri@example.com",
             "reservation_date": "2026-12-10",
-            "reservation_time": "15:00 WIB",
+            "reservation_time": "15:00",
             "guest_count": 3,
             "table_area": "Catroom Area",
             "special_requests": "Mohon dekat area kucing yang tenang",

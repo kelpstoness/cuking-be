@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Batalkan Reservasi Meja Saya (`PATCH /api/v1/reservations/:id/cancel`)
+
+  User membatalkan reservasi meja miliknya sendiri selama status masih `Menunggu Konfirmasi` atau `Dikonfirmasi`.
+
+  - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
+url: "{{LOCAL_BILIK}}api/v1/reservations/{{ID_RESERVATION}}/cancel"
+method: PATCH
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 3500

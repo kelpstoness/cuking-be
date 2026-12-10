@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requiredTimeField } from './adoption.validation.js';
 
 export const RESERVATION_STATUSES = [
   'Menunggu Konfirmasi',
@@ -38,11 +39,7 @@ export const createReservationSchema = z.object({
   reservation_date: z
     .string({ required_error: 'Reservation date is required' })
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Reservation date must be in YYYY-MM-DD format'),
-  reservation_time: z
-    .string({ required_error: 'Reservation time is required' })
-    .trim()
-    .min(3, 'Reservation time is required')
-    .max(30, 'Reservation time must be at most 30 characters'),
+  reservation_time: requiredTimeField('reservation_time'),
   guest_count: intGuestCount.optional().default(2),
   table_area: z
     .string()
@@ -61,7 +58,7 @@ export const updateReservationSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Reservation date must be in YYYY-MM-DD format')
     .optional(),
-  reservation_time: z.string().trim().min(3).max(30).optional(),
+  reservation_time: requiredTimeField('reservation_time').optional(),
   guest_count: intGuestCount.optional(),
   admin_notes: z.string().trim().max(1000).optional().nullable(),
 });

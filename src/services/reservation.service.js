@@ -31,12 +31,19 @@ export class ReservationService {
       // Fallback to default number if settings lookup fails
     }
 
+    const rawTime = String(reservation.reservation_time || '').trim();
+    const formattedTime = rawTime
+      ? /wib$/i.test(rawTime)
+        ? rawTime
+        : `${rawTime} WIB`
+      : '';
+
     const message = [
       `Halo Admin Bilik Kucing! Saya ingin konfirmasi reservasi meja kafe:`,
       `• Kode Booking: ${reservation.reservation_code}`,
       `• Nama: ${reservation.customer_name}`,
       `• Tanggal: ${reservation.reservation_date}`,
-      `• Jam: ${reservation.reservation_time}`,
+      `• Jam: ${formattedTime}`,
       `• Jumlah Tamu: ${reservation.guest_count} orang`,
       reservation.table_area ? `• Area: ${reservation.table_area}` : null,
       reservation.special_requests ? `• Catatan: ${reservation.special_requests}` : null,
@@ -144,6 +151,27 @@ export class ReservationService {
     }
 
     return ReservationRepository.update(id, payload);
+  }
+
+  static async cancelMyReservation(id, userId) {
+    const existing = await ReservationRepository.findById(id);
+    if (!existing) {
+      throw new AppError('Reservation not found', HttpStatus.NOT_FOUND);
+    }
+    if (existing.user_id !== userId) {
+      throw new AppError(
+        'Forbidden: You can only cancel your own reservation',
+        HttpStatus.FORBIDDEN
+      );
+    }
+    if (!['Menunggu Konfirmasi', 'Dikonfirmasi'].includes(existing.status)) {
+      throw new AppError(
+        `Reservation with status "${existing.status}" can no longer be cancelled`,
+        HttpStatus.BAD_REQUEST
+      );
+    }
+
+    return ReservationRepository.update(id, { status: 'Dibatalkan' });
   }
 
   static async deleteReservation(id) {

@@ -54,7 +54,7 @@ export class ArticleService {
   /**
    * Get article by UUID or Slug (with Redis Cache-Aside)
    */
-  static async getArticleByIdOrSlug(idOrSlug) {
+  static async getArticleByIdOrSlug(idOrSlug, { includeDraft = false } = {}) {
     const cacheKey = `${CACHE_KEY_PREFIX}${idOrSlug}`;
 
     try {
@@ -62,10 +62,15 @@ export class ArticleService {
         const cached = await redis.get(cacheKey);
         if (cached) {
           logger.debug(`Cache hit for key: ${cacheKey}`);
-          return JSON.parse(cached);
+          const parsed = JSON.parse(cached);
+          if (!includeDraft && parsed.status !== 'Published') {
+            throw new AppError('Article not found', HttpStatus.NOT_FOUND);
+          }
+          return parsed;
         }
       }
     } catch (err) {
+      if (err instanceof AppError) throw err;
       logger.warn(`Redis get article error: ${err.message}`);
     }
 
@@ -74,7 +79,7 @@ export class ArticleService {
       ? await ArticleRepository.findById(idOrSlug)
       : await ArticleRepository.findBySlug(idOrSlug);
 
-    if (!article) {
+    if (!article || (!includeDraft && article.status !== 'Published')) {
       throw new AppError('Article not found', HttpStatus.NOT_FOUND);
     }
 

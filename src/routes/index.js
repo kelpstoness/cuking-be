@@ -13,6 +13,7 @@ import reservationRoute from './reservation.route.js';
 import feedbackRoute from './feedback.route.js';
 import ragRoute from './rag.route.js';
 import securityRoute from './security.route.js';
+import dashboardRoute from './dashboard.route.js';
 
 const router = Router();
 
@@ -31,5 +32,6 @@ router.use('/reservations', reservationRoute);
 router.use('/feedbacks', feedbackRoute);
 router.use('/rag', ragRoute);
 router.use('/security', securityRoute);
+router.use('/dashboard', dashboardRoute);
 
 export default router;

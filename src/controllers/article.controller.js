@@ -12,7 +12,8 @@ export class ArticleController {
       const page = Math.max(1, parseInt(req.query.page, 10) || 1);
       const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
       const category = req.query.category;
-      const status = req.query.status;
+      const isAdmin = req.user?.role === 'admin';
+      const status = isAdmin ? req.query.status : 'Published';
       const search = req.query.search;
 
       const result = await ArticleService.getArticles({
@@ -40,7 +41,10 @@ export class ArticleController {
    */
   static async getByIdOrSlug(req, res, next) {
     try {
-      const article = await ArticleService.getArticleByIdOrSlug(req.params.idOrSlug);
+      const includeDraft = req.user?.role === 'admin';
+      const article = await ArticleService.getArticleByIdOrSlug(req.params.idOrSlug, {
+        includeDraft,
+      });
       return ApiResponse.success(res, 'Article retrieved successfully', article, HttpStatus.OK);
     } catch (error) {
       next(error);

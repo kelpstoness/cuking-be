@@ -1,0 +1,19 @@
+$kind: http-request
+description: |-
+  # Ringkasan KPI Dashboard Admin (`GET /api/v1/dashboard/summary`)
+
+  Mengembalikan statistik teragregasi untuk halaman awal Dashboard Admin dalam 1 request:
+  - `cats`: `total`, `available`, `in_process`, `adopted`, `unavailable`
+  - `adoptions`: `total_tickets`, `pending_wa`, `scheduled`, `interview_done`, `approved`, `red_flag_active`
+  - `reservations`: `total`, `pending`, `confirmed`, `today`
+  - `feedbacks`: `total`, `average_rating`, `positive`, `neutral`, `negative`
+  - `users`: `total`, `verified`, `admins`
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/dashboard/summary"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 1000

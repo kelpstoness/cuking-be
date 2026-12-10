@@ -84,7 +84,7 @@ describe('Reservations & Feedbacks Integration Tests', () => {
         customer_name: 'Nadia Putri',
         whatsapp_number: '081299887766',
         reservation_date: '2026-12-01',
-        reservation_time: '14:00 WIB',
+        reservation_time: '14:00',
         guest_count: 3,
         table_area: 'Catroom Area',
       });
@@ -92,8 +92,10 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
       expect(res.body.data.user_id).toBeNull();
+      expect(res.body.data.reservation_time).toBe('14:00');
       expect(res.body.data.reservation_code).toMatch(/^RSV-\d{4}-[A-F0-9]{4}$/);
       expect(res.body.data.whatsapp_confirmation_url).toContain('https://wa.me/6281234567890');
+      expect(decodeURIComponent(res.body.data.whatsapp_confirmation_url)).toContain('14:00 WIB');
     });
 
     it('POST /api/v1/reservations should attach user_id when user is logged in', async () => {
@@ -119,7 +121,7 @@ describe('Reservations & Feedbacks Integration Tests', () => {
           customer_name: 'John Doe',
           whatsapp_number: '081233445566',
           reservation_date: '2026-12-05',
-          reservation_time: '16:00 WIB',
+          reservation_time: '16:00',
           guest_count: 2,
         });
 
@@ -172,6 +174,88 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.data.status).toBe('Dikonfirmasi');
       expect(res.body.data.table_number).toBe('Meja 04');
+    });
+
+    it('POST /api/v1/reservations should reject invalid reservation_time (422) and normalize HH:mm:ss', async () => {
+      for (const badTime of ['14:00 WIB', '25:99', '']) {
+        const badRes = await request(app).post('/api/v1/reservations').send({
+          customer_name: 'Nadia Putri',
+          whatsapp_number: '081299887766',
+          reservation_date: '2026-12-01',
+          reservation_time: badTime,
+        });
+        expect(badRes.status).toBe(422);
+      }
+
+      ReservationRepository.findByCode.mockResolvedValueOnce(null);
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '6281234567890' });
+      ReservationRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const okRes = await request(app).post('/api/v1/reservations').send({
+        customer_name: 'Nadia Putri',
+        whatsapp_number: '081299887766',
+        reservation_date: '2026-12-01',
+        reservation_time: '15:30:00',
+      });
+      expect(okRes.status).toBe(201);
+      expect(okRes.body.data.reservation_time).toBe('15:30');
+    });
+
+    it('PATCH /api/v1/reservations/:id/cancel should allow owner cancel (200), block others (403), and reject Selesai (400)', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+      ReservationRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        user_id: 'user-uuid-1',
+        status: 'Menunggu Konfirmasi',
+      });
+      ReservationRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        user_id: 'user-uuid-1',
+        status: 'Dibatalkan',
+      });
+
+      const okRes = await request(app)
+        .patch(`/api/v1/reservations/${sampleId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(okRes.status).toBe(200);
+      expect(okRes.body.data.status).toBe('Dibatalkan');
+
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+      ReservationRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        user_id: 'other-user-uuid',
+        status: 'Menunggu Konfirmasi',
+      });
+      const forbiddenRes = await request(app)
+        .patch(`/api/v1/reservations/${sampleId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(forbiddenRes.status).toBe(403);
+
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+      ReservationRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        user_id: 'user-uuid-1',
+        status: 'Selesai',
+      });
+      const completedRes = await request(app)
+        .patch(`/api/v1/reservations/${sampleId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(completedRes.status).toBe(400);
     });
   });
 
