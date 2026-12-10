@@ -244,16 +244,17 @@ export const scoreCatForAdopter = (preference, cat) => {
  * Evaluate Red & Yellow Flags across Step-1 preferences and Step-2 answers.
  */
 export const evaluateAdoptionRisk = (preference, ticketInput) => {
+  const pref = preference || {};
   const reasons = [];
 
   // Step 1 Red & Yellow Flags
-  if (preference.housing_type === 'Kost') {
+  if (pref.housing_type === 'Kost') {
     reasons.push({
       level: 'red',
       field: 'housing_type',
       message: 'Tipe hunian Kost memicu Flag Merah (risiko aturan kos & ruang terbatas).',
     });
-  } else if (preference.housing_type === 'Kontrakan') {
+  } else if (pref.housing_type === 'Kontrakan') {
     reasons.push({
       level: 'yellow',
       field: 'housing_type',
@@ -261,7 +262,7 @@ export const evaluateAdoptionRisk = (preference, ticketInput) => {
     });
   }
 
-  if (preference.existing_cat_count === '>5') {
+  if (pref.existing_cat_count === '>5') {
     reasons.push({
       level: 'red',
       field: 'existing_cat_count',
@@ -269,7 +270,11 @@ export const evaluateAdoptionRisk = (preference, ticketInput) => {
     });
   }
 
-  if (Number(preference.cat_experience) === 0) {
+  if (
+    pref.cat_experience !== null &&
+    pref.cat_experience !== undefined &&
+    Number(pref.cat_experience) === 0
+  ) {
     reasons.push({
       level: 'yellow',
       field: 'cat_experience',

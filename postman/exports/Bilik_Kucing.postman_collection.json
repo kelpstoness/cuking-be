@@ -4523,7 +4523,7 @@
                 },
                 {
                   "key": "status",
-                  "value": "Tersedia",
+                  "value": "Dalam Proses",
                   "description": "Pilihan: Tersedia | Dalam proses | Diadopsi | Tidak Tersedia",
                   "disabled": true
                 },
@@ -5832,14 +5832,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"recommendation_id\": \"{{ID_RECOMMENDATION}}\",\n  \"applicant_name\": \"Nadia Adopter\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Jl. Margonda Raya No. 10, Depok\",\n  // Pilihan financial_readiness: \"Ya\" | \"Tidak\" (Merah)\n  \"financial_readiness\": \"Ya\",\n  // Pilihan existing_cats_sterilized: \"Sudah\" | \"Belum\" (Merah) | \"Tidak punya\"\n  \"existing_cats_sterilized\": \"Sudah\",\n  // Pilihan occupation (12 Opsi + Free Text):\n  // Aman: \"Karyawan Swasta\" | \"Pegawai Negeri Sipil (PNS / ASN)\" | \"TNI / Polri\" | \"Karyawan BUMN / BUMD\" | \"Wiraswasta / Pengusaha / Pemilik Usaha\" | \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\" | \"Pensiunan\"\n  // Kuning: \"Pelajar / Mahasiswa\" | \"Pekerja Lepas (Freelancer)\" | \"Ibu Rumah Tangga (IRT)\" | teks bebas Lainnya\n  // Merah: \"Belum / Tidak Bekerja\"\n  \"occupation\": \"Karyawan Swasta\",\n  // Pilihan adoption_reason: \"Teman keluarga\" | \"Suka kucing\" | \"Menambah koleksi\" (Merah) | Free Text (Kuning)\n  \"adoption_reason\": \"Teman keluarga\",\n  // Pilihan readiness_level: \"Sangat siap\" | \"Jangka dekat\" | \"Masih jauh\" (Kuning) | \"Tidak Siap\" (Merah)\n  \"readiness_level\": \"Sangat siap\",\n  \"is_commitment_agreed\": true,\n  \"proposed_interview_date\": \"2026-12-20\",\n  \"proposed_interview_time\": \"Siang 13:00 - 15:00\"\n}",
+              "raw": "{\n  // Wajib isi salah satu: \"cat_id\" (pilih kucing tersedia langsung) ATAU \"recommendation_id\" (opsional dari Step 1)\n  \"cat_id\": \"{{ID_CAT}}\",\n  \"recommendation_id\": \"{{ID_RECOMMENDATION}}\",\n  \"applicant_name\": \"Nadia Adopter\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Jl. Margonda Raya No. 10, Depok\",\n  // Pilihan financial_readiness: \"Ya\" | \"Tidak\" (Merah)\n  \"financial_readiness\": \"Ya\",\n  // Pilihan existing_cats_sterilized: \"Sudah\" | \"Belum\" (Merah) | \"Tidak punya\"\n  \"existing_cats_sterilized\": \"Sudah\",\n  // Pilihan occupation (12 Opsi + Free Text):\n  // Aman: \"Karyawan Swasta\" | \"Pegawai Negeri Sipil (PNS / ASN)\" | \"TNI / Polri\" | \"Karyawan BUMN / BUMD\" | \"Wiraswasta / Pengusaha / Pemilik Usaha\" | \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\" | \"Pensiunan\"\n  // Kuning: \"Pelajar / Mahasiswa\" | \"Pekerja Lepas (Freelancer)\" | \"Ibu Rumah Tangga (IRT)\" | teks bebas Lainnya\n  // Merah: \"Belum / Tidak Bekerja\"\n  \"occupation\": \"Karyawan Swasta\",\n  // Pilihan adoption_reason: \"Teman keluarga\" | \"Suka kucing\" | \"Menambah koleksi\" (Merah) | Free Text (Kuning)\n  \"adoption_reason\": \"Teman keluarga\",\n  // Pilihan readiness_level: \"Sangat siap\" | \"Jangka dekat\" | \"Masih jauh\" (Kuning) | \"Tidak Siap\" (Merah)\n  \"readiness_level\": \"Sangat siap\",\n  \"is_commitment_agreed\": true,\n  \"proposed_interview_date\": \"2026-12-20\",\n  // Format jam 24 jam (HH:mm, cocok langsung untuk <input type=\"time\"> FE)\n  \"proposed_interview_time\": \"13:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "# Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)\n\nMengajukan keseriusan adopsi **wajib menggunakan `recommendation_id`** dari hasil Step 1 dengan `match_score > 0`.\n\n- **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)\n- **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).\n- **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).\n- **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`"
+            "description": "# Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)\n\nMengajukan keseriusan adopsi dapat **memilih kucing tersedia langsung (`cat_id`)** ataupun lewat hasil rekomendasi AI (`recommendation_id`) — wajib kirim minimal salah satu.\nSaat tiket berhasil dibuat, status kucing otomatis berubah menjadi **`Dalam proses`** dan memicu webhook `cat.status_changed` ke AI model.\n\n- **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)\n- **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).\n- **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).\n- **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`"
           },
           "response": [
             {
@@ -5861,7 +5861,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"recommendation_id\": \"{{ID_RECOMMENDATION}}\",\n  \"applicant_name\": \"Nadia Adopter\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Jl. Margonda Raya No. 10, Depok\",\n  // Pilihan financial_readiness: \"Ya\" | \"Tidak\" (Merah)\n  \"financial_readiness\": \"Ya\",\n  // Pilihan existing_cats_sterilized: \"Sudah\" | \"Belum\" (Merah) | \"Tidak punya\"\n  \"existing_cats_sterilized\": \"Sudah\",\n  // Pilihan occupation (12 Opsi + Free Text):\n  // Aman: \"Karyawan Swasta\" | \"Pegawai Negeri Sipil (PNS / ASN)\" | \"TNI / Polri\" | \"Karyawan BUMN / BUMD\" | \"Wiraswasta / Pengusaha / Pemilik Usaha\" | \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\" | \"Pensiunan\"\n  // Kuning: \"Pelajar / Mahasiswa\" | \"Pekerja Lepas (Freelancer)\" | \"Ibu Rumah Tangga (IRT)\" | teks bebas Lainnya\n  // Merah: \"Belum / Tidak Bekerja\"\n  \"occupation\": \"Karyawan Swasta\",\n  // Pilihan adoption_reason: \"Teman keluarga\" | \"Suka kucing\" | \"Menambah koleksi\" (Merah) | Free Text (Kuning)\n  \"adoption_reason\": \"Teman keluarga\",\n  // Pilihan readiness_level: \"Sangat siap\" | \"Jangka dekat\" | \"Masih jauh\" (Kuning) | \"Tidak Siap\" (Merah)\n  \"readiness_level\": \"Sangat siap\",\n  \"is_commitment_agreed\": true,\n  \"proposed_interview_date\": \"2026-12-20\",\n  \"proposed_interview_time\": \"Siang 13:00 - 15:00\"\n}",
+                  "raw": "{\n  // Wajib isi salah satu: \"cat_id\" (pilih kucing tersedia langsung) ATAU \"recommendation_id\" (opsional dari Step 1)\n  \"cat_id\": \"{{ID_CAT}}\",\n  \"recommendation_id\": \"{{ID_RECOMMENDATION}}\",\n  \"applicant_name\": \"Nadia Adopter\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Jl. Margonda Raya No. 10, Depok\",\n  // Pilihan financial_readiness: \"Ya\" | \"Tidak\" (Merah)\n  \"financial_readiness\": \"Ya\",\n  // Pilihan existing_cats_sterilized: \"Sudah\" | \"Belum\" (Merah) | \"Tidak punya\"\n  \"existing_cats_sterilized\": \"Sudah\",\n  // Pilihan occupation (12 Opsi + Free Text):\n  // Aman: \"Karyawan Swasta\" | \"Pegawai Negeri Sipil (PNS / ASN)\" | \"TNI / Polri\" | \"Karyawan BUMN / BUMD\" | \"Wiraswasta / Pengusaha / Pemilik Usaha\" | \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\" | \"Pensiunan\"\n  // Kuning: \"Pelajar / Mahasiswa\" | \"Pekerja Lepas (Freelancer)\" | \"Ibu Rumah Tangga (IRT)\" | teks bebas Lainnya\n  // Merah: \"Belum / Tidak Bekerja\"\n  \"occupation\": \"Karyawan Swasta\",\n  // Pilihan adoption_reason: \"Teman keluarga\" | \"Suka kucing\" | \"Menambah koleksi\" (Merah) | Free Text (Kuning)\n  \"adoption_reason\": \"Teman keluarga\",\n  // Pilihan readiness_level: \"Sangat siap\" | \"Jangka dekat\" | \"Masih jauh\" (Kuning) | \"Tidak Siap\" (Merah)\n  \"readiness_level\": \"Sangat siap\",\n  \"is_commitment_agreed\": true,\n  \"proposed_interview_date\": \"2026-12-20\",\n  // Format jam 24 jam (HH:mm, cocok langsung untuk <input type=\"time\"> FE)\n  \"proposed_interview_time\": \"13:00\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5879,7 +5879,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket created successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2\",\n    \"status\": \"Menunggu Konfirmasi WA\",\n    \"has_red_flag\": false,\n    \"risk_level\": \"Aman\",\n    \"red_flag_reasons\": [],\n    \"proposed_interview_date\": \"2026-12-20\",\n    \"proposed_interview_time\": \"Siang 13:00 - 15:00\",\n    \"whatsapp_confirmation_url\": \"https://wa.me/628990819994?text=Halo...\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket created successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2\",\n    \"status\": \"Menunggu Konfirmasi WA\",\n    \"has_red_flag\": false,\n    \"risk_level\": \"Aman\",\n    \"red_flag_reasons\": [],\n    \"proposed_interview_date\": \"2026-12-20\",\n    \"proposed_interview_time\": \"13:00\",\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Dalam proses\"\n    },\n    \"whatsapp_confirmation_url\": \"https://wa.me/628990819994?text=Halo...\"\n  }\n}"
             }
           ],
           "event": [
@@ -6296,7 +6296,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  // Pilihan status: \"Menunggu Konfirmasi WA\" | \"Jadwal Wawancara Disepakati\" | \"Wawancara Selesai\" | \"Disetujui (Diadopsi)\" | \"Ditolak\" | \"Dibatalkan\" | \"Dikembalikan\"\n  \"status\": \"Jadwal Wawancara Disepakati\",\n  \"scheduled_interview_date\": \"2026-12-20\",\n  \"scheduled_interview_time\": \"14:00 WIB\",\n  \"admin_notes\": \"Sudah konfirmasi via WhatsApp, jadwal wawancara offline fiks Minggu jam 14.00.\"\n}",
+              "raw": "{\n  // Pilihan status: \"Menunggu Konfirmasi WA\" | \"Jadwal Wawancara Disepakati\" | \"Wawancara Selesai\" | \"Disetujui (Diadopsi)\" | \"Ditolak\" | \"Dibatalkan\" | \"Dikembalikan\"\n  \"status\": \"Jadwal Wawancara Disepakati\",\n  \"scheduled_interview_date\": \"2026-12-20\",\n  // Format jam 24 jam (HH:mm, opsional / null untuk hapus)\n  \"scheduled_interview_time\": \"14:00\",\n  \"admin_notes\": \"Sudah konfirmasi via WhatsApp, jadwal wawancara offline fiks Minggu jam 14.00.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6326,7 +6326,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  // Pilihan status: \"Menunggu Konfirmasi WA\" | \"Jadwal Wawancara Disepakati\" | \"Wawancara Selesai\" | \"Disetujui (Diadopsi)\" | \"Ditolak\" | \"Dibatalkan\" | \"Dikembalikan\"\n  \"status\": \"Jadwal Wawancara Disepakati\",\n  \"scheduled_interview_date\": \"2026-12-20\",\n  \"scheduled_interview_time\": \"14:00 WIB\",\n  \"admin_notes\": \"Sudah konfirmasi via WhatsApp, jadwal wawancara offline fiks Minggu jam 14.00.\"\n}",
+                  "raw": "{\n  // Pilihan status: \"Menunggu Konfirmasi WA\" | \"Jadwal Wawancara Disepakati\" | \"Wawancara Selesai\" | \"Disetujui (Diadopsi)\" | \"Ditolak\" | \"Dibatalkan\" | \"Dikembalikan\"\n  \"status\": \"Jadwal Wawancara Disepakati\",\n  \"scheduled_interview_date\": \"2026-12-20\",\n  // Format jam 24 jam (HH:mm, opsional / null untuk hapus)\n  \"scheduled_interview_time\": \"14:00\",\n  \"admin_notes\": \"Sudah konfirmasi via WhatsApp, jadwal wawancara offline fiks Minggu jam 14.00.\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -6344,7 +6344,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket updated successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2\",\n    \"status\": \"Jadwal Wawancara Disepakati\",\n    \"scheduled_interview_date\": \"2026-12-20\",\n    \"scheduled_interview_time\": \"14:00 WIB\",\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Dalam proses\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket updated successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2\",\n    \"status\": \"Jadwal Wawancara Disepakati\",\n    \"scheduled_interview_date\": \"2026-12-20\",\n    \"scheduled_interview_time\": \"14:00\",\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Dalam proses\"\n    }\n  }\n}"
             }
           ]
         },

@@ -193,5 +193,12 @@ describe('adoptionMatcher Unit Tests', () => {
       expect(res.risk_level).toBe('Red Flag');
       expect(res.red_flag_reasons.filter((r) => r.level === 'red')).toHaveLength(7);
     });
+
+    it('should evaluate Step 2 risk cleanly when preference is null (direct cat_id adoption)', () => {
+      const res = evaluateAdoptionRisk(null, safeTicketInput);
+      expect(res.has_red_flag).toBe(false);
+      expect(res.risk_level).toBe('Aman');
+      expect(res.red_flag_reasons).toEqual([]);
+    });
   });
 });
