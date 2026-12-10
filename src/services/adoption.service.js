@@ -87,13 +87,19 @@ export class AdoptionService {
       // Fall back to default WA number
     }
 
+    const formattedInterviewTime = ticket.proposed_interview_time
+      ? /wib$/i.test(String(ticket.proposed_interview_time).trim())
+        ? String(ticket.proposed_interview_time).trim()
+        : `${String(ticket.proposed_interview_time).trim()} WIB`
+      : '';
+
     const message = [
       'Halo Kak Meydi / Admin Bilik Kucing! Saya ingin konfirmasi pengajuan adopsi:',
       `• Kode Tiket: ${ticket.ticket_code}`,
       `• Kucing: ${cat.name} (${cat.cat_code})`,
       `• Nama Pemohon: ${ticket.applicant_name}`,
       `• Domisili: ${ticket.city_or_address}`,
-      `• Usulan Tanggal Wawancara: ${ticket.proposed_interview_date}${ticket.proposed_interview_time ? ` (${ticket.proposed_interview_time})` : ''}`,
+      `• Usulan Tanggal Wawancara: ${ticket.proposed_interview_date}${formattedInterviewTime ? ` (${formattedInterviewTime})` : ''}`,
     ].join('\n');
 
     return `https://wa.me/${cafeWa}?text=${encodeURIComponent(message)}`;

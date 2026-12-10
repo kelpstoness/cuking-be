@@ -18,7 +18,7 @@ response:
           "ticket_code": "ADP-2026-A1B2",
           "status": "Jadwal Wawancara Disepakati",
           "scheduled_interview_date": "2026-12-20",
-          "scheduled_interview_time": "14:00 WIB",
+          "scheduled_interview_time": "14:00",
           "cat": {
             "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
             "cat_code": "BK002",

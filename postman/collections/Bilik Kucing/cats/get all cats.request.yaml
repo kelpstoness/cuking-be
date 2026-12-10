@@ -18,7 +18,7 @@ queryParams:
     disabled: false
     description: ""
   - key: status
-    value: Tersedia
+    value: Dalam Proses
     disabled: true
     description: "Pilihan: Tersedia | Dalam proses | Diadopsi | Tidak Tersedia"
   - key: age_category

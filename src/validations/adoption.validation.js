@@ -140,6 +140,41 @@ const nullableDateField = z.preprocess(
     .nullable()
 );
 
+export const TIME_HHMM_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+const TIME_HHMMSS_REGEX = /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
+
+const normalizeTimeInput = (val) => {
+  if (typeof val !== 'string') return val;
+  const trimmed = val.trim();
+  if (TIME_HHMMSS_REGEX.test(trimmed)) return trimmed.slice(0, 5);
+  return trimmed;
+};
+
+const requiredTimeField = (label) =>
+  z.preprocess(
+    normalizeTimeInput,
+    z
+      .string({
+        required_error: `${label} is required (HH:mm format, e.g. 13:00)`,
+        invalid_type_error: `${label} must be a time string in HH:mm format`,
+      })
+      .regex(TIME_HHMM_REGEX, `${label} must use 24-hour HH:mm format (e.g. 13:00)`)
+  );
+
+const nullableTimeField = (label) =>
+  z.preprocess(
+    (val) => {
+      if (val === undefined) return undefined;
+      if (val === '' || val === null) return null;
+      return normalizeTimeInput(val);
+    },
+    z
+      .string({ invalid_type_error: `${label} must be a time string in HH:mm format` })
+      .regex(TIME_HHMM_REGEX, `${label} must use 24-hour HH:mm format (e.g. 14:00)`)
+      .nullable()
+      .optional()
+  );
+
 export const createPreferenceSchema = z.object({
   housing_type: z.enum(HOUSING_TYPES, { required_error: 'housing_type is required' }),
   care_location: careLocationField,
@@ -188,15 +223,13 @@ export const createTicketSchema = z.object({
     errorMap: () => ({ message: 'Commitment agreement must be accepted (true)' }),
   }),
   proposed_interview_date: dateNotPastField,
-  proposed_interview_time: optionalTrimmedString(30, 'proposed_interview_time'),
+  proposed_interview_time: requiredTimeField('proposed_interview_time'),
 });
 
 export const adminUpdateTicketSchema = z.object({
   status: z.enum(TICKET_STATUSES).optional(),
   scheduled_interview_date: nullableDateField.optional(),
-  scheduled_interview_time: z
-    .preprocess((v) => (v === '' ? null : typeof v === 'string' ? v.trim() : v), z.string().max(30).nullable())
-    .optional(),
+  scheduled_interview_time: nullableTimeField('scheduled_interview_time'),
   admin_notes: z
     .preprocess((v) => (v === '' ? null : typeof v === 'string' ? v.trim() : v), z.string().max(2000).nullable())
     .optional(),

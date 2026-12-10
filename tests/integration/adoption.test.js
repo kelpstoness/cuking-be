@@ -102,7 +102,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
     readiness_level: 'Sangat siap',
     is_commitment_agreed: true,
     proposed_interview_date: futureDate,
-    proposed_interview_time: 'Siang 13:00 WIB',
+    proposed_interview_time: '13:00',
   };
 
   let originalAiSecret;
@@ -530,6 +530,76 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       expect(res.body.data.has_red_flag).toBe(true);
       expect(res.body.data.risk_level).toBe('Red Flag');
       expect(res.body.data.whatsapp_confirmation_url).toContain('https://wa.me/628990819994');
+      expect(decodeURIComponent(res.body.data.whatsapp_confirmation_url)).toContain('(13:00 WIB)');
+    });
+
+    it('should require proposed_interview_time in 24-hour HH:mm format and normalize HH:mm:ss', async () => {
+      const { proposed_interview_time: _omitted, ...missingTimeBody } = validStep2Body;
+
+      mockUserAuth();
+      const missingRes = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(missingTimeBody);
+      expect(missingRes.status).toBe(422);
+
+      for (const badTime of ['Siang 13:00', '25:00', '']) {
+        mockUserAuth();
+        const badRes = await request(app)
+          .post('/api/v1/adoptions/tickets')
+          .set('Authorization', `Bearer ${userToken}`)
+          .send({ ...validStep2Body, proposed_interview_time: badTime });
+        expect(badRes.status).toBe(422);
+      }
+
+      mockUserAuth();
+      AdoptionRepository.findRecommendationById.mockResolvedValueOnce({
+        id: recId,
+        user_id: userId,
+        preference_id: prefId,
+        cat_id: catId,
+        match_score: '0.8000',
+        match_reasons: [],
+      });
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
+        id: prefId,
+        user_id: userId,
+        housing_type: 'Rumah tapak',
+        existing_cat_count: '1-2',
+        cat_experience: 1,
+        is_active: true,
+      });
+      CatRepository.findById.mockResolvedValueOnce({
+        id: catId,
+        cat_code: 'BK002',
+        name: 'Spot',
+        status: 'Tersedia',
+        deceased_date: null,
+      });
+      AdoptionRepository.findActiveTicketByUserAndCat.mockResolvedValueOnce(null);
+      AdoptionRepository.findTicketByCode.mockResolvedValueOnce(null);
+      AdoptionRepository.createTicket.mockImplementationOnce(async (payload) => ({
+        id: ticketId,
+        ...payload,
+      }));
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
+      AdoptionRepository.findTicketById.mockResolvedValueOnce({
+        id: ticketId,
+        ticket_code: 'ADP-2026-WXYZ',
+        proposed_interview_time: '13:30',
+        status: 'Menunggu Konfirmasi WA',
+      });
+
+      const okRes = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ ...validStep2Body, proposed_interview_time: '13:30:00' });
+
+      expect(okRes.status).toBe(201);
+      expect(AdoptionRepository.createTicket).toHaveBeenCalledWith(
+        expect.objectContaining({ proposed_interview_time: '13:30' })
+      );
+      expect(decodeURIComponent(okRes.body.data.whatsapp_confirmation_url)).toContain('(13:30 WIB)');
     });
   });
 
@@ -564,7 +634,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         .send({
           status: 'Jadwal Wawancara Disepakati',
           scheduled_interview_date: futureDate,
-          scheduled_interview_time: '14:00 WIB',
+          scheduled_interview_time: '14:00',
         });
 
       expect(schedRes.status).toBe(200);
@@ -652,6 +722,19 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
 
       expect(res.status).toBe(200);
       expect(res.body.data).toHaveLength(1);
+    });
+
+    it('PATCH /api/v1/adoptions/tickets/:id should reject invalid scheduled_interview_time with 422', async () => {
+      mockAdminAuth();
+      const res = await request(app)
+        .patch(`/api/v1/adoptions/tickets/${ticketId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          status: 'Jadwal Wawancara Disepakati',
+          scheduled_interview_time: '14:00 WIB',
+        });
+
+      expect(res.status).toBe(422);
     });
   });
 });

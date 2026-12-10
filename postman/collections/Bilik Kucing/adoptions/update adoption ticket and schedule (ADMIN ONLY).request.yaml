@@ -18,7 +18,8 @@ body:
       // Pilihan status: "Menunggu Konfirmasi WA" | "Jadwal Wawancara Disepakati" | "Wawancara Selesai" | "Disetujui (Diadopsi)" | "Ditolak" | "Dibatalkan" | "Dikembalikan"
       "status": "Jadwal Wawancara Disepakati",
       "scheduled_interview_date": "2026-12-20",
-      "scheduled_interview_time": "14:00 WIB",
+      // Format jam 24 jam (HH:mm, opsional / null untuk hapus)
+      "scheduled_interview_time": "14:00",
       "admin_notes": "Sudah konfirmasi via WhatsApp, jadwal wawancara offline fiks Minggu jam 14.00."
     }
 auth:

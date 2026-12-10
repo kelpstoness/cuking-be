@@ -33,7 +33,8 @@ body:
       "readiness_level": "Sangat siap",
       "is_commitment_agreed": true,
       "proposed_interview_date": "2026-12-20",
-      "proposed_interview_time": "Siang 13:00 - 15:00"
+      // Format jam 24 jam (HH:mm, cocok langsung untuk <input type="time"> FE)
+      "proposed_interview_time": "13:00"
     }
 auth:
   type: bearer
