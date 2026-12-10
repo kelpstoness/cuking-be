@@ -26,8 +26,14 @@ router.get(
   ReservationController.getByCode
 );
 
-// Logged-in user can view their own table reservations
+// Logged-in user can view and cancel their own table reservations
 router.get('/me', authenticate, ReservationController.getMyReservations);
+router.patch(
+  '/:id/cancel',
+  authenticate,
+  validate(reservationIdParamSchema, 'params'),
+  ReservationController.cancelMyReservation
+);
 
 // Admin-only management routes
 router.get('/', authenticate, authorize('admin'), ReservationController.getAll);

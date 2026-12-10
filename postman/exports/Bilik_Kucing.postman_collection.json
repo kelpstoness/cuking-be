@@ -10396,7 +10396,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00 WIB\",\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+              "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10424,7 +10424,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00 WIB\",\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -10442,7 +10442,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Table reservation created successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00 WIB\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Menunggu Konfirmasi\",\n    \"table_number\": null,\n    \"admin_notes\": null,\n    \"confirmed_by\": null,\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\",\n    \"whatsapp_confirmation_url\": \"https://wa.me/6281234567890?text=Halo%20Admin%20Bilik%20Kucing...\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Table reservation created successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Menunggu Konfirmasi\",\n    \"table_number\": null,\n    \"admin_notes\": null,\n    \"confirmed_by\": null,\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\",\n    \"whatsapp_confirmation_url\": \"https://wa.me/6281234567890?text=Halo%20Admin%20Bilik%20Kucing...\"\n  }\n}"
             },
             {
               "name": "422 Unprocessable Entity - Invalid Date or Guest Count",
@@ -10462,7 +10462,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00 WIB\",\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -10555,7 +10555,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Reservation retrieved successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00 WIB\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Menunggu Konfirmasi\",\n    \"table_number\": null,\n    \"admin_notes\": null,\n    \"confirmed_by\": null,\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reservation retrieved successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Menunggu Konfirmasi\",\n    \"table_number\": null,\n    \"admin_notes\": null,\n    \"confirmed_by\": null,\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "404 Not Found",
@@ -10668,7 +10668,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"My reservations retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"reservation_code\": \"RSV-2026-A1B2\",\n      \"user_id\": \"c76a911a-e8d1-4235-90d2-bfbd718d7f35\",\n      \"customer_name\": \"Nadia Putri\",\n      \"whatsapp_number\": \"6281299887766\",\n      \"customer_email\": \"nadia.putri@example.com\",\n      \"reservation_date\": \"2026-12-10\",\n      \"reservation_time\": \"15:00 WIB\",\n      \"guest_count\": 3,\n      \"table_area\": \"Catroom Area\",\n      \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n      \"status\": \"Menunggu Konfirmasi\",\n      \"table_number\": null,\n      \"admin_notes\": null,\n      \"confirmed_by\": null,\n      \"confirmed_at\": null,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"My reservations retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"reservation_code\": \"RSV-2026-A1B2\",\n      \"user_id\": \"c76a911a-e8d1-4235-90d2-bfbd718d7f35\",\n      \"customer_name\": \"Nadia Putri\",\n      \"whatsapp_number\": \"6281299887766\",\n      \"customer_email\": \"nadia.putri@example.com\",\n      \"reservation_date\": \"2026-12-10\",\n      \"reservation_time\": \"15:00\",\n      \"guest_count\": 3,\n      \"table_area\": \"Catroom Area\",\n      \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n      \"status\": \"Menunggu Konfirmasi\",\n      \"table_number\": null,\n      \"admin_notes\": null,\n      \"confirmed_by\": null,\n      \"confirmed_at\": null,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -10711,6 +10711,38 @@
               "body": "{\n  \"success\": false,\n  \"message\": \"Authentication token is missing or invalid\"\n}"
             }
           ]
+        },
+        {
+          "name": "cancel my reservation (User)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/reservations/{{ID_RESERVATION}}/cancel",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservations",
+                "{{ID_RESERVATION}}",
+                "cancel"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Batalkan Reservasi Meja Saya (`PATCH /api/v1/reservations/:id/cancel`)\n\nUser membatalkan reservasi meja miliknya sendiri selama status masih `Menunggu Konfirmasi` atau `Dikonfirmasi`.\n\n- **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)"
+          },
+          "response": []
         },
         {
           "name": "get all reservations (ADMIN ONLY)",
@@ -10804,7 +10836,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Reservations retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"reservation_code\": \"RSV-2026-A1B2\",\n      \"user_id\": null,\n      \"customer_name\": \"Nadia Putri\",\n      \"whatsapp_number\": \"6281299887766\",\n      \"customer_email\": \"nadia.putri@example.com\",\n      \"reservation_date\": \"2026-12-10\",\n      \"reservation_time\": \"15:00 WIB\",\n      \"guest_count\": 3,\n      \"table_area\": \"Catroom Area\",\n      \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n      \"status\": \"Menunggu Konfirmasi\",\n      \"table_number\": null,\n      \"admin_notes\": null,\n      \"confirmed_by\": null,\n      \"confirmed_at\": null,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reservations retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"reservation_code\": \"RSV-2026-A1B2\",\n      \"user_id\": null,\n      \"customer_name\": \"Nadia Putri\",\n      \"whatsapp_number\": \"6281299887766\",\n      \"customer_email\": \"nadia.putri@example.com\",\n      \"reservation_date\": \"2026-12-10\",\n      \"reservation_time\": \"15:00\",\n      \"guest_count\": 3,\n      \"table_area\": \"Catroom Area\",\n      \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n      \"status\": \"Menunggu Konfirmasi\",\n      \"table_number\": null,\n      \"admin_notes\": null,\n      \"confirmed_by\": null,\n      \"confirmed_at\": null,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             },
             {
               "name": "403 Forbidden - Non-Admin",
@@ -10945,7 +10977,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Reservation updated successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00 WIB\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Dikonfirmasi\",\n    \"table_number\": \"Meja 04\",\n    \"admin_notes\": null,\n    \"confirmed_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reservation updated successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Dikonfirmasi\",\n    \"table_number\": \"Meja 04\",\n    \"admin_notes\": null,\n    \"confirmed_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "404 Not Found",
@@ -12758,6 +12790,42 @@
         }
       ],
       "description": "# Security Logs & Attacker IP Monitoring (`/api/v1/security`)\n\nEndpoint monitoring keamanan untuk **Admin** guna melacak IP penyerang (*brute force*, *rate limit*, scanning `/.env` / `/wp-admin`, `401`/`403`, dan reuse refresh token) tanpa perlu SSH langsung ke server.\n\n- **Log File Produksi**: Tersimpan dalam format JSON lines di `logs/security.log` (rotasi 5MB x 5 file).\n- **Eskalasi Alert**: IP dengan `>= 10` pelanggaran dalam 15 menit otomatis ditandai `alert: \"SUSPECTED_BRUTE_FORCE_OR_ABUSE\"`."
+    },
+    {
+      "name": "dashboard",
+      "item": [
+        {
+          "name": "get dashboard summary (ADMIN ONLY)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/dashboard/summary",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboard",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Ringkasan KPI Dashboard Admin (`GET /api/v1/dashboard/summary`)\n\nMengembalikan statistik teragregasi untuk halaman awal Dashboard Admin dalam 1 request:\n- `cats`: `total`, `available`, `in_process`, `adopted`, `unavailable`\n- `adoptions`: `total_tickets`, `pending_wa`, `scheduled`, `interview_done`, `approved`, `red_flag_active`\n- `reservations`: `total`, `pending`, `confirmed`, `today`\n- `feedbacks`: `total`, `average_rating`, `positive`, `neutral`, `negative`\n- `users`: `total`, `verified`, `admins`\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

@@ -23,8 +23,8 @@ router.put('/me/avatar', uploadSingleImage('avatar', { maxSizeMB: 2 }), UserCont
 // List users (Admin only)
 router.get('/', authorize('admin'), UserController.getAll);
 
-// Get user by ID (Authenticated user or Admin)
-router.get('/:id', validate(userIdParamSchema, 'params'), UserController.getById);
+// Get user by ID (Admin only — normal users use /users/me)
+router.get('/:id', authorize('admin'), validate(userIdParamSchema, 'params'), UserController.getById);
 
 // Create user (Admin only - normal users register via /auth/register)
 router.post(
@@ -34,9 +34,10 @@ router.post(
   UserController.create
 );
 
-// Update user by ID
+// Update user by ID (Admin only — normal users use PUT /users/me)
 router.put(
   '/:id',
+  authorize('admin'),
   validate(userIdParamSchema, 'params'),
   validate(updateUserSchema, 'body'),
   UserController.update

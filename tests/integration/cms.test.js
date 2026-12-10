@@ -209,6 +209,46 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(res.status).toBe(201);
       expect(res.body.data.slug).toBe('tips-grooming-kucing-bulu-panjang');
     });
+
+    it('GET /api/v1/articles should force Published for non-admins and allow Draft for Admin', async () => {
+      ArticleRepository.findAll.mockResolvedValueOnce({ articles: [], total: 0 });
+      const guestRes = await request(app).get('/api/v1/articles?status=Draft');
+      expect(guestRes.status).toBe(200);
+      expect(ArticleRepository.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'Published' })
+      );
+
+      mockAdminAuth();
+      ArticleRepository.findAll.mockResolvedValueOnce({ articles: [], total: 0 });
+      const adminRes = await request(app)
+        .get('/api/v1/articles?status=Draft')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(adminRes.status).toBe(200);
+      expect(ArticleRepository.findAll).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: 'Draft' })
+      );
+    });
+
+    it('GET /api/v1/articles/:idOrSlug should hide Draft articles from non-admins (404) and allow Admin (200)', async () => {
+      const draftArticle = {
+        id: sampleId,
+        title: 'Artikel Draft Internal',
+        slug: 'artikel-draft-internal',
+        status: 'Draft',
+      };
+
+      ArticleRepository.findBySlug.mockResolvedValueOnce(draftArticle);
+      const guestRes = await request(app).get('/api/v1/articles/artikel-draft-internal');
+      expect(guestRes.status).toBe(404);
+
+      mockAdminAuth();
+      ArticleRepository.findBySlug.mockResolvedValueOnce(draftArticle);
+      const adminRes = await request(app)
+        .get('/api/v1/articles/artikel-draft-internal')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(adminRes.status).toBe(200);
+      expect(adminRes.body.data.status).toBe('Draft');
+    });
   });
 
   describe('Site Settings (/api/v1/site-settings)', () => {

@@ -150,7 +150,7 @@ const normalizeTimeInput = (val) => {
   return trimmed;
 };
 
-const requiredTimeField = (label) =>
+export const requiredTimeField = (label) =>
   z.preprocess(
     normalizeTimeInput,
     z

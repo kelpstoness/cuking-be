@@ -135,6 +135,23 @@ export class ReservationController {
   }
 
   /**
+   * PATCH /api/v1/reservations/:id/cancel (Authenticated User - owner only)
+   */
+  static async cancelMyReservation(req, res, next) {
+    try {
+      const updated = await ReservationService.cancelMyReservation(req.params.id, req.user.id);
+      return ApiResponse.success(
+        res,
+        'Reservation cancelled successfully',
+        updated,
+        HttpStatus.OK
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * DELETE /api/v1/reservations/:id (Admin Only)
    */
   static async delete(req, res, next) {
