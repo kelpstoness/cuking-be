@@ -17,11 +17,18 @@ response:
           {
             "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
             "ticket_code": "ADP-2026-A1B2",
-            "cat_code": "BK002",
-            "cat_name": "Spot",
             "match_score": 0.9428,
             "risk_level": "Aman",
-            "status": "Menunggu Konfirmasi WA"
+            "status": "Menunggu Konfirmasi WA",
+            "cat": {
+              "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
+              "cat_code": "BK002",
+              "name": "Spot",
+              "photo_url": "https://images.unsplash.com/photo-1573865526739-10659fec78a5",
+              "age_category": "Remaja",
+              "gender": "Jantan",
+              "status": "Dalam proses"
+            }
           }
         ],
         "meta": {

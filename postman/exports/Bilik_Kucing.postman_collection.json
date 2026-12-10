@@ -5986,7 +5986,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Your adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2\",\n      \"cat_code\": \"BK002\",\n      \"cat_name\": \"Spot\",\n      \"match_score\": 0.9428,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2\",\n      \"match_score\": 0.9428,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Dalam proses\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -6181,7 +6181,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2\",\n      \"applicant_name\": \"Nadia Adopter\",\n      \"cat_code\": \"BK002\",\n      \"cat_name\": \"Spot\",\n      \"match_score\": 0.9428,\n      \"has_red_flag\": false,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2\",\n      \"applicant_name\": \"Nadia Adopter\",\n      \"match_score\": 0.9428,\n      \"has_red_flag\": false,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Dalam proses\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [

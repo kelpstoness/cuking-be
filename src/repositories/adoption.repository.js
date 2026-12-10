@@ -268,6 +268,8 @@ export class AdoptionRepository {
         'c.cat_code',
         'c.name as cat_name',
         'c.photo_url as cat_photo_url',
+        'c.age_category as cat_age_category',
+        'c.gender as cat_gender',
         'c.status as cat_status',
         'p.adopter_code',
         'p.housing_type as pref_housing_type',
@@ -290,6 +292,8 @@ export class AdoptionRepository {
       cat_code,
       cat_name,
       cat_photo_url,
+      cat_age_category,
+      cat_gender,
       cat_status,
       adopter_code,
       pref_housing_type,
@@ -308,13 +312,17 @@ export class AdoptionRepository {
     return {
       ...ticketFields,
       user: { id: ticketFields.user_id, email: user_email },
-      cat: {
-        id: ticketFields.cat_id,
-        cat_code,
-        name: cat_name,
-        photo_url: cat_photo_url,
-        status: cat_status,
-      },
+      cat: ticketFields.cat_id
+        ? {
+            id: ticketFields.cat_id,
+            cat_code,
+            name: cat_name,
+            photo_url: cat_photo_url,
+            age_category: cat_age_category,
+            gender: cat_gender,
+            status: cat_status,
+          }
+        : null,
       preference_summary: ticketFields.preference_id
         ? {
             id: ticketFields.preference_id,
@@ -369,7 +377,9 @@ export class AdoptionRepository {
         query.where((qb) => {
           qb.whereILike('t.ticket_code', term)
             .orWhereILike('t.applicant_name', term)
-            .orWhereILike('t.whatsapp_number', term);
+            .orWhereILike('t.whatsapp_number', term)
+            .orWhereILike('c.name', term)
+            .orWhereILike('c.cat_code', term);
         });
       }
     };
@@ -382,6 +392,8 @@ export class AdoptionRepository {
         'c.cat_code',
         'c.name as cat_name',
         'c.photo_url as cat_photo_url',
+        'c.age_category as cat_age_category',
+        'c.gender as cat_gender',
         'c.status as cat_status',
         'r.match_score'
       )
@@ -391,16 +403,43 @@ export class AdoptionRepository {
       .offset(offset);
 
     const countQuery = db(`${this.ticketsTable} as t`)
+      .leftJoin('cats as c', 't.cat_id', 'c.id')
       .count('t.id as count')
       .modify(applyFilters)
       .first();
 
     const [rows, totalCount] = await Promise.all([listQuery, countQuery]);
     return {
-      tickets: rows.map((r) => ({
-        ...r,
-        match_score: r.match_score !== null ? Number(r.match_score) : null,
-      })),
+      tickets: rows.map((r) => {
+        const {
+          cat_code,
+          cat_name,
+          cat_photo_url,
+          cat_age_category,
+          cat_gender,
+          cat_status,
+          ...ticketFields
+        } = r;
+
+        return {
+          ...ticketFields,
+          match_score:
+            ticketFields.match_score !== null && ticketFields.match_score !== undefined
+              ? Number(ticketFields.match_score)
+              : null,
+          cat: ticketFields.cat_id
+            ? {
+                id: ticketFields.cat_id,
+                cat_code,
+                name: cat_name,
+                photo_url: cat_photo_url,
+                age_category: cat_age_category,
+                gender: cat_gender,
+                status: cat_status,
+              }
+            : null,
+        };
+      }),
       total: Number(totalCount?.count || 0),
     };
   }
