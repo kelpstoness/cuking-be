@@ -18,6 +18,8 @@ import { SiteSettingRepository } from '../../src/repositories/siteSetting.reposi
 import { FeedbackRepository } from '../../src/repositories/feedback.repository.js';
 import { dispatchWaAdminAlert } from '../../src/utils/waWebhook.js';
 import { FeedbackService } from '../../src/services/feedback.service.js';
+import { AdoptionService } from '../../src/services/adoption.service.js';
+import { updateSiteSettingsSchema } from '../../src/validations/siteSetting.validation.js';
 
 describe('waWebhook dispatcher & negative feedback alert', () => {
   const originalUrl = env.WA_WEBHOOK.URL;
@@ -119,5 +121,39 @@ describe('waWebhook dispatcher & negative feedback alert', () => {
 
     expect(result.dispatched).toBe(false);
     expect(result.error).toBe('ECONNREFUSED');
+  });
+});
+
+describe('adoption_whatsapp_number routing & validation', () => {
+  it('uses adoption_whatsapp_number for adoption WA URL and falls back to whatsapp_number when empty', async () => {
+    const ticket = {
+      ticket_code: 'ADP-2026-12345678',
+      applicant_name: 'Sari',
+      whatsapp_number: '081200001111',
+      city_or_address: 'Depok',
+      risk_level: 'Aman',
+      proposed_interview_date: '2026-12-20',
+      proposed_interview_time: '14:00',
+    };
+    const cat = { name: 'Mochi', cat_code: 'BK001' };
+
+    const withDedicated = await AdoptionService.buildWhatsappConfirmationUrl(ticket, cat, {
+      whatsapp_number: '6281111111111',
+      adoption_whatsapp_number: '089988887777',
+    });
+    expect(withDedicated).toContain('https://wa.me/6289988887777?');
+
+    const withFallback = await AdoptionService.buildWhatsappConfirmationUrl(ticket, cat, {
+      whatsapp_number: '081122334455',
+      adoption_whatsapp_number: null,
+    });
+    expect(withFallback).toContain('https://wa.me/6281122334455?');
+  });
+
+  it('validates adoption_whatsapp_number in updateSiteSettingsSchema', () => {
+    expect(updateSiteSettingsSchema.safeParse({ adoption_whatsapp_number: '6281234567890' }).success).toBe(true);
+    expect(updateSiteSettingsSchema.safeParse({ adoption_whatsapp_number: null }).success).toBe(true);
+    expect(updateSiteSettingsSchema.safeParse({ adoption_whatsapp_number: '' }).success).toBe(true);
+    expect(updateSiteSettingsSchema.safeParse({ adoption_whatsapp_number: '123' }).success).toBe(false);
   });
 });

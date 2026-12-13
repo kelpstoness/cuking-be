@@ -77,6 +77,9 @@ export class SiteSettingService {
       ...updateData,
       updated_by: adminId || existing.updated_by,
     };
+    if (payload.adoption_whatsapp_number === '') {
+      payload.adoption_whatsapp_number = null;
+    }
     let oldImagesToDelete = [];
 
     if (buffers.length > 0) {

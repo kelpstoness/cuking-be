@@ -80,14 +80,16 @@ const buildRecommendationSourceNote = ({
 };
 
 export class AdoptionService {
-  static async buildWhatsappConfirmationUrl(ticket, cat) {
-    let cafeWa = null;
-    try {
-      const settings = await SiteSettingRepository.getFirst();
-      cafeWa = formatWaNumber(settings?.whatsapp_number);
-    } catch {
-      // Skip WA URL when site_settings lookup fails
+  static async buildWhatsappConfirmationUrl(ticket, cat, resolvedSettings = undefined) {
+    let settings = resolvedSettings;
+    if (settings === undefined) {
+      try {
+        settings = await SiteSettingRepository.getFirst();
+      } catch {
+        settings = null;
+      }
     }
+    const cafeWa = formatWaNumber(settings?.adoption_whatsapp_number || settings?.whatsapp_number);
     if (!cafeWa) return null;
 
     const formattedInterviewTime = ticket.proposed_interview_time
@@ -379,11 +381,23 @@ export class AdoptionService {
       cat: updatedCat,
     });
 
-    const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(created, cat);
+    let siteSettings = null;
+    try {
+      siteSettings = await SiteSettingRepository.getFirst();
+    } catch {
+      // Skip WA URL / number lookup when site_settings query fails
+    }
+
+    const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(
+      created,
+      cat,
+      siteSettings
+    );
     const fullTicket = await AdoptionRepository.findTicketById(created.id);
 
     void dispatchWaAdminAlert({
       event: 'adoption.ticket_created',
+      to: siteSettings?.adoption_whatsapp_number || siteSettings?.whatsapp_number || null,
       data: {
         ticket_code: created.ticket_code,
         applicant_name: created.applicant_name,

@@ -130,6 +130,9 @@ export class RagService {
         s.google_maps_url ? `Google Maps: ${s.google_maps_url}.` : null,
         `Jam Operasional: ${s.opening_hours}.`,
         `Nomor WhatsApp Admin: ${s.whatsapp_number}.`,
+        s.adoption_whatsapp_number
+          ? `Nomor WhatsApp Tim Adopsi: ${s.adoption_whatsapp_number}.`
+          : null,
         s.email_contact ? `Email: ${s.email_contact}.` : null,
         s.instagram_handle ? `Instagram: ${s.instagram_handle}.` : null,
         s.chatbot_knowledge_base ? `Informasi Tambahan: ${s.chatbot_knowledge_base}` : null,
