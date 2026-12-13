@@ -126,6 +126,19 @@ describe('AuthService Unit Tests', () => {
       await expect(AuthService.loginWithGoogle('invalid_token')).rejects.toThrow(AppError);
     });
 
+    it('should throw 401 if Google payload email is explicitly unverified', async () => {
+      vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
+        getPayload: () => ({
+          email: 'unverified@gmail.com',
+          email_verified: false,
+        }),
+      });
+
+      await expect(AuthService.loginWithGoogle('unverified_token')).rejects.toMatchObject({
+        statusCode: 401,
+      });
+    });
+
     it('should auto-register new user with role user when email not found', async () => {
       vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
         getPayload: () => ({
