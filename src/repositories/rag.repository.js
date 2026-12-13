@@ -128,6 +128,7 @@ export class RagRepository {
             'google_maps_url',
             'opening_hours',
             'whatsapp_number',
+            'adoption_whatsapp_number',
             'email_contact',
             'instagram_handle',
             'chatbot_knowledge_base',

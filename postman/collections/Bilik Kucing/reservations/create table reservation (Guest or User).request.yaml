@@ -14,7 +14,7 @@ body:
     {
       "customer_name": "Nadia Putri",
       "whatsapp_number": "6281299887766",
-      "customer_email": "nadia.putri@example.com",
+      "customer_email": "danendrapr55@gmail.com",
       "reservation_date": "2026-12-10", // Format: YYYY-MM-DD
       "reservation_time": "15:00", // Format 24 jam HH:mm (<input type="time">)
       "guest_count": 3, // Rentang: 1 - 30

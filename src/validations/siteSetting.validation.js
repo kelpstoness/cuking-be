@@ -45,6 +45,14 @@ export const updateSiteSettingsSchema = z.object({
     .min(8, 'WhatsApp number must be at least 8 characters')
     .max(30, 'WhatsApp number must be at most 30 characters')
     .optional(),
+  adoption_whatsapp_number: z
+    .string()
+    .trim()
+    .min(8, 'Adoption WhatsApp number must be at least 8 characters')
+    .max(30, 'Adoption WhatsApp number must be at most 30 characters')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
   email_contact: z
     .string()
     .trim()

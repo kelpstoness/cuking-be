@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
+import { dispatchWaAdminAlert } from '../utils/waWebhook.js';
 
 const SENTIMENT_LABEL_MAP = {
   positive: 'Positif',
@@ -102,6 +103,28 @@ export class FeedbackService {
       is_simulated: false,
     });
 
+    let savedFeedback = created;
+    if (created.sentiment_label === 'Negatif') {
+      const alertResult = await dispatchWaAdminAlert({
+        event: 'feedback.negative',
+        data: {
+          id: created.id,
+          customer_name: created.customer_name,
+          rating: created.rating,
+          comment: created.comment,
+          sentiment_label: created.sentiment_label,
+          sentiment_confidence: created.sentiment_confidence,
+          created_at: created.created_at,
+        },
+      });
+      if (alertResult.dispatched) {
+        savedFeedback = (await FeedbackRepository.update(created.id, { is_wa_notified: true })) || {
+          ...created,
+          is_wa_notified: true,
+        };
+      }
+    }
+
     const sentimentAnalysis = aiResult
       ? {
           source: 'ai_service',
@@ -114,7 +137,7 @@ export class FeedbackService {
       : { source: 'rating_fallback' };
 
     return {
-      ...created,
+      ...savedFeedback,
       sentiment_analysis: sentimentAnalysis,
     };
   }

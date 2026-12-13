@@ -77,5 +77,11 @@ export const env = {
     API_KEY: process.env.SENTIMENT_API_KEY || '',
     TIMEOUT_MS: Number(process.env.SENTIMENT_TIMEOUT_MS) || 10000,
   },
+
+  WA_WEBHOOK: {
+    URL: (process.env.WA_WEBHOOK_URL || '').replace(/\/+$/, ''),
+    SECRET: process.env.WA_WEBHOOK_SECRET || '',
+    TIMEOUT_MS: Number(process.env.WA_WEBHOOK_TIMEOUT_MS) || 8000,
+  },
 };
 
