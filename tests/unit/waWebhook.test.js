@@ -51,10 +51,13 @@ describe('waWebhook dispatcher & negative feedback alert', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it('posts signed event payload to WA_WEBHOOK_URL using site settings whatsapp_number', async () => {
+  it('posts signed event payload to WA_WEBHOOK_URL and prefers adoption_whatsapp_number for adoption events', async () => {
     env.WA_WEBHOOK.URL = 'https://wa.example.com/webhook/events';
     env.WA_WEBHOOK.SECRET = 'super-secret-token';
-    SiteSettingRepository.getFirst.mockResolvedValue({ whatsapp_number: '6281299998888' });
+    SiteSettingRepository.getFirst.mockResolvedValue({
+      whatsapp_number: '6281299998888',
+      adoption_whatsapp_number: '6281377776666',
+    });
     global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
 
     const result = await dispatchWaAdminAlert({
@@ -69,7 +72,7 @@ describe('waWebhook dispatcher & negative feedback alert', () => {
     expect(options.headers['x-wa-webhook-secret']).toBe('super-secret-token');
     const body = JSON.parse(options.body);
     expect(body.event).toBe('adoption.ticket_created');
-    expect(body.to).toBe('6281299998888');
+    expect(body.to).toBe('6281377776666');
     expect(body.data.ticket_code).toBe('ADP-2026-AABBCCDD');
   });
 

@@ -21,7 +21,9 @@ export async function dispatchWaAdminAlert({ event, to = null, data = {} }) {
     let targetNumber = to;
     if (!targetNumber) {
       const settings = await SiteSettingRepository.getFirst();
-      targetNumber = settings?.whatsapp_number || null;
+      targetNumber = event?.startsWith('adoption.')
+        ? settings?.adoption_whatsapp_number || settings?.whatsapp_number || null
+        : settings?.whatsapp_number || null;
     }
 
     const headers = { 'Content-Type': 'application/json' };
