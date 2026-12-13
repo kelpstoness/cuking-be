@@ -3,12 +3,20 @@ import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
 import { db, checkDbConnection } from './config/database.js';
 import { redis, checkRedisConnection } from './config/redis.js';
+import {
+  initNotificationQueues,
+  closeNotificationQueues,
+} from './queues/notification.queue.js';
 
 const startServer = async () => {
   try {
     // Verify connections (non-blocking for fast boot, but logged)
     checkDbConnection();
-    checkRedisConnection();
+    checkRedisConnection().then((ok) => {
+      if (ok) {
+        initNotificationQueues();
+      }
+    });
 
     const server = app.listen(env.PORT, () => {
       logger.info(`Server running in [${env.NODE_ENV}] mode on port ${env.PORT}`);
@@ -21,6 +29,12 @@ const startServer = async () => {
 
       server.close(async () => {
         logger.info('HTTP server closed.');
+
+        try {
+          await closeNotificationQueues();
+        } catch (queueErr) {
+          logger.error('Error closing notification queues:', queueErr.message);
+        }
 
         try {
           await db.destroy();

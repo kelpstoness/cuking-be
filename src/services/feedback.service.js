@@ -3,7 +3,7 @@ import { env } from '../config/env.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
-import { dispatchWaAdminAlert } from '../utils/waWebhook.js';
+import { enqueueWaAdminAlert } from '../queues/notification.queue.js';
 
 const SENTIMENT_LABEL_MAP = {
   positive: 'Positif',
@@ -105,8 +105,9 @@ export class FeedbackService {
 
     let savedFeedback = created;
     if (created.sentiment_label === 'Negatif') {
-      const alertResult = await dispatchWaAdminAlert({
+      const alertResult = await enqueueWaAdminAlert({
         event: 'feedback.negative',
+        feedbackId: created.id,
         data: {
           id: created.id,
           customer_name: created.customer_name,
@@ -118,7 +119,7 @@ export class FeedbackService {
         },
       });
       if (alertResult.dispatched) {
-        savedFeedback = (await FeedbackRepository.update(created.id, { is_wa_notified: true })) || {
+        savedFeedback = alertResult.updatedFeedback || {
           ...created,
           is_wa_notified: true,
         };

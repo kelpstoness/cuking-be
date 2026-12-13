@@ -459,7 +459,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
           };
         }
       );
-      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '085888768152' });
       AdoptionRepository.findTicketById.mockResolvedValueOnce({
         id: ticketId,
         ticket_code: 'ADP-2026-A1B2C3D4',
@@ -545,7 +545,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
           return { ticket, cat, updatedCat: { ...cat, status: 'Dalam proses' } };
         }
       );
-      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '085888768152' });
       AdoptionRepository.findTicketById.mockResolvedValueOnce({
         id: ticketId,
         ticket_code: 'ADP-2026-ABCD',
@@ -566,7 +566,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       expect(res.status).toBe(201);
       expect(res.body.data.has_red_flag).toBe(true);
       expect(res.body.data.risk_level).toBe('Red Flag');
-      expect(res.body.data.whatsapp_confirmation_url).toContain('https://wa.me/628990819994');
+      expect(res.body.data.whatsapp_confirmation_url).toContain('https://wa.me/6285888768152');
       expect(decodeURIComponent(res.body.data.whatsapp_confirmation_url)).toContain('(13:00 WIB)');
     });
 
@@ -618,7 +618,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
           };
         }
       );
-      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '085888768152' });
       AdoptionRepository.findTicketById.mockResolvedValueOnce({
         id: ticketId,
         ticket_code: 'ADP-2026-WXYZ1234',

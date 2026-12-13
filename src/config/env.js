@@ -79,7 +79,10 @@ export const env = {
   },
 
   WA_WEBHOOK: {
-    URL: (process.env.WA_WEBHOOK_URL || '').replace(/\/+$/, ''),
+    URL:
+      process.env.NODE_ENV === 'test'
+        ? ''
+        : (process.env.WA_WEBHOOK_URL || '').replace(/\/+$/, ''),
     SECRET: process.env.WA_WEBHOOK_SECRET || '',
     TIMEOUT_MS: Number(process.env.WA_WEBHOOK_TIMEOUT_MS) || 8000,
   },

@@ -108,17 +108,20 @@ export const sendOtpEmail = async ({ to, fullName, otp, purpose, expiresMinutes 
  * @param {string} [params.contactUrl]
  * @param {string} [params.supportEmail]
  */
-export const sendReservationEmail = async ({
-  to,
-  reservation,
-  event = 'created',
-  cancelledBy = 'admin',
-  whatsappUrl,
-  cafeInfo,
-  bookingUrl,
-  contactUrl,
-  supportEmail,
-}) => {
+export const sendReservationEmail = async (
+  {
+    to,
+    reservation,
+    event = 'created',
+    cancelledBy = 'admin',
+    whatsappUrl,
+    cafeInfo,
+    bookingUrl,
+    contactUrl,
+    supportEmail,
+  },
+  { throwOnError = false } = {}
+) => {
   if (!to) return false;
 
   const subject = getReservationEmailSubject({
@@ -183,6 +186,9 @@ export const sendReservationEmail = async ({
     logger.warn(
       `Failed to send reservation email (${event}) to ${to} (${reservation?.reservation_code}): ${err.message}`
     );
+    if (throwOnError) {
+      throw err;
+    }
     return false;
   }
 };

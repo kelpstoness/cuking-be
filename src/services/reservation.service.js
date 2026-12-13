@@ -4,10 +4,12 @@ import { SiteSettingRepository } from '../repositories/siteSetting.repository.js
 import { env } from '../config/env.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
-import { sendReservationEmail } from '../utils/mailer.js';
 import { formatDateId, formatTimeWib } from '../templates/reservationEmail.template.js';
 import { logger } from '../utils/logger.js';
-import { dispatchWaAdminAlert } from '../utils/waWebhook.js';
+import {
+  enqueueReservationEmail,
+  enqueueWaAdminAlert,
+} from '../queues/notification.queue.js';
 
 const notifyReservationEmail = ({
   reservation,
@@ -21,7 +23,7 @@ const notifyReservationEmail = ({
 }) => {
   if (!reservation?.customer_email) return;
   void Promise.resolve(
-    sendReservationEmail({
+    enqueueReservationEmail({
       to: reservation.customer_email,
       reservation,
       event,
@@ -183,7 +185,7 @@ export class ReservationService {
       supportEmail: cafeSettings.supportEmail,
     });
 
-    void dispatchWaAdminAlert({
+    void enqueueWaAdminAlert({
       event: 'reservation.created',
       to: cafeSettings.whatsappNumber || null,
       data: {

@@ -12,7 +12,7 @@ import {
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
-import { dispatchWaAdminAlert } from '../utils/waWebhook.js';
+import { enqueueWaAdminAlert } from '../queues/notification.queue.js';
 
 const ALLOWED_STATUS_TRANSITIONS = {
   'Menunggu Konfirmasi WA': ['Jadwal Wawancara Disepakati', 'Ditolak', 'Dibatalkan'],
@@ -395,7 +395,7 @@ export class AdoptionService {
     );
     const fullTicket = await AdoptionRepository.findTicketById(created.id);
 
-    void dispatchWaAdminAlert({
+    void enqueueWaAdminAlert({
       event: 'adoption.ticket_created',
       to: siteSettings?.adoption_whatsapp_number || siteSettings?.whatsapp_number || null,
       data: {
