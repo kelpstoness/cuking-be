@@ -6,7 +6,7 @@ import { UserRepository } from '../repositories/user.repository.js';
 import { env } from '../config/env.js';
 import { redis } from '../config/redis.js';
 import { REFRESH_TOKEN_TTL_SECONDS } from '../utils/cookie.js';
-import { sendOtpEmail } from '../utils/mailer.js';
+import { enqueueOtpEmail } from '../queues/notification.queue.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
@@ -166,7 +166,7 @@ export class AuthService {
         await redis.del(`${OTP_ATTEMPTS_PREFIX}verify:${user.email}`);
         await this.setOtpCooldown('verify', user.email);
       }
-      await sendOtpEmail({
+      await enqueueOtpEmail({
         to: user.email,
         fullName: user.full_name,
         otp,
@@ -476,7 +476,7 @@ export class AuthService {
       await this.setOtpCooldown('verify', email);
     }
 
-    await sendOtpEmail({
+    await enqueueOtpEmail({
       to: user.email,
       fullName: user.full_name,
       otp,
@@ -522,7 +522,7 @@ export class AuthService {
       await this.setOtpCooldown('reset', email);
     }
 
-    await sendOtpEmail({
+    await enqueueOtpEmail({
       to: user.email,
       fullName: user.full_name,
       otp,

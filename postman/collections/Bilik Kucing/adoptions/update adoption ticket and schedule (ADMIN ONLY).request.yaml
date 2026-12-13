@@ -3,7 +3,7 @@ description: |-
   # Update Jadwal & Status Tiket Adopsi (`PATCH /api/v1/adoptions/tickets/:id`)
 
   Dipakai Kak Meydi / Admin di Dashboard untuk menetapkan jadwal wawancara fiks dan memperbarui status adopsi dengan **state machine** otomatis:
-  - `Menunggu Konfirmasi WA` -> `Jadwal Wawancara Disepakati` (kucing otomatis jadi `Dalam proses`)
+  - `Menunggu Konfirmasi WA` -> `Jadwal Wawancara Disepakati` (kucing otomatis dikunci ke `Dalam proses` & memicu webhook AI `cat.status_changed`; `409 Conflict` bila kucing sudah `Diadopsi`/`Tidak Tersedia` atau sedang dipakai wawancara tiket lain)
   - `Jadwal Wawancara Disepakati` -> `Wawancara Selesai`
   - `Wawancara Selesai` -> `Disetujui (Diadopsi)` (kucing otomatis `Diadopsi` & `is_in_cafe = Tidak`) atau `Ditolak`
   - `Disetujui (Diadopsi)` -> `Dikembalikan` (wajib isi `return_reason`, kucing kembali `Tersedia`)

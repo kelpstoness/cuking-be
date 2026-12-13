@@ -112,18 +112,26 @@ const optionalTrimmedString = (max, label) =>
     z.string().max(max, `${label} must be at most ${max} characters`).optional()
   );
 
-const dateNotPastField = z
-  .string({ required_error: 'proposed_interview_date is required' })
-  .trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'proposed_interview_date must use YYYY-MM-DD format')
-  .refine((str) => {
-    const parsed = new Date(`${str}T00:00:00Z`);
-    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(str);
-  }, 'proposed_interview_date is not a valid calendar date')
-  .refine((str) => {
-    const todayStr = new Date().toISOString().slice(0, 10);
-    return str >= todayStr;
-  }, 'proposed_interview_date cannot be in the past');
+const nullableDateNotPastField = z.preprocess(
+  (val) => {
+    if (val === undefined) return undefined;
+    if (val === '' || val === null) return null;
+    return typeof val === 'string' ? val.trim() : val;
+  },
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'proposed_interview_date must use YYYY-MM-DD format')
+    .refine((str) => {
+      const parsed = new Date(`${str}T00:00:00Z`);
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(str);
+    }, 'proposed_interview_date is not a valid calendar date')
+    .refine((str) => {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      return str >= todayStr;
+    }, 'proposed_interview_date cannot be in the past')
+    .nullable()
+    .optional()
+);
 
 const nullableDateField = z.preprocess(
   (val) => {
@@ -227,8 +235,8 @@ export const createTicketSchema = z
     is_commitment_agreed: z.literal(true, {
       errorMap: () => ({ message: 'Commitment agreement must be accepted (true)' }),
     }),
-    proposed_interview_date: dateNotPastField,
-    proposed_interview_time: requiredTimeField('proposed_interview_time'),
+    proposed_interview_date: nullableDateNotPastField,
+    proposed_interview_time: nullableTimeField('proposed_interview_time'),
   })
   .refine((data) => Boolean(data.cat_id || data.recommendation_id), {
     message: 'Either cat_id or recommendation_id is required',

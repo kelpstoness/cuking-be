@@ -3,12 +3,13 @@ description: |-
   # Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)
 
   Mengajukan keseriusan adopsi dapat **memilih kucing tersedia langsung (`cat_id`)** ataupun lewat hasil rekomendasi AI (`recommendation_id`) — wajib kirim minimal salah satu.
-  Saat tiket berhasil dibuat (`ADP-YYYY-XXXXXXXX`), transaksi database mengunci baris kucing (`forUpdate()`), membatasi maksimal **1 tiket aktif per user** (`409 Conflict` jika masih ada pengajuan aktif), mengubah status kucing menjadi **`Dalam proses`**, dan memicu webhook `cat.status_changed` ke AI model.
+  Saat tiket berhasil dibuat (`ADP-YYYY-XXXXXXXX`), transaksi database mengecek ketersediaan kucing (`forUpdate()`), membatasi maksimal **1 tiket aktif per user** (`409 Conflict` jika masih ada pengajuan aktif), dan menyimpan tiket dengan status **`Menunggu Konfirmasi WA`**. Status kucing tetap **`Tersedia`** sampai Admin / Kak Meydi menyepakati jadwal wawancara (`Jadwal Wawancara Disepakati`).
 
   - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
   - **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).
   - **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).
-  - **WhatsApp Link**: `whatsapp_confirmation_url` bernilai `null` jika `whatsapp_number` pada `site_settings` kosong.
+  - **Usulan Wawancara**: `proposed_interview_date` & `proposed_interview_time` **opsional** (boleh dikosongkan agar admin yang menjadwalkan setelah screening via WA).
+  - **WhatsApp Link**: `whatsapp_confirmation_url` memakai `site_settings.adoption_whatsapp_number` (fallback ke `whatsapp_number`; `null` jika keduanya kosong).
   - **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`
 url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets"
 method: POST
@@ -35,10 +36,10 @@ body:
       "adoption_reason": "Teman keluarga",
       // Pilihan readiness_level: "Sangat siap" | "Jangka dekat" | "Masih jauh" (Kuning) | "Tidak Siap" (Merah)
       "readiness_level": "Sangat siap",
-      "is_commitment_agreed": true,
-      "proposed_interview_date": "2026-12-20",
-      // Format jam 24 jam (HH:mm, cocok langsung untuk <input type="time"> FE)
-      "proposed_interview_time": "13:00"
+      "is_commitment_agreed": true
+      // Opsional (boleh dikosongkan, jadwal diatur Kak Meydi di Dashboard Admin setelah screening):
+      // "proposed_interview_date": "2026-12-20",
+      // "proposed_interview_time": "13:00"
     }
 auth:
   type: bearer

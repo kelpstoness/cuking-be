@@ -321,12 +321,7 @@ export class AdoptionRepository {
         })
         .returning('*');
 
-      const [updatedCat] = await trx('cats')
-        .where({ id: catId })
-        .update({ status: 'Dalam proses', updated_at: trx.fn.now() })
-        .returning('*');
-
-      return { ticket, cat, updatedCat };
+      return { ticket, cat };
     });
   }
 
@@ -437,6 +432,8 @@ export class AdoptionRepository {
     status,
     riskLevel,
     hasRedFlag,
+    readinessLevel,
+    sortBy = 'priority',
     catId,
     userId,
     search,
@@ -450,6 +447,9 @@ export class AdoptionRepository {
       }
       if (typeof hasRedFlag === 'boolean') {
         query.where('t.has_red_flag', hasRedFlag);
+      }
+      if (readinessLevel && readinessLevel.trim()) {
+        query.where('t.readiness_level', readinessLevel.trim());
       }
       if (catId && catId.trim()) {
         query.where('t.cat_id', catId.trim());
@@ -483,7 +483,20 @@ export class AdoptionRepository {
         'r.match_score'
       )
       .modify(applyFilters)
-      .orderBy('t.created_at', 'desc')
+      .modify((qb) => {
+        if (sortBy !== 'newest') {
+          qb.orderByRaw(
+            `CASE t.readiness_level
+              WHEN 'Sangat siap' THEN 1
+              WHEN 'Jangka dekat' THEN 2
+              WHEN 'Masih jauh' THEN 3
+              WHEN 'Tidak Siap' THEN 4
+              ELSE 5
+            END ASC`
+          );
+        }
+        qb.orderBy('t.created_at', 'desc');
+      })
       .limit(limit)
       .offset(offset);
 
