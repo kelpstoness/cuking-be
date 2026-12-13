@@ -2,7 +2,7 @@ $kind: http-request
 description: |-
   # Update Pengaturan Situs (`PUT /api/v1/site-settings`)
 
-  Memperbarui profil kafe, nomor WA Admin, Google Maps URL, email kontak, dan Knowledge Base Chatbot.
+  Memperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), Google Maps URL, email kontak, dan Knowledge Base Chatbot.
 
   - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/site-settings"
@@ -28,6 +28,10 @@ body:
     - key: whatsapp_number
       type: text
       value: "6281234567890"
+    - key: adoption_whatsapp_number
+      type: text
+      value: "6281298765432"
+      description: "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
     - key: email_contact
       type: text
       value: "halo@bilikkucing.com"

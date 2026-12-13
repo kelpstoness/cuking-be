@@ -436,7 +436,7 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       expect(res.status).toBe(422);
     });
 
-    it('should allow direct cat_id adoption without recommendation_id, set cat Dalam proses, and trigger AI webhook', async () => {
+    it('should allow direct cat_id adoption without recommendation_id, keep cat Tersedia on submission, and omit interview schedule when not provided', async () => {
       env.AI_MODEL.CAT_WEBHOOK_URL = 'https://ai.bilikkucing.test/events';
       env.AI_MODEL.WEBHOOK_SECRET = 'test-ai-secret';
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
@@ -455,7 +455,6 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
           return {
             ticket: { id: ticketId, ...capturedTicketPayload },
             cat,
-            updatedCat: { ...cat, status: 'Dalam proses', updated_at: '2026-12-10T04:00:00.000Z' },
           };
         }
       );
@@ -468,10 +467,15 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         preference_summary: null,
         recommendation_summary: null,
         status: 'Menunggu Konfirmasi WA',
-        cat: { id: catId, cat_code: 'BK002', name: 'Spot', status: 'Dalam proses' },
+        cat: { id: catId, cat_code: 'BK002', name: 'Spot', status: 'Tersedia' },
       });
 
-      const { recommendation_id: _omitted, ...directBody } = validStep2Body;
+      const {
+        recommendation_id: _omitted,
+        proposed_interview_date: _d,
+        proposed_interview_time: _t,
+        ...directBody
+      } = validStep2Body;
       const res = await request(app)
         .post('/api/v1/adoptions/tickets')
         .set('Authorization', `Bearer ${userToken}`)
@@ -490,16 +494,13 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         cat_id: catId,
         preference_id: null,
         recommendation_id: null,
+        proposed_interview_date: null,
+        proposed_interview_time: null,
       });
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
-      const [hookUrl, hookOpts] = fetchSpy.mock.calls[0];
-      expect(hookUrl).toBe('https://ai.bilikkucing.test/events');
-      expect(JSON.parse(hookOpts.body)).toMatchObject({
-        event: 'cat.status_changed',
-        cat_id: catId,
-        cat_code: 'BK002',
-        status: 'Dalam proses',
-      });
+      expect(fetchSpy).not.toHaveBeenCalled();
+      const waText = decodeURIComponent(res.body.data.whatsapp_confirmation_url);
+      expect(waText).toContain('Kesiapan Adopsi: Sangat siap');
+      expect(waText).not.toContain('Usulan Jadwal Wawancara');
     });
 
     it('should return 403 if recommendation belongs to another user', async () => {
@@ -570,17 +571,8 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       expect(decodeURIComponent(res.body.data.whatsapp_confirmation_url)).toContain('(13:00 WIB)');
     });
 
-    it('should require proposed_interview_time in 24-hour HH:mm format and normalize HH:mm:ss', async () => {
-      const { proposed_interview_time: _omitted, ...missingTimeBody } = validStep2Body;
-
-      mockUserAuth();
-      const missingRes = await request(app)
-        .post('/api/v1/adoptions/tickets')
-        .set('Authorization', `Bearer ${userToken}`)
-        .send(missingTimeBody);
-      expect(missingRes.status).toBe(422);
-
-      for (const badTime of ['Siang 13:00', '25:00', '']) {
+    it('should validate optional proposed_interview_time in 24-hour HH:mm format and normalize HH:mm:ss', async () => {
+      for (const badTime of ['Siang 13:00', '25:00']) {
         mockUserAuth();
         const badRes = await request(app)
           .post('/api/v1/adoptions/tickets')
@@ -709,7 +701,13 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
   });
 
   describe('Step 3 — Admin Review, Cat Status Sync (Policy 3A), & Training Pairs', () => {
-    it('PATCH /api/v1/adoptions/tickets/:id should transition to Jadwal Wawancara Disepakati -> cat Dalam proses, and Disetujui -> cat Diadopsi + training pair', async () => {
+    it('PATCH /api/v1/adoptions/tickets/:id should transition to Jadwal Wawancara Disepakati -> cat Dalam proses + AI webhook, guard double-booking 409, and Disetujui -> cat Diadopsi + training pair', async () => {
+      env.AI_MODEL.CAT_WEBHOOK_URL = 'https://ai.bilikkucing.test/events';
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        status: 200,
+      });
+
       mockAdminAuth();
       AdoptionRepository.findTicketById
         .mockResolvedValueOnce({
@@ -748,6 +746,34 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         { status: 'Dalam proses' },
         null
       );
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'https://ai.bilikkucing.test/events',
+        expect.objectContaining({
+          body: expect.stringContaining('"status":"Dalam proses"'),
+        })
+      );
+
+      // Guard double-booking if cat already has another active interview
+      mockAdminAuth();
+      AdoptionRepository.findTicketById.mockResolvedValueOnce({
+        id: ticketId,
+        user_id: userId,
+        cat_id: catId,
+        preference_id: prefId,
+        status: 'Menunggu Konfirmasi WA',
+        cat: { id: catId, cat_code: 'BK002', status: 'Dalam proses' },
+      });
+      AdoptionRepository.countOtherActiveInterviewTicketsForCat.mockResolvedValueOnce(1);
+
+      const conflictSchedRes = await request(app)
+        .patch(`/api/v1/adoptions/tickets/${ticketId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          status: 'Jadwal Wawancara Disepakati',
+          scheduled_interview_date: futureDate,
+          scheduled_interview_time: '15:00',
+        });
+      expect(conflictSchedRes.status).toBe(409);
 
       // Approve after Wawancara Selesai
       mockAdminAuth();
@@ -877,12 +903,16 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       mockAdminAuth();
       AdoptionRepository.findAllTickets.mockResolvedValueOnce({ tickets: [ticketSample], total: 1 });
       const adminRes = await request(app)
-        .get('/api/v1/adoptions/tickets?search=Spot')
+        .get('/api/v1/adoptions/tickets?search=Spot&readiness_level=Sangat%20siap&sort_by=priority')
         .set('Authorization', `Bearer ${adminToken}`);
 
       expect(adminRes.status).toBe(200);
       expect(AdoptionRepository.findAllTickets).toHaveBeenLastCalledWith(
-        expect.objectContaining({ search: 'Spot' })
+        expect.objectContaining({
+          search: 'Spot',
+          readinessLevel: 'Sangat siap',
+          sortBy: 'priority',
+        })
       );
       expect(adminRes.body.data[0].cat).toMatchObject({
         id: catId,

@@ -98,14 +98,20 @@ export class AdoptionService {
         : `${String(ticket.proposed_interview_time).trim()} WIB`
       : '';
 
-    const message = [
+    const lines = [
       'Halo Kak Meydi / Admin Bilik Kucing! Saya ingin konfirmasi pengajuan adopsi:',
       `• Kode Tiket: ${ticket.ticket_code}`,
       `• Kucing: ${cat.name} (${cat.cat_code})`,
       `• Nama Pemohon: ${ticket.applicant_name}`,
       `• Domisili: ${ticket.city_or_address}`,
-      `• Usulan Tanggal Wawancara: ${ticket.proposed_interview_date}${formattedInterviewTime ? ` (${formattedInterviewTime})` : ''}`,
-    ].join('\n');
+      `• Kesiapan Adopsi: ${ticket.readiness_level || '-'}`,
+    ];
+    if (ticket.proposed_interview_date) {
+      lines.push(
+        `• Usulan Jadwal Wawancara: ${ticket.proposed_interview_date}${formattedInterviewTime ? ` (${formattedInterviewTime})` : ''}`
+      );
+    }
+    const message = lines.join('\n');
 
     return `https://wa.me/${cafeWa}?text=${encodeURIComponent(message)}`;
   }
@@ -345,7 +351,7 @@ export class AdoptionService {
     // Policy 2A: keep ticket submission open for Red Flag education/review in Admin Dashboard
     const risk = evaluateAdoptionRisk(activePreference, ticketInput);
 
-    const { ticket: created, cat, updatedCat } = await AdoptionRepository.createTicketAndLockCat({
+    const { ticket: created, cat } = await AdoptionRepository.createTicketAndLockCat({
       userId: user.id,
       catId: targetCatId,
       maxActiveTickets: MAX_ACTIVE_ADOPTION_TICKETS,
@@ -368,17 +374,11 @@ export class AdoptionService {
         has_red_flag: risk.has_red_flag,
         risk_level: risk.risk_level,
         red_flag_reasons: JSON.stringify(risk.red_flag_reasons),
-        proposed_interview_date: ticketInput.proposed_interview_date,
+        proposed_interview_date: ticketInput.proposed_interview_date || null,
         proposed_interview_time: ticketInput.proposed_interview_time || null,
         status: 'Menunggu Konfirmasi WA',
         is_simulated: false,
       }),
-    });
-
-    await CatService.invalidateCache([updatedCat.id, updatedCat.cat_code]);
-    await CatService.dispatchCatModelEvent({
-      event: 'cat.status_changed',
-      cat: updatedCat,
     });
 
     let siteSettings = null;
@@ -406,6 +406,7 @@ export class AdoptionService {
         cat_name: cat?.name,
         cat_code: cat?.cat_code,
         risk_level: created.risk_level,
+        readiness_level: created.readiness_level,
         has_red_flag: created.has_red_flag,
         red_flag_reasons: created.red_flag_reasons,
         proposed_interview_date: created.proposed_interview_date,
@@ -486,6 +487,8 @@ export class AdoptionService {
     status,
     riskLevel,
     hasRedFlag,
+    readinessLevel,
+    sortBy = 'priority',
     catId,
     search,
   } = {}) {
@@ -496,6 +499,8 @@ export class AdoptionService {
       status,
       riskLevel,
       hasRedFlag,
+      readinessLevel,
+      sortBy,
       catId,
       search,
     });
@@ -603,6 +608,24 @@ export class AdoptionService {
     // Policy 3A Cat Status Synchronization + AI Outcome Recording
     if (nextStatus && nextStatus !== existing.status) {
       if (nextStatus === 'Jadwal Wawancara Disepakati') {
+        if (existing.cat?.status === 'Diadopsi' || existing.cat?.status === 'Tidak Tersedia') {
+          throw new AppError(
+            `Cat ${existing.cat?.name || existing.cat_id} is no longer available (status: ${existing.cat.status})`,
+            HttpStatus.CONFLICT
+          );
+        }
+        if (existing.cat?.status === 'Dalam proses') {
+          const otherActive = await AdoptionRepository.countOtherActiveInterviewTicketsForCat(
+            existing.cat_id,
+            ticketId
+          );
+          if (otherActive > 0) {
+            throw new AppError(
+              'Cat is already in an active interview process with another ticket',
+              HttpStatus.CONFLICT
+            );
+          }
+        }
         if (existing.cat?.status !== 'Dalam proses') {
           await this.syncCatStatusFromTicket(existing.cat_id, { status: 'Dalam proses' });
         }

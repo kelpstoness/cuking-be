@@ -5963,14 +5963,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  // Wajib isi salah satu: \"cat_id\" (pilih kucing tersedia langsung) ATAU \"recommendation_id\" (opsional dari Step 1)\n  \"cat_id\": \"{{ID_CAT}}\",\n  \"recommendation_id\": \"{{ID_RECOMMENDATION}}\",\n  \"applicant_name\": \"Nadia Adopter\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Jl. Margonda Raya No. 10, Depok\",\n  // Pilihan financial_readiness: \"Ya\" | \"Tidak\" (Merah)\n  \"financial_readiness\": \"Ya\",\n  // Pilihan existing_cats_sterilized: \"Sudah\" | \"Belum\" (Merah) | \"Tidak punya\"\n  \"existing_cats_sterilized\": \"Sudah\",\n  // Pilihan occupation (12 Opsi + Free Text):\n  // Aman: \"Karyawan Swasta\" | \"Pegawai Negeri Sipil (PNS / ASN)\" | \"TNI / Polri\" | \"Karyawan BUMN / BUMD\" | \"Wiraswasta / Pengusaha / Pemilik Usaha\" | \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\" | \"Pensiunan\"\n  // Kuning: \"Pelajar / Mahasiswa\" | \"Pekerja Lepas (Freelancer)\" | \"Ibu Rumah Tangga (IRT)\" | teks bebas Lainnya\n  // Merah: \"Belum / Tidak Bekerja\"\n  \"occupation\": \"Karyawan Swasta\",\n  // Pilihan adoption_reason: \"Teman keluarga\" | \"Suka kucing\" | \"Menambah koleksi\" (Merah) | Free Text (Kuning)\n  \"adoption_reason\": \"Teman keluarga\",\n  // Pilihan readiness_level: \"Sangat siap\" | \"Jangka dekat\" | \"Masih jauh\" (Kuning) | \"Tidak Siap\" (Merah)\n  \"readiness_level\": \"Sangat siap\",\n  \"is_commitment_agreed\": true,\n  \"proposed_interview_date\": \"2026-12-20\",\n  // Format jam 24 jam (HH:mm, cocok langsung untuk <input type=\"time\"> FE)\n  \"proposed_interview_time\": \"13:00\"\n}",
+              "raw": "{\n  // Wajib isi salah satu: \"cat_id\" (pilih kucing tersedia langsung) ATAU \"recommendation_id\" (opsional dari Step 1)\n  \"cat_id\": \"{{ID_CAT}}\",\n  \"recommendation_id\": \"{{ID_RECOMMENDATION}}\",\n  \"applicant_name\": \"Nadia Adopter\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Jl. Margonda Raya No. 10, Depok\",\n  // Pilihan financial_readiness: \"Ya\" | \"Tidak\" (Merah)\n  \"financial_readiness\": \"Ya\",\n  // Pilihan existing_cats_sterilized: \"Sudah\" | \"Belum\" (Merah) | \"Tidak punya\"\n  \"existing_cats_sterilized\": \"Sudah\",\n  // Pilihan occupation (12 Opsi + Free Text):\n  // Aman: \"Karyawan Swasta\" | \"Pegawai Negeri Sipil (PNS / ASN)\" | \"TNI / Polri\" | \"Karyawan BUMN / BUMD\" | \"Wiraswasta / Pengusaha / Pemilik Usaha\" | \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\" | \"Pensiunan\"\n  // Kuning: \"Pelajar / Mahasiswa\" | \"Pekerja Lepas (Freelancer)\" | \"Ibu Rumah Tangga (IRT)\" | teks bebas Lainnya\n  // Merah: \"Belum / Tidak Bekerja\"\n  \"occupation\": \"Karyawan Swasta\",\n  // Pilihan adoption_reason: \"Teman keluarga\" | \"Suka kucing\" | \"Menambah koleksi\" (Merah) | Free Text (Kuning)\n  \"adoption_reason\": \"Teman keluarga\",\n  // Pilihan readiness_level: \"Sangat siap\" | \"Jangka dekat\" | \"Masih jauh\" (Kuning) | \"Tidak Siap\" (Merah)\n  \"readiness_level\": \"Sangat siap\",\n  \"is_commitment_agreed\": true\n  // Opsional (boleh dikosongkan, jadwal diatur Kak Meydi di Dashboard Admin setelah screening):\n  // \"proposed_interview_date\": \"2026-12-20\",\n  // \"proposed_interview_time\": \"13:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "# Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)\n\nMengajukan keseriusan adopsi dapat **memilih kucing tersedia langsung (`cat_id`)** ataupun lewat hasil rekomendasi AI (`recommendation_id`) — wajib kirim minimal salah satu.\nSaat tiket berhasil dibuat (`ADP-YYYY-XXXXXXXX`), transaksi database mengunci baris kucing (`forUpdate()`), membatasi maksimal **1 tiket aktif per user** (`409 Conflict` jika masih ada pengajuan aktif), mengubah status kucing menjadi **`Dalam proses`**, dan memicu webhook `cat.status_changed` ke AI model.\n\n- **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)\n- **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).\n- **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).\n- **WhatsApp Link**: `whatsapp_confirmation_url` bernilai `null` jika `whatsapp_number` pada `site_settings` kosong.\n- **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`"
+            "description": "# Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)\n\nMengajukan keseriusan adopsi dapat **memilih kucing tersedia langsung (`cat_id`)** ataupun lewat hasil rekomendasi AI (`recommendation_id`) — wajib kirim minimal salah satu.\nSaat tiket berhasil dibuat (`ADP-YYYY-XXXXXXXX`), transaksi database mengecek ketersediaan kucing (`forUpdate()`), membatasi maksimal **1 tiket aktif per user** (`409 Conflict` jika masih ada pengajuan aktif), dan menyimpan tiket dengan status **`Menunggu Konfirmasi WA`**. Status kucing tetap **`Tersedia`** sampai Admin / Kak Meydi menyepakati jadwal wawancara (`Jadwal Wawancara Disepakati`).\n\n- **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)\n- **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).\n- **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).\n- **Usulan Wawancara**: `proposed_interview_date` & `proposed_interview_time` **opsional** (boleh dikosongkan agar admin yang menjadwalkan setelah screening via WA).\n- **WhatsApp Link**: `whatsapp_confirmation_url` memakai `site_settings.adoption_whatsapp_number` (fallback ke `whatsapp_number`; `null` jika keduanya kosong).\n- **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`"
           },
           "response": [
             {
@@ -5992,7 +5992,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  // Wajib isi salah satu: \"cat_id\" (pilih kucing tersedia langsung) ATAU \"recommendation_id\" (opsional dari Step 1)\n  \"cat_id\": \"{{ID_CAT}}\",\n  \"recommendation_id\": \"{{ID_RECOMMENDATION}}\",\n  \"applicant_name\": \"Nadia Adopter\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Jl. Margonda Raya No. 10, Depok\",\n  // Pilihan financial_readiness: \"Ya\" | \"Tidak\" (Merah)\n  \"financial_readiness\": \"Ya\",\n  // Pilihan existing_cats_sterilized: \"Sudah\" | \"Belum\" (Merah) | \"Tidak punya\"\n  \"existing_cats_sterilized\": \"Sudah\",\n  // Pilihan occupation (12 Opsi + Free Text):\n  // Aman: \"Karyawan Swasta\" | \"Pegawai Negeri Sipil (PNS / ASN)\" | \"TNI / Polri\" | \"Karyawan BUMN / BUMD\" | \"Wiraswasta / Pengusaha / Pemilik Usaha\" | \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\" | \"Pensiunan\"\n  // Kuning: \"Pelajar / Mahasiswa\" | \"Pekerja Lepas (Freelancer)\" | \"Ibu Rumah Tangga (IRT)\" | teks bebas Lainnya\n  // Merah: \"Belum / Tidak Bekerja\"\n  \"occupation\": \"Karyawan Swasta\",\n  // Pilihan adoption_reason: \"Teman keluarga\" | \"Suka kucing\" | \"Menambah koleksi\" (Merah) | Free Text (Kuning)\n  \"adoption_reason\": \"Teman keluarga\",\n  // Pilihan readiness_level: \"Sangat siap\" | \"Jangka dekat\" | \"Masih jauh\" (Kuning) | \"Tidak Siap\" (Merah)\n  \"readiness_level\": \"Sangat siap\",\n  \"is_commitment_agreed\": true,\n  \"proposed_interview_date\": \"2026-12-20\",\n  // Format jam 24 jam (HH:mm, cocok langsung untuk <input type=\"time\"> FE)\n  \"proposed_interview_time\": \"13:00\"\n}",
+                  "raw": "{\n  // Wajib isi salah satu: \"cat_id\" (pilih kucing tersedia langsung) ATAU \"recommendation_id\" (opsional dari Step 1)\n  \"cat_id\": \"{{ID_CAT}}\",\n  \"recommendation_id\": \"{{ID_RECOMMENDATION}}\",\n  \"applicant_name\": \"Nadia Adopter\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Jl. Margonda Raya No. 10, Depok\",\n  // Pilihan financial_readiness: \"Ya\" | \"Tidak\" (Merah)\n  \"financial_readiness\": \"Ya\",\n  // Pilihan existing_cats_sterilized: \"Sudah\" | \"Belum\" (Merah) | \"Tidak punya\"\n  \"existing_cats_sterilized\": \"Sudah\",\n  // Pilihan occupation (12 Opsi + Free Text):\n  // Aman: \"Karyawan Swasta\" | \"Pegawai Negeri Sipil (PNS / ASN)\" | \"TNI / Polri\" | \"Karyawan BUMN / BUMD\" | \"Wiraswasta / Pengusaha / Pemilik Usaha\" | \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\" | \"Pensiunan\"\n  // Kuning: \"Pelajar / Mahasiswa\" | \"Pekerja Lepas (Freelancer)\" | \"Ibu Rumah Tangga (IRT)\" | teks bebas Lainnya\n  // Merah: \"Belum / Tidak Bekerja\"\n  \"occupation\": \"Karyawan Swasta\",\n  // Pilihan adoption_reason: \"Teman keluarga\" | \"Suka kucing\" | \"Menambah koleksi\" (Merah) | Free Text (Kuning)\n  \"adoption_reason\": \"Teman keluarga\",\n  // Pilihan readiness_level: \"Sangat siap\" | \"Jangka dekat\" | \"Masih jauh\" (Kuning) | \"Tidak Siap\" (Merah)\n  \"readiness_level\": \"Sangat siap\",\n  \"is_commitment_agreed\": true\n  // Opsional (boleh dikosongkan, jadwal diatur Kak Meydi di Dashboard Admin setelah screening):\n  // \"proposed_interview_date\": \"2026-12-20\",\n  // \"proposed_interview_time\": \"13:00\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -6010,7 +6010,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket created successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n    \"status\": \"Menunggu Konfirmasi WA\",\n    \"has_red_flag\": false,\n    \"risk_level\": \"Aman\",\n    \"red_flag_reasons\": [],\n    \"proposed_interview_date\": \"2026-12-20\",\n    \"proposed_interview_time\": \"13:00\",\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Dalam proses\"\n    },\n    \"whatsapp_confirmation_url\": \"https://wa.me/628990819994?text=Halo...\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket created successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n    \"status\": \"Menunggu Konfirmasi WA\",\n    \"readiness_level\": \"Sangat siap\",\n    \"has_red_flag\": false,\n    \"risk_level\": \"Aman\",\n    \"red_flag_reasons\": [],\n    \"proposed_interview_date\": null,\n    \"proposed_interview_time\": null,\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Tersedia\"\n    },\n    \"whatsapp_confirmation_url\": \"https://wa.me/6281234567890?text=Halo...\"\n  }\n}"
             }
           ],
           "event": [
@@ -6117,7 +6117,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Your adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n      \"match_score\": 0.9428,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Dalam proses\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n      \"match_score\": 0.9428,\n      \"risk_level\": \"Aman\",\n      \"readiness_level\": \"Sangat siap\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Tersedia\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -6210,7 +6210,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10",
+              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10&sort_by=priority",
               "host": [
                 "{{LOCAL_BILIK}}"
               ],
@@ -6248,6 +6248,17 @@
                   "disabled": true
                 },
                 {
+                  "key": "readiness_level",
+                  "value": "Sangat siap",
+                  "description": "Pilihan: Sangat siap | Jangka dekat | Masih jauh | Tidak Siap",
+                  "disabled": true
+                },
+                {
+                  "key": "sort_by",
+                  "value": "priority",
+                  "description": "Pilihan: priority (default, Sangat siap paling atas) | newest"
+                },
+                {
                   "key": "cat_id",
                   "value": "",
                   "description": "UUID kucing",
@@ -6271,7 +6282,7 @@
                 }
               ]
             },
-            "description": "# Daftar Seluruh Tiket Adopsi (`GET /api/v1/adoptions/tickets`)\n\nDaftar tiket pengajuan adopsi untuk Dashboard Admin / Kak Meydi beserta filter `risk_level`, `has_red_flag`, `status`, dan `search`.\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+            "description": "# Daftar Seluruh Tiket Adopsi (`GET /api/v1/adoptions/tickets`)\n\nDaftar tiket pengajuan adopsi untuk Dashboard Admin / Kak Meydi beserta filter `risk_level`, `has_red_flag`, `readiness_level`, `status`, `search`, dan prioritas sorting (`sort_by=priority` menampilkan `Sangat siap` paling atas).\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
           },
           "response": [
             {
@@ -6280,7 +6291,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10",
+                  "raw": "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10&sort_by=priority",
                   "host": [
                     "{{LOCAL_BILIK}}"
                   ],
@@ -6298,6 +6309,10 @@
                     {
                       "key": "limit",
                       "value": "10"
+                    },
+                    {
+                      "key": "sort_by",
+                      "value": "priority"
                     }
                   ]
                 }
@@ -6312,7 +6327,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n      \"applicant_name\": \"Nadia Adopter\",\n      \"match_score\": 0.9428,\n      \"has_red_flag\": false,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Dalam proses\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n      \"applicant_name\": \"Nadia Adopter\",\n      \"match_score\": 0.9428,\n      \"has_red_flag\": false,\n      \"risk_level\": \"Aman\",\n      \"readiness_level\": \"Sangat siap\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Tersedia\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -6434,7 +6449,7 @@
                 }
               }
             },
-            "description": "# Update Jadwal & Status Tiket Adopsi (`PATCH /api/v1/adoptions/tickets/:id`)\n\nDipakai Kak Meydi / Admin di Dashboard untuk menetapkan jadwal wawancara fiks dan memperbarui status adopsi dengan **state machine** otomatis:\n- `Menunggu Konfirmasi WA` -> `Jadwal Wawancara Disepakati` (kucing otomatis jadi `Dalam proses`)\n- `Jadwal Wawancara Disepakati` -> `Wawancara Selesai`\n- `Wawancara Selesai` -> `Disetujui (Diadopsi)` (kucing otomatis `Diadopsi` & `is_in_cafe = Tidak`) atau `Ditolak`\n- `Disetujui (Diadopsi)` -> `Dikembalikan` (wajib isi `return_reason`, kucing kembali `Tersedia`)\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+            "description": "# Update Jadwal & Status Tiket Adopsi (`PATCH /api/v1/adoptions/tickets/:id`)\n\nDipakai Kak Meydi / Admin di Dashboard untuk menetapkan jadwal wawancara fiks dan memperbarui status adopsi dengan **state machine** otomatis:\n- `Menunggu Konfirmasi WA` -> `Jadwal Wawancara Disepakati` (kucing otomatis dikunci ke `Dalam proses` & memicu webhook AI `cat.status_changed`; `409 Conflict` bila kucing sudah `Diadopsi`/`Tidak Tersedia` atau sedang dipakai wawancara tiket lain)\n- `Jadwal Wawancara Disepakati` -> `Wawancara Selesai`\n- `Wawancara Selesai` -> `Disetujui (Diadopsi)` (kucing otomatis `Diadopsi` & `is_in_cafe = Tidak`) atau `Ditolak`\n- `Disetujui (Diadopsi)` -> `Dikembalikan` (wajib isi `return_reason`, kucing kembali `Tersedia`)\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
           },
           "response": [
             {
@@ -10035,7 +10050,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings retrieved successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings retrieved successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             }
           ]
         },
@@ -10099,6 +10114,12 @@
                   "value": "6281234567890"
                 },
                 {
+                  "key": "adoption_whatsapp_number",
+                  "type": "text",
+                  "value": "6281298765432",
+                  "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
+                },
+                {
                   "key": "email_contact",
                   "type": "text",
                   "value": "halo@bilikkucing.com"
@@ -10121,7 +10142,7 @@
                 }
               ]
             },
-            "description": "# Update Pengaturan Situs (`PUT /api/v1/site-settings`)\n\nMemperbarui profil kafe, nomor WA Admin, Google Maps URL, email kontak, dan Knowledge Base Chatbot.\n\n- **Akses**: **Admin Only**"
+            "description": "# Update Pengaturan Situs (`PUT /api/v1/site-settings`)\n\nMemperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), Google Maps URL, email kontak, dan Knowledge Base Chatbot.\n\n- **Akses**: **Admin Only**"
           },
           "response": [
             {
@@ -10174,6 +10195,12 @@
                       "value": "6281234567890"
                     },
                     {
+                      "key": "adoption_whatsapp_number",
+                      "type": "text",
+                      "value": "6281298765432",
+                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
+                    },
+                    {
                       "key": "email_contact",
                       "type": "text",
                       "value": "halo@bilikkucing.com"
@@ -10207,7 +10234,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden - Non-Admin",
@@ -10257,6 +10284,12 @@
                       "key": "whatsapp_number",
                       "type": "text",
                       "value": "6281234567890"
+                    },
+                    {
+                      "key": "adoption_whatsapp_number",
+                      "type": "text",
+                      "value": "6281298765432",
+                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
                     },
                     {
                       "key": "email_contact",
@@ -10342,6 +10375,12 @@
                       "key": "whatsapp_number",
                       "type": "text",
                       "value": "6281234567890"
+                    },
+                    {
+                      "key": "adoption_whatsapp_number",
+                      "type": "text",
+                      "value": "6281298765432",
+                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
                     },
                     {
                       "key": "email_contact",
@@ -10527,7 +10566,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+              "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"danendrapr55@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10555,7 +10594,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"danendrapr55@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -10593,7 +10632,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6281299887766\",\n  \"customer_email\": \"nadia.putri@example.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"danendrapr55@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"

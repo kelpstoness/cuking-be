@@ -2,10 +2,10 @@ $kind: http-request
 description: |-
   # Daftar Seluruh Tiket Adopsi (`GET /api/v1/adoptions/tickets`)
 
-  Daftar tiket pengajuan adopsi untuk Dashboard Admin / Kak Meydi beserta filter `risk_level`, `has_red_flag`, `status`, dan `search`.
+  Daftar tiket pengajuan adopsi untuk Dashboard Admin / Kak Meydi beserta filter `risk_level`, `has_red_flag`, `readiness_level`, `status`, `search`, dan prioritas sorting (`sort_by=priority` menampilkan `Sangat siap` paling atas).
 
   - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
-url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10"
+url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10&sort_by=priority"
 method: GET
 queryParams:
   - key: page
@@ -24,6 +24,13 @@ queryParams:
     value: "true"
     disabled: true
     description: "Pilihan: true | false"
+  - key: readiness_level
+    value: "Sangat siap"
+    disabled: true
+    description: "Pilihan: Sangat siap | Jangka dekat | Masih jauh | Tidak Siap"
+  - key: sort_by
+    value: "priority"
+    description: "Pilihan: priority (default, Sangat siap paling atas) | newest"
   - key: cat_id
     value: ""
     disabled: true

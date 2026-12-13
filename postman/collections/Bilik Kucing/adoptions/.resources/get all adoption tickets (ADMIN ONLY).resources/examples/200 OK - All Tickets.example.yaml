@@ -1,6 +1,6 @@
 $kind: http-example
 request:
-  url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10"
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets?page=1&limit=10&sort_by=priority"
   method: GET
 response:
   statusCode: 200
@@ -21,6 +21,7 @@ response:
             "match_score": 0.9428,
             "has_red_flag": false,
             "risk_level": "Aman",
+            "readiness_level": "Sangat siap",
             "status": "Menunggu Konfirmasi WA",
             "cat": {
               "id": "8ce599f6-50a4-4d60-83fc-7aab98cd20c3",
@@ -29,7 +30,7 @@ response:
               "photo_url": "https://images.unsplash.com/photo-1573865526739-10659fec78a5",
               "age_category": "Remaja",
               "gender": "Jantan",
-              "status": "Dalam proses"
+              "status": "Tersedia"
             }
           }
         ],

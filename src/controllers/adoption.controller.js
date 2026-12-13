@@ -163,6 +163,8 @@ export class AdoptionController {
         status,
         risk_level: riskLevel,
         has_red_flag: hasRedFlagRaw,
+        readiness_level: readinessLevel,
+        sort_by: sortBy = 'priority',
         cat_id: catId,
         search,
       } = req.query;
@@ -177,6 +179,8 @@ export class AdoptionController {
         status,
         riskLevel,
         hasRedFlag,
+        readinessLevel,
+        sortBy,
         catId,
         search,
       });
