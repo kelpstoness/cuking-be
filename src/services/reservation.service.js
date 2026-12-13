@@ -7,6 +7,7 @@ import { HttpStatus } from '../constants/httpStatus.js';
 import { sendReservationEmail } from '../utils/mailer.js';
 import { formatDateId, formatTimeWib } from '../templates/reservationEmail.template.js';
 import { logger } from '../utils/logger.js';
+import { dispatchWaAdminAlert } from '../utils/waWebhook.js';
 
 const notifyReservationEmail = ({
   reservation,
@@ -180,6 +181,21 @@ export class ReservationService {
       bookingUrl: cafeSettings.bookingUrl,
       contactUrl: cafeSettings.contactUrl,
       supportEmail: cafeSettings.supportEmail,
+    });
+
+    void dispatchWaAdminAlert({
+      event: 'reservation.created',
+      to: cafeSettings.whatsappNumber || null,
+      data: {
+        reservation_code: created.reservation_code,
+        customer_name: created.customer_name,
+        whatsapp_number: created.whatsapp_number,
+        reservation_date: created.reservation_date,
+        reservation_time: created.reservation_time,
+        guest_count: created.guest_count,
+        table_area: created.table_area,
+        special_requests: created.special_requests,
+      },
     });
 
     return {

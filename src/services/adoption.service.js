@@ -12,6 +12,7 @@ import {
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
+import { dispatchWaAdminAlert } from '../utils/waWebhook.js';
 
 const ALLOWED_STATUS_TRANSITIONS = {
   'Menunggu Konfirmasi WA': ['Jadwal Wawancara Disepakati', 'Ditolak', 'Dibatalkan'],
@@ -380,6 +381,23 @@ export class AdoptionService {
 
     const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(created, cat);
     const fullTicket = await AdoptionRepository.findTicketById(created.id);
+
+    void dispatchWaAdminAlert({
+      event: 'adoption.ticket_created',
+      data: {
+        ticket_code: created.ticket_code,
+        applicant_name: created.applicant_name,
+        whatsapp_number: created.whatsapp_number,
+        city_or_address: created.city_or_address,
+        cat_name: cat?.name,
+        cat_code: cat?.cat_code,
+        risk_level: created.risk_level,
+        has_red_flag: created.has_red_flag,
+        red_flag_reasons: created.red_flag_reasons,
+        proposed_interview_date: created.proposed_interview_date,
+        proposed_interview_time: created.proposed_interview_time,
+      },
+    });
 
     return {
       ...fullTicket,
