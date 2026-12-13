@@ -20,7 +20,7 @@ vi.mock('../../src/config/redis.js', () => ({
   checkRedisConnection: vi.fn().mockResolvedValue(true),
 }));
 
-import app from '../../src/app.js';
+import app, { parseCorsOrigin } from '../../src/app.js';
 
 describe('HTTP Endpoints Integration Tests', () => {
   it('GET / should return basic api info', async () => {
@@ -45,6 +45,23 @@ describe('HTTP Endpoints Integration Tests', () => {
 
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
+  });
+});
+
+describe('parseCorsOrigin', () => {
+  it('returns true for wildcard origin', () => {
+    expect(parseCorsOrigin('*')).toBe(true);
+  });
+
+  it('returns single origin string without trailing slash', () => {
+    expect(parseCorsOrigin('https://bilikkucing.com/')).toBe('https://bilikkucing.com');
+  });
+
+  it('splits comma-separated origins into clean array', () => {
+    expect(parseCorsOrigin('https://bilikkucing.com/, https://www.bilikkucing.com/')).toEqual([
+      'https://bilikkucing.com',
+      'https://www.bilikkucing.com',
+    ]);
   });
 });
 

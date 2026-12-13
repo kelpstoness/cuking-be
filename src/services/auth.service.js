@@ -223,6 +223,10 @@ export class AuthService {
    * @param {string} idToken
    */
   static async loginWithGoogle(idToken) {
+    if (env.NODE_ENV === 'production' && !env.GOOGLE.CLIENT_ID) {
+      throw new AppError('Google OAuth is not configured', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
     let payload;
     try {
       const ticket = await googleClient.verifyIdToken({
@@ -240,6 +244,10 @@ export class AuthService {
         'Google token does not contain a valid email address',
         HttpStatus.BAD_REQUEST
       );
+    }
+
+    if (payload.email_verified === false) {
+      throw new AppError('Google account email is not verified', HttpStatus.UNAUTHORIZED);
     }
 
     const { email, name, picture } = payload;

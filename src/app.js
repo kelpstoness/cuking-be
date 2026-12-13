@@ -16,11 +16,21 @@ const app = express();
 // Trust reverse proxy (Docker, Nginx, Heroku, etc.)
 app.set('trust proxy', 1);
 
+export const parseCorsOrigin = (raw) => {
+  if (!raw || raw.trim() === '*') return true;
+  const origins = raw
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  if (origins.length === 0) return true;
+  return origins.length === 1 ? origins[0] : origins;
+};
+
 // Security Middlewares
 app.use(helmet());
 app.use(
   cors({
-    origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN,
+    origin: parseCorsOrigin(env.CORS_ORIGIN),
     credentials: true,
   })
 );
