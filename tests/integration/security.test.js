@@ -112,6 +112,21 @@ describe('Security Monitoring & IP Tracking Integration Tests (/api/v1/security)
     expect(forbiddenLogs[0].ip).toBe('198.51.100.8');
   });
 
+  it('should NOT log AUTH_FAILED when request omits Authorization header, but SHOULD log invalid Bearer token', async () => {
+    const missingHeaderRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('X-Forwarded-For', '198.51.100.20');
+    expect(missingHeaderRes.status).toBe(401);
+    expect(readSecurityLogs({ event: 'AUTH_FAILED', ip: '198.51.100.20' })).toHaveLength(0);
+
+    const invalidTokenRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', 'Bearer not.a.valid.jwt')
+      .set('X-Forwarded-For', '198.51.100.21');
+    expect(invalidTokenRes.status).toBe(401);
+    expect(readSecurityLogs({ event: 'AUTH_FAILED', ip: '198.51.100.21' })).toHaveLength(1);
+  });
+
   it('should escalate to error alert once an IP reaches 10 strikes in 15m', async () => {
     const fakeReq = {
       ip: '192.0.2.99',

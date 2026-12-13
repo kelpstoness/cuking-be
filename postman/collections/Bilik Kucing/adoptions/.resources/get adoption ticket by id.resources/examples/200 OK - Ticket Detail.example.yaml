@@ -15,7 +15,7 @@ response:
         "message": "Adoption ticket retrieved successfully",
         "data": {
           "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-          "ticket_code": "ADP-2026-A1B2",
+          "ticket_code": "ADP-2026-A1B2C3D4",
           "status": "Menunggu Konfirmasi WA",
           "has_red_flag": false,
           "risk_level": "Aman",

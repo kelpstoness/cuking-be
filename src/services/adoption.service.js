@@ -23,16 +23,19 @@ const ALLOWED_STATUS_TRANSITIONS = {
   Dikembalikan: [],
 };
 
+export const MAX_ACTIVE_ADOPTION_TICKETS = 1;
+
 export const generateTicketCode = () => {
   const year = new Date().getFullYear();
-  const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const suffix = crypto.randomBytes(4).toString('hex').toUpperCase();
   return `ADP-${year}-${suffix}`;
 };
 
 const formatWaNumber = (raw) => {
-  const digits = String(raw || '6281234567890').replace(/\D/g, '');
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return null;
   if (digits.startsWith('0')) return `62${digits.slice(1)}`;
-  return digits || '6281234567890';
+  return digits;
 };
 
 const roundScore4 = (val) => Math.round(Math.min(1, Math.max(0, Number(val))) * 10000) / 10000;
@@ -77,15 +80,14 @@ const buildRecommendationSourceNote = ({
 
 export class AdoptionService {
   static async buildWhatsappConfirmationUrl(ticket, cat) {
-    let cafeWa = '6281234567890';
+    let cafeWa = null;
     try {
       const settings = await SiteSettingRepository.getFirst();
-      if (settings?.whatsapp_number) {
-        cafeWa = formatWaNumber(settings.whatsapp_number);
-      }
+      cafeWa = formatWaNumber(settings?.whatsapp_number);
     } catch {
-      // Fall back to default WA number
+      // Skip WA URL when site_settings lookup fails
     }
+    if (!cafeWa) return null;
 
     const formattedInterviewTime = ticket.proposed_interview_time
       ? /wib$/i.test(String(ticket.proposed_interview_time).trim())
@@ -326,28 +328,6 @@ export class AdoptionService {
       recommendationId = matchedRec?.recommendation_id || null;
     }
 
-    const cat = await CatRepository.findById(targetCatId);
-    if (!cat) {
-      throw new AppError('Selected cat not found', HttpStatus.NOT_FOUND);
-    }
-    if (cat.status !== 'Tersedia' || cat.deceased_date) {
-      throw new AppError(
-        `Cat ${cat.name} (${cat.cat_code}) is currently not available for adoption (status: ${cat.status})`,
-        HttpStatus.CONFLICT
-      );
-    }
-
-    const existingActiveTicket = await AdoptionRepository.findActiveTicketByUserAndCat(
-      user.id,
-      cat.id
-    );
-    if (existingActiveTicket) {
-      throw new AppError(
-        `You already have an active adoption ticket (${existingActiveTicket.ticket_code}) for this cat`,
-        HttpStatus.CONFLICT
-      );
-    }
-
     const applicantName = (ticketInput.applicant_name || user.full_name || '').trim();
     const whatsappNumber = (ticketInput.whatsapp_number || user.whatsapp_number || '').trim();
     const cityOrAddress = (ticketInput.city_or_address || user.city_or_address || '').trim();
@@ -362,36 +342,41 @@ export class AdoptionService {
     // Policy 2A: keep ticket submission open for Red Flag education/review in Admin Dashboard
     const risk = evaluateAdoptionRisk(activePreference, ticketInput);
 
-    let ticketCode = generateTicketCode();
-    if (await AdoptionRepository.findTicketByCode(ticketCode)) {
-      ticketCode = generateTicketCode();
-    }
-
-    const created = await AdoptionRepository.createTicket({
-      ticket_code: ticketCode,
-      user_id: user.id,
-      cat_id: cat.id,
-      preference_id: activePreference?.id || null,
-      recommendation_id: recommendationId,
-      applicant_name: applicantName,
-      whatsapp_number: whatsappNumber,
-      city_or_address: cityOrAddress,
-      financial_readiness: ticketInput.financial_readiness,
-      existing_cats_sterilized: ticketInput.existing_cats_sterilized,
-      occupation: ticketInput.occupation,
-      adoption_reason: ticketInput.adoption_reason,
-      readiness_level: ticketInput.readiness_level,
-      is_commitment_agreed: true,
-      has_red_flag: risk.has_red_flag,
-      risk_level: risk.risk_level,
-      red_flag_reasons: JSON.stringify(risk.red_flag_reasons),
-      proposed_interview_date: ticketInput.proposed_interview_date,
-      proposed_interview_time: ticketInput.proposed_interview_time || null,
-      status: 'Menunggu Konfirmasi WA',
-      is_simulated: false,
+    const { ticket: created, cat, updatedCat } = await AdoptionRepository.createTicketAndLockCat({
+      userId: user.id,
+      catId: targetCatId,
+      maxActiveTickets: MAX_ACTIVE_ADOPTION_TICKETS,
+      generateCode: generateTicketCode,
+      buildTicketPayload: (ticketCode) => ({
+        ticket_code: ticketCode,
+        user_id: user.id,
+        cat_id: targetCatId,
+        preference_id: activePreference?.id || null,
+        recommendation_id: recommendationId,
+        applicant_name: applicantName,
+        whatsapp_number: whatsappNumber,
+        city_or_address: cityOrAddress,
+        financial_readiness: ticketInput.financial_readiness,
+        existing_cats_sterilized: ticketInput.existing_cats_sterilized,
+        occupation: ticketInput.occupation,
+        adoption_reason: ticketInput.adoption_reason,
+        readiness_level: ticketInput.readiness_level,
+        is_commitment_agreed: true,
+        has_red_flag: risk.has_red_flag,
+        risk_level: risk.risk_level,
+        red_flag_reasons: JSON.stringify(risk.red_flag_reasons),
+        proposed_interview_date: ticketInput.proposed_interview_date,
+        proposed_interview_time: ticketInput.proposed_interview_time || null,
+        status: 'Menunggu Konfirmasi WA',
+        is_simulated: false,
+      }),
     });
 
-    await this.syncCatStatusFromTicket(cat.id, { status: 'Dalam proses' });
+    await CatService.invalidateCache([updatedCat.id, updatedCat.cat_code]);
+    await CatService.dispatchCatModelEvent({
+      event: 'cat.status_changed',
+      cat: updatedCat,
+    });
 
     const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(created, cat);
     const fullTicket = await AdoptionRepository.findTicketById(created.id);

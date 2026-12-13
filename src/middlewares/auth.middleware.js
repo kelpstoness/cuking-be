@@ -14,7 +14,9 @@ export const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new AppError('Authentication token is missing or invalid', HttpStatus.UNAUTHORIZED);
+      const missingErr = new AppError('Authentication token is missing', HttpStatus.UNAUTHORIZED);
+      missingErr.skipSecurityLog = true;
+      throw missingErr;
     }
 
     const token = authHeader.split(' ')[1];

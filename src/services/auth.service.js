@@ -17,6 +17,8 @@ const REFRESH_TOKEN_PREFIX = 'rt:';
 const OTP_VERIFY_PREFIX = 'otp:verify:';
 const OTP_RESET_PREFIX = 'otp:reset:';
 const OTP_COOLDOWN_PREFIX = 'otp:cooldown:';
+const OTP_ATTEMPTS_PREFIX = 'otp:attempts:';
+const OTP_MAX_ATTEMPTS = 5;
 const USER_CACHE_TTL = 300; // 5 minutes
 const OTP_TTL_SECONDS = 10 * 60; // 10 minutes
 const OTP_COOLDOWN_SECONDS = 60; // 1 minute cooldown between OTP sends
@@ -161,6 +163,7 @@ export class AuthService {
       const otp = this.generateOtp();
       if (redis.status === 'ready') {
         await redis.set(`${OTP_VERIFY_PREFIX}${user.email}`, otp, 'EX', OTP_TTL_SECONDS);
+        await redis.del(`${OTP_ATTEMPTS_PREFIX}verify:${user.email}`);
         await this.setOtpCooldown('verify', user.email);
       }
       await sendOtpEmail({
@@ -298,7 +301,9 @@ export class AuthService {
    */
   static async refreshAccessToken(incomingRefreshToken) {
     if (!incomingRefreshToken) {
-      throw new AppError('Refresh token is missing', HttpStatus.UNAUTHORIZED);
+      const missingErr = new AppError('Refresh token is missing', HttpStatus.UNAUTHORIZED);
+      missingErr.skipSecurityLog = true;
+      throw missingErr;
     }
 
     let decoded;
@@ -385,6 +390,44 @@ export class AuthService {
   }
 
   /**
+   * Verify OTP with per-code 5-attempt cap; deletes OTP after 5 failed attempts
+   * @param {'verify' | 'reset'} type
+   * @param {string} email
+   * @param {string} otp
+   */
+  static async verifyOtpCode(type, email, otp) {
+    const otpPrefix = type === 'reset' ? OTP_RESET_PREFIX : OTP_VERIFY_PREFIX;
+    const otpKey = `${otpPrefix}${email}`;
+    const attemptsKey = `${OTP_ATTEMPTS_PREFIX}${type}:${email}`;
+    const storedOtp = redis.status === 'ready' ? await redis.get(otpKey) : null;
+
+    if (!storedOtp) {
+      throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
+    }
+
+    if (storedOtp !== otp) {
+      if (redis.status === 'ready') {
+        const attempts = Number((await redis.get(attemptsKey)) || 0) + 1;
+        if (attempts >= OTP_MAX_ATTEMPTS) {
+          await redis.del(otpKey);
+          await redis.del(attemptsKey);
+          throw new AppError(
+            'Too many failed OTP attempts. Please request a new OTP code.',
+            HttpStatus.BAD_REQUEST
+          );
+        }
+        await redis.set(attemptsKey, String(attempts), 'EX', OTP_TTL_SECONDS);
+      }
+      throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
+    }
+
+    if (redis.status === 'ready') {
+      await redis.del(otpKey);
+      await redis.del(attemptsKey);
+    }
+  }
+
+  /**
    * Verify user's email using 6-digit OTP stored in Redis
    * @param {string} email
    * @param {string} otp
@@ -399,17 +442,11 @@ export class AuthService {
       throw new AppError('Email is already verified', HttpStatus.BAD_REQUEST);
     }
 
-    const redisKey = `${OTP_VERIFY_PREFIX}${email}`;
-    const storedOtp = redis.status === 'ready' ? await redis.get(redisKey) : null;
-
-    if (!storedOtp || storedOtp !== otp) {
-      throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
-    }
+    await this.verifyOtpCode('verify', email, otp);
 
     const updatedUser = await UserRepository.update(user.id, { is_email_verified: true });
 
     if (redis.status === 'ready') {
-      await redis.del(redisKey);
       await redis.del(`${USER_CACHE_PREFIX}${user.id}`);
     }
 
@@ -435,6 +472,7 @@ export class AuthService {
     const otp = this.generateOtp();
     if (redis.status === 'ready') {
       await redis.set(`${OTP_VERIFY_PREFIX}${email}`, otp, 'EX', OTP_TTL_SECONDS);
+      await redis.del(`${OTP_ATTEMPTS_PREFIX}verify:${email}`);
       await this.setOtpCooldown('verify', email);
     }
 
@@ -480,6 +518,7 @@ export class AuthService {
     const otp = this.generateOtp();
     if (redis.status === 'ready') {
       await redis.set(`${OTP_RESET_PREFIX}${email}`, otp, 'EX', OTP_TTL_SECONDS);
+      await redis.del(`${OTP_ATTEMPTS_PREFIX}reset:${email}`);
       await this.setOtpCooldown('reset', email);
     }
 
@@ -505,19 +544,10 @@ export class AuthService {
       throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
     }
 
-    const redisKey = `${OTP_RESET_PREFIX}${email}`;
-    const storedOtp = redis.status === 'ready' ? await redis.get(redisKey) : null;
-
-    if (!storedOtp || storedOtp !== otp) {
-      throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
-    }
+    await this.verifyOtpCode('reset', email, otp);
 
     const newPasswordHash = await bcrypt.hash(newPassword, 10);
     await UserRepository.updatePassword(user.id, newPasswordHash);
-
-    if (redis.status === 'ready') {
-      await redis.del(redisKey);
-    }
 
     await this.revokeAllUserRefreshTokens(user.id);
 

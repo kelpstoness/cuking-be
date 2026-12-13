@@ -113,6 +113,8 @@ export class CatService {
     shelterId,
     includeDeceased = false,
     search,
+    sortBy,
+    sortOrder,
   } = {}) {
     const offset = (page - 1) * limit;
     const { cats, total } = await CatRepository.findAll({
@@ -126,6 +128,8 @@ export class CatService {
       shelterId,
       includeDeceased,
       search,
+      sortBy,
+      sortOrder,
     });
 
     return {

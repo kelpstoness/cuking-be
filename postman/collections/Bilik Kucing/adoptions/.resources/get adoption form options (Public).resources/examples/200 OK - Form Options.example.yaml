@@ -1,0 +1,50 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/form-options"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Adoption form options retrieved successfully",
+        "data": {
+          "occupations": {
+            "safe": [
+              "Karyawan Swasta",
+              "Pegawai Negeri Sipil (PNS / ASN)",
+              "TNI / Polri",
+              "Karyawan BUMN / BUMD",
+              "Wiraswasta / Pengusaha / Pemilik Usaha",
+              "Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)",
+              "Pensiunan"
+            ],
+            "yellow": [
+              "Pelajar / Mahasiswa",
+              "Pekerja Lepas (Freelancer)",
+              "Ibu Rumah Tangga (IRT)"
+            ],
+            "red": "Belum / Tidak Bekerja"
+          },
+          "adoption_reasons": [
+            "Teman keluarga",
+            "Suka kucing",
+            "Menambah koleksi"
+          ],
+          "housing_types": ["Rumah tapak", "Apartemen", "Kontrakan", "Kost"],
+          "care_locations": ["Indoor", "Semi-Outdoor", "Outdoor"],
+          "existing_cat_counts": ["0", "1-2", "3-5", ">5"],
+          "daily_alone_hours": ["0-4", "5-8", ">8"],
+          "pref_genders": ["Jantan", "Betina", "Tidak Ada"],
+          "pref_ages": ["Kitten", "Remaja", "Dewasa", "Tidak Ada"],
+          "financial_options": ["Ya", "Tidak"],
+          "sterilized_options": ["Sudah", "Belum", "Tidak punya"],
+          "readiness_levels": ["Sangat siap", "Jangka dekat", "Masih jauh", "Tidak Siap"]
+        }
+      }
+order: 1000

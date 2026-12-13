@@ -16,7 +16,7 @@ response:
         "data": [
           {
             "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-            "ticket_code": "ADP-2026-A1B2",
+            "ticket_code": "ADP-2026-A1B2C3D4",
             "match_score": 0.9428,
             "risk_level": "Aman",
             "status": "Menunggu Konfirmasi WA",

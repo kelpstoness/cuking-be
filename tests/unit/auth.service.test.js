@@ -275,6 +275,21 @@ describe('AuthService Unit Tests', () => {
       );
     });
 
+    it('verifyEmail should invalidate OTP after 5 failed attempts', async () => {
+      UserRepository.findByEmail.mockResolvedValueOnce({
+        id: 'uuid-v1',
+        email: 'unverified@example.com',
+        is_email_verified: false,
+      });
+      redis.get.mockResolvedValueOnce('654321').mockResolvedValueOnce('4');
+
+      await expect(AuthService.verifyEmail('unverified@example.com', '000000')).rejects.toThrow(
+        /Too many failed OTP attempts/i
+      );
+      expect(redis.del).toHaveBeenCalledWith('otp:verify:unverified@example.com');
+      expect(redis.del).toHaveBeenCalledWith('otp:attempts:verify:unverified@example.com');
+    });
+
     it('forgotPassword should throw 403 if email is not verified yet', async () => {
       UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
         id: 'uuid-f1',

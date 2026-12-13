@@ -28,6 +28,9 @@ const authenticateAiOrAdmin = (req, res, next) => {
   });
 };
 
+// Public adoption form choice lists (occupations, adoption reasons, etc.)
+router.get('/form-options', AdoptionController.getFormOptions);
+
 // Step 1 — Lifestyle Preferences & AI Recommendations (Authenticated User)
 router.post(
   '/preferences',

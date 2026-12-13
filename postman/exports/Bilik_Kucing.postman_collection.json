@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a6bdb6bb-9e57-58d5-a62d-cf45d9feb3d1",
     "name": "Bilik Kucing",
-    "description": "# Bilik Kucing — Cat Cafe & Eatery (REST API)\n\nKoleksi dokumentasi & pengujian endpoint Backend REST API **Bilik Kucing — Cat Cafe & Eatery** (Express.js, PostgreSQL, Knex, Redis, Cloudinary, Nodemailer).\n\n## Variabel Environment / Collection\n- `{{LOCAL_BILIK}}`: Base URL API (contoh: `http://localhost:5000/`)\n- `{{CUKING_TOKEN}}`: Access Token JWT (`15m`) untuk role **`user`** (terisi otomatis saat login)\n- `{{CUKING_ADMIN}}`: Access Token JWT (`15m`) untuk role **`admin`** (terisi otomatis saat login admin)\n- `{{REFRESH_TOKEN}}`: Refresh Token (`7d`) dari `HttpOnly` cookie `refresh_token`\n- `{{ID_USER}}`: UUID user aktif untuk pengujian endpoint `/api/v1/users/:id`\n- `{{ID_SHELTER}}`: UUID shelter aktif untuk pengujian endpoint `/api/v1/shelters/:id`\n- `{{ID_MENU}}`: UUID menu aktif untuk pengujian endpoint `/api/v1/menus/:id`\n- `{{ID_PROMO}}`: UUID promo aktif untuk pengujian endpoint `/api/v1/promos/:id`\n- `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`\n- `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`\n- `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`\n- `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-0001`) untuk cek status publik\n- `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`\n- `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`\n- `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)\n- `{{AI_WEBHOOK_SECRET}}`: Secret header `x-ai-webhook-secret` untuk Model Rekomendasi AI (`/api/v1/cats/ai-feed` & `/api/v1/adoptions/training-pairs`)\n- `{{ID_CAT}}` / `{{CODE_CAT}}`: UUID / kode kucing aktif (`BK001`, dst.)\n- `{{ID_PREFERENCE}}` / `{{ID_RECOMMENDATION}}` / `{{ID_ADOPTION_TICKET}}`: UUID preferensi Step 1, rekomendasi AI, dan tiket adopsi aktif\n\n## Akun Seeder Default (`password123`)\n- **Admin**: `admin@catcafe.com` (`is_email_verified: true`)\n- **User (Verified)**: `john.doe@example.com` (`is_email_verified: true`)\n- **User (Unverified)**: `jane@example.com` (`is_email_verified: false`)",
+    "description": "# Bilik Kucing — Cat Cafe & Eatery (REST API)\n\nKoleksi dokumentasi & pengujian endpoint Backend REST API **Bilik Kucing — Cat Cafe & Eatery** (Express.js, PostgreSQL, Knex, Redis, Cloudinary, Nodemailer).\n\n## Variabel Environment / Collection\n- `{{LOCAL_BILIK}}`: Base URL API (contoh: `http://localhost:5000/`)\n- `{{CUKING_TOKEN}}`: Access Token JWT (`15m`) untuk role **`user`** (terisi otomatis saat login)\n- `{{CUKING_ADMIN}}`: Access Token JWT (`15m`) untuk role **`admin`** (terisi otomatis saat login admin)\n- `{{REFRESH_TOKEN}}`: Refresh Token (`7d`) dari `HttpOnly` cookie `refresh_token`\n- `{{ID_USER}}`: UUID user aktif untuk pengujian endpoint `/api/v1/users/:id`\n- `{{ID_SHELTER}}`: UUID shelter aktif untuk pengujian endpoint `/api/v1/shelters/:id`\n- `{{ID_MENU}}`: UUID menu aktif untuk pengujian endpoint `/api/v1/menus/:id`\n- `{{ID_PROMO}}`: UUID promo aktif untuk pengujian endpoint `/api/v1/promos/:id`\n- `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`\n- `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`\n- `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`\n- `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-A1B2C3D4`) untuk cek status publik\n- `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`\n- `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`\n- `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)\n- `{{AI_WEBHOOK_SECRET}}`: Secret header `x-ai-webhook-secret` untuk Model Rekomendasi AI (`/api/v1/cats/ai-feed` & `/api/v1/adoptions/training-pairs`)\n- `{{ID_CAT}}` / `{{CODE_CAT}}`: UUID / kode kucing aktif (`BK001`, dst.)\n- `{{ID_PREFERENCE}}` / `{{ID_RECOMMENDATION}}` / `{{ID_ADOPTION_TICKET}}`: UUID preferensi Step 1, rekomendasi AI, dan tiket adopsi aktif\n\n## Akun Seeder Default (`password123`)\n- **Admin**: `admin@catcafe.com` (`is_email_verified: true`)\n- **User (Verified)**: `john.doe@example.com` (`is_email_verified: true`)\n- **User (Unverified)**: `jane@example.com` (`is_email_verified: false`)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -2643,6 +2643,46 @@
           ]
         },
         {
+          "name": "update user by id (ADMIN ONLY)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/users/{{ID_USER}}",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{ID_USER}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Nadia Updated\",\n  \"role\": \"user\",\n  \"whatsapp_number\": \"081234567890\",\n  \"city_or_address\": \"Depok\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "# Perbarui Pengguna by ID (`PUT /api/v1/users/:id`)\n\nMemperbarui profil, role (`user`/`admin`), atau kontak pengguna tertentu oleh Admin serta menginvalidasi cache Redis.\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+          },
+          "response": []
+        },
+        {
           "name": "add user (ADMIN ONLY)",
           "request": {
             "method": "POST",
@@ -4568,10 +4608,22 @@
                   "value": "",
                   "description": "Cari berdasarkan nama atau cat_code (mis. BK001)",
                   "disabled": true
+                },
+                {
+                  "key": "sort_by",
+                  "value": "name",
+                  "description": "Urutkan berdasarkan: cat_code | name | created_at (alias: sort)",
+                  "disabled": true
+                },
+                {
+                  "key": "sort_order",
+                  "value": "asc",
+                  "description": "Arah urutan: asc | desc (alias: order)",
+                  "disabled": true
                 }
               ]
             },
-            "description": "# Daftar Katalog Kucing (`GET /api/v1/cats`)\n\nMengambil daftar kucing Bilik Kucing berhalaman beserta relasi `shelter_name` dan galeri `photos`.\n\n- **Akses**: Publik\n- **Filter Opsional**: `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, `search`"
+            "description": "# Daftar Katalog Kucing (`GET /api/v1/cats`)\n\nMengambil daftar kucing Bilik Kucing berhalaman beserta relasi `shelter_name` dan galeri `photos`.\n\n- **Akses**: Publik\n- **Filter & Sort Opsional**: `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, `search`, `sort_by` (`cat_code` | `name` | `created_at`), `sort_order` (`asc` | `desc`)"
           },
           "response": [
             {
@@ -5545,6 +5597,33 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"Cats AI feed retrieved successfully\",\n  \"data\": {\n    \"total_cats\": 1,\n    \"generated_at\": \"2026-12-08T12:00:00.000Z\",\n    \"cats\": [\n      {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"shelter_id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n        \"cat_code\": \"BK001\",\n        \"name\": \"Petsy\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba\",\n        \"birth_year\": 2023,\n        \"age_category\": \"Dewasa\",\n        \"gender\": \"Betina\",\n        \"weight_kg\": 3.5,\n        \"scratching_score\": 1,\n        \"story\": \"Petsy memiliki karakter ramah.\",\n        \"care_needs\": \"Vaksin rutin\",\n        \"status\": \"Tersedia\",\n        \"req_housing\": \"Rumah tapak; Apartemen\",\n        \"req_care_area\": \"Indoor\",\n        \"compatible_with_cats\": \"Ya\",\n        \"requires_cat_companion\": \"Tidak\",\n        \"compatible_with_kids\": \"Ya\",\n        \"biting_score\": 1,\n        \"req_experience\": \"Berpengalaman\",\n        \"friendliness_score\": 4,\n        \"energy_level\": \"Tinggi\",\n        \"needs_regular_play\": \"Ya\",\n        \"deceased_date\": null,\n        \"is_in_cafe\": \"Ya\"\n      }\n    ]\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "get cat ai feed by id or code (AI SECRET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-ai-webhook-secret",
+                "value": "{{AI_WEBHOOK_SECRET}}"
+              }
+            ],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/cats/ai-feed/{{CODE_CAT}}",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cats",
+                "ai-feed",
+                "{{CODE_CAT}}"
+              ]
+            },
+            "description": "# Ambil Satu Profil Kucing AI Feed (`GET /api/v1/cats/ai-feed/:idOrCode`)\n\nMengambil satu baris profil kucing bersih (23 kolom Data Dictionary tanpa field relasi UI) untuk sinkronisasi layanan AI Rekomendasi.\n\n- **Akses**: **AI Model Secret** (`x-ai-webhook-secret`)"
+          },
+          "response": []
         }
       ],
       "description": "# Cat Catalog & AI Model Feed (`/api/v1/cats`)\n\nModul katalog kucing adopsi dan kucing penghuni kafe **Bilik Kucing** (sinkron 23 kolom Data Dictionary tim Data Science + galeri `cat_photos`).\n\n## Hak Akses & Fitur\n- **Publik (`GET /cats` & `GET /cats/:idOrCode`)**:\n  - Mendukung pagination (`?page=1&limit=12`), filter `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, dan `search`.\n  - Lookup detail mendukung **UUID** maupun **`cat_code`** (`BK001`, dll.) dengan *Redis Cache-Aside* dan relasi `shelter` + galeri `photos`.\n  - Otomatis menyimpan `{{ID_CAT}}` dan `{{CODE_CAT}}` di variable Postman.\n- **Admin Only (Bearer `{{CUKING_ADMIN}}`)**:\n  - **`POST /cats`**: Tambah kucing baru + upload 1–5 foto Cloudinary (auto-generate `cat_code` & `age_category` jika kosong).\n  - **`PUT /cats/{{ID_CAT}}`**: Perbarui profil kucing & foto.\n  - **`PATCH /cats/{{ID_CAT}}/status`**: Update cepat `status` (`Tersedia`, `Dalam proses`, `Diadopsi`, `Tidak Tersedia`), `is_in_cafe`, atau `deceased_date`.\n  - **`PUT /cats/{{ID_CAT}}/photos`**: Ganti galeri foto kucing di Cloudinary.\n  - **`DELETE /cats/{{ID_CAT}}`**: Hapus kucing beserta foto di Cloudinary & cache Redis.\n  - Setiap perubahan memicu **Prototype Webhook Event** (`cat.created`, `cat.updated`, `cat.status_changed`, `cat.deleted`) ke `AI_CAT_WEBHOOK_URL` bila dikonfigurasi.\n- **Model Rekomendasi AI Feed**:\n  - **`GET /cats/ai-feed`**: Tarik daftar data bersih 23 kolom Data Dictionary dengan header `x-ai-webhook-secret: {{AI_WEBHOOK_SECRET}}`."
@@ -5552,6 +5631,58 @@
     {
       "name": "adoptions",
       "item": [
+        {
+          "name": "get adoption form options (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/form-options",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adoptions",
+                "form-options"
+              ]
+            },
+            "description": "# Daftar Pilihan Form Adopsi (`GET /api/v1/adoptions/form-options`)\n\nMengembalikan daftar pilihan resmi untuk Step 1 & Step 2 form adopsi (termasuk `occupations` kategori `safe`, `yellow`, `red`, dan `adoption_reasons`) agar Frontend tidak perlu menduplikasi list secara manual.\n\n- **Akses**: Publik"
+          },
+          "response": [
+            {
+              "name": "200 OK - Form Options",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/adoptions/form-options",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "adoptions",
+                    "form-options"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption form options retrieved successfully\",\n  \"data\": {\n    \"occupations\": {\n      \"safe\": [\n        \"Karyawan Swasta\",\n        \"Pegawai Negeri Sipil (PNS / ASN)\",\n        \"TNI / Polri\",\n        \"Karyawan BUMN / BUMD\",\n        \"Wiraswasta / Pengusaha / Pemilik Usaha\",\n        \"Profesional (Dokter, Pengacara, Akuntan, Konsultan, dll.)\",\n        \"Pensiunan\"\n      ],\n      \"yellow\": [\n        \"Pelajar / Mahasiswa\",\n        \"Pekerja Lepas (Freelancer)\",\n        \"Ibu Rumah Tangga (IRT)\"\n      ],\n      \"red\": \"Belum / Tidak Bekerja\"\n    },\n    \"adoption_reasons\": [\n      \"Teman keluarga\",\n      \"Suka kucing\",\n      \"Menambah koleksi\"\n    ],\n    \"housing_types\": [\"Rumah tapak\", \"Apartemen\", \"Kontrakan\", \"Kost\"],\n    \"care_locations\": [\"Indoor\", \"Semi-Outdoor\", \"Outdoor\"],\n    \"existing_cat_counts\": [\"0\", \"1-2\", \"3-5\", \">5\"],\n    \"daily_alone_hours\": [\"0-4\", \"5-8\", \">8\"],\n    \"pref_genders\": [\"Jantan\", \"Betina\", \"Tidak Ada\"],\n    \"pref_ages\": [\"Kitten\", \"Remaja\", \"Dewasa\", \"Tidak Ada\"],\n    \"financial_options\": [\"Ya\", \"Tidak\"],\n    \"sterilized_options\": [\"Sudah\", \"Belum\", \"Tidak punya\"],\n    \"readiness_levels\": [\"Sangat siap\", \"Jangka dekat\", \"Masih jauh\", \"Tidak Siap\"]\n  }\n}"
+            }
+          ]
+        },
         {
           "name": "submit preferences step 1",
           "request": {
@@ -5839,7 +5970,7 @@
                 }
               }
             },
-            "description": "# Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)\n\nMengajukan keseriusan adopsi dapat **memilih kucing tersedia langsung (`cat_id`)** ataupun lewat hasil rekomendasi AI (`recommendation_id`) — wajib kirim minimal salah satu.\nSaat tiket berhasil dibuat, status kucing otomatis berubah menjadi **`Dalam proses`** dan memicu webhook `cat.status_changed` ke AI model.\n\n- **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)\n- **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).\n- **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).\n- **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`"
+            "description": "# Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)\n\nMengajukan keseriusan adopsi dapat **memilih kucing tersedia langsung (`cat_id`)** ataupun lewat hasil rekomendasi AI (`recommendation_id`) — wajib kirim minimal salah satu.\nSaat tiket berhasil dibuat (`ADP-YYYY-XXXXXXXX`), transaksi database mengunci baris kucing (`forUpdate()`), membatasi maksimal **1 tiket aktif per user** (`409 Conflict` jika masih ada pengajuan aktif), mengubah status kucing menjadi **`Dalam proses`**, dan memicu webhook `cat.status_changed` ke AI model.\n\n- **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)\n- **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).\n- **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).\n- **WhatsApp Link**: `whatsapp_confirmation_url` bernilai `null` jika `whatsapp_number` pada `site_settings` kosong.\n- **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`"
           },
           "response": [
             {
@@ -5879,7 +6010,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket created successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2\",\n    \"status\": \"Menunggu Konfirmasi WA\",\n    \"has_red_flag\": false,\n    \"risk_level\": \"Aman\",\n    \"red_flag_reasons\": [],\n    \"proposed_interview_date\": \"2026-12-20\",\n    \"proposed_interview_time\": \"13:00\",\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Dalam proses\"\n    },\n    \"whatsapp_confirmation_url\": \"https://wa.me/628990819994?text=Halo...\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket created successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n    \"status\": \"Menunggu Konfirmasi WA\",\n    \"has_red_flag\": false,\n    \"risk_level\": \"Aman\",\n    \"red_flag_reasons\": [],\n    \"proposed_interview_date\": \"2026-12-20\",\n    \"proposed_interview_time\": \"13:00\",\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Dalam proses\"\n    },\n    \"whatsapp_confirmation_url\": \"https://wa.me/628990819994?text=Halo...\"\n  }\n}"
             }
           ],
           "event": [
@@ -5986,7 +6117,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Your adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2\",\n      \"match_score\": 0.9428,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Dalam proses\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n      \"match_score\": 0.9428,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Dalam proses\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -6069,7 +6200,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket cancelled successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2\",\n    \"status\": \"Dibatalkan\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket cancelled successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n    \"status\": \"Dibatalkan\"\n  }\n}"
             }
           ]
         },
@@ -6181,7 +6312,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2\",\n      \"applicant_name\": \"Nadia Adopter\",\n      \"match_score\": 0.9428,\n      \"has_red_flag\": false,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Dalam proses\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption tickets retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n      \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n      \"applicant_name\": \"Nadia Adopter\",\n      \"match_score\": 0.9428,\n      \"has_red_flag\": false,\n      \"risk_level\": \"Aman\",\n      \"status\": \"Menunggu Konfirmasi WA\",\n      \"cat\": {\n        \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n        \"cat_code\": \"BK002\",\n        \"name\": \"Spot\",\n        \"photo_url\": \"https://images.unsplash.com/photo-1573865526739-10659fec78a5\",\n        \"age_category\": \"Remaja\",\n        \"gender\": \"Jantan\",\n        \"status\": \"Dalam proses\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -6262,7 +6393,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket retrieved successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2\",\n    \"status\": \"Menunggu Konfirmasi WA\",\n    \"has_red_flag\": false,\n    \"risk_level\": \"Aman\",\n    \"red_flag_reasons\": [],\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Tersedia\"\n    },\n    \"preference_summary\": {\n      \"adopter_code\": \"U001\",\n      \"housing_type\": \"Rumah tapak\",\n      \"care_location\": \"Indoor; Semi-Outdoor\"\n    },\n    \"recommendation_summary\": {\n      \"rank_order\": 1,\n      \"match_score\": 0.9428,\n      \"match_reasons\": []\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket retrieved successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n    \"status\": \"Menunggu Konfirmasi WA\",\n    \"has_red_flag\": false,\n    \"risk_level\": \"Aman\",\n    \"red_flag_reasons\": [],\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Tersedia\"\n    },\n    \"preference_summary\": {\n      \"adopter_code\": \"U001\",\n      \"housing_type\": \"Rumah tapak\",\n      \"care_location\": \"Indoor; Semi-Outdoor\"\n    },\n    \"recommendation_summary\": {\n      \"rank_order\": 1,\n      \"match_score\": 0.9428,\n      \"match_reasons\": []\n    }\n  }\n}"
             }
           ]
         },
@@ -6344,7 +6475,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket updated successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2\",\n    \"status\": \"Jadwal Wawancara Disepakati\",\n    \"scheduled_interview_date\": \"2026-12-20\",\n    \"scheduled_interview_time\": \"14:00\",\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Dalam proses\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Adoption ticket updated successfully\",\n  \"data\": {\n    \"id\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\",\n    \"ticket_code\": \"ADP-2026-A1B2C3D4\",\n    \"status\": \"Jadwal Wawancara Disepakati\",\n    \"scheduled_interview_date\": \"2026-12-20\",\n    \"scheduled_interview_time\": \"14:00\",\n    \"cat\": {\n      \"id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"cat_code\": \"BK002\",\n      \"name\": \"Spot\",\n      \"status\": \"Dalam proses\"\n    }\n  }\n}"
             }
           ]
         },
@@ -10442,7 +10573,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Table reservation created successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Menunggu Konfirmasi\",\n    \"table_number\": null,\n    \"admin_notes\": null,\n    \"confirmed_by\": null,\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\",\n    \"whatsapp_confirmation_url\": \"https://wa.me/6281234567890?text=Halo%20Admin%20Bilik%20Kucing...\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Table reservation created successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2C3D4\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Menunggu Konfirmasi\",\n    \"table_number\": null,\n    \"admin_notes\": null,\n    \"confirmed_by\": null,\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\",\n    \"whatsapp_confirmation_url\": \"https://wa.me/6281234567890?text=Halo%20Admin%20Bilik%20Kucing...\"\n  }\n}"
             },
             {
               "name": "422 Unprocessable Entity - Invalid Date or Guest Count",
@@ -10523,7 +10654,7 @@
                 "{{CODE_RESERVATION}}"
               ]
             },
-            "description": "# Cek Status Reservasi by Kode (`GET /api/v1/reservations/code/:code`)\n\nMemungkinkan pengunjung (termasuk Guest) mengecek status reservasi meja berdasarkan kode booking (`RSV-2026-XXXX`).\n\n- **Akses**: Publik"
+            "description": "# Cek Status Reservasi by Kode (`GET /api/v1/reservations/code/:code`)\n\nMemungkinkan pengunjung (termasuk Guest) mengecek status reservasi meja berdasarkan kode booking 8-hex (`RSV-2026-XXXXXXXX`).\nDilindungi rate limit khusus (`20` request / 15 menit per IP) dan hanya mengembalikan data non-PII (`customer_name` disingkat, tanpa WA/email/catatan).\n\n- **Akses**: Publik"
           },
           "response": [
             {
@@ -10555,7 +10686,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Reservation retrieved successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Menunggu Konfirmasi\",\n    \"table_number\": null,\n    \"admin_notes\": null,\n    \"confirmed_by\": null,\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reservation retrieved successfully\",\n  \"data\": {\n    \"reservation_code\": \"RSV-2026-A1B2C3D4\",\n    \"customer_name\": \"Nadia P.\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"table_number\": null,\n    \"status\": \"Menunggu Konfirmasi\"\n  }\n}"
             },
             {
               "name": "404 Not Found",
@@ -10668,7 +10799,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"My reservations retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"reservation_code\": \"RSV-2026-A1B2\",\n      \"user_id\": \"c76a911a-e8d1-4235-90d2-bfbd718d7f35\",\n      \"customer_name\": \"Nadia Putri\",\n      \"whatsapp_number\": \"6281299887766\",\n      \"customer_email\": \"nadia.putri@example.com\",\n      \"reservation_date\": \"2026-12-10\",\n      \"reservation_time\": \"15:00\",\n      \"guest_count\": 3,\n      \"table_area\": \"Catroom Area\",\n      \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n      \"status\": \"Menunggu Konfirmasi\",\n      \"table_number\": null,\n      \"admin_notes\": null,\n      \"confirmed_by\": null,\n      \"confirmed_at\": null,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"My reservations retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"reservation_code\": \"RSV-2026-A1B2C3D4\",\n      \"user_id\": \"c76a911a-e8d1-4235-90d2-bfbd718d7f35\",\n      \"customer_name\": \"Nadia Putri\",\n      \"whatsapp_number\": \"6281299887766\",\n      \"customer_email\": \"nadia.putri@example.com\",\n      \"reservation_date\": \"2026-12-10\",\n      \"reservation_time\": \"15:00\",\n      \"guest_count\": 3,\n      \"table_area\": \"Catroom Area\",\n      \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n      \"status\": \"Menunggu Konfirmasi\",\n      \"table_number\": null,\n      \"admin_notes\": null,\n      \"confirmed_by\": null,\n      \"confirmed_at\": null,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -10836,7 +10967,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Reservations retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"reservation_code\": \"RSV-2026-A1B2\",\n      \"user_id\": null,\n      \"customer_name\": \"Nadia Putri\",\n      \"whatsapp_number\": \"6281299887766\",\n      \"customer_email\": \"nadia.putri@example.com\",\n      \"reservation_date\": \"2026-12-10\",\n      \"reservation_time\": \"15:00\",\n      \"guest_count\": 3,\n      \"table_area\": \"Catroom Area\",\n      \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n      \"status\": \"Menunggu Konfirmasi\",\n      \"table_number\": null,\n      \"admin_notes\": null,\n      \"confirmed_by\": null,\n      \"confirmed_at\": null,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reservations retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"reservation_code\": \"RSV-2026-A1B2C3D4\",\n      \"user_id\": null,\n      \"customer_name\": \"Nadia Putri\",\n      \"whatsapp_number\": \"6281299887766\",\n      \"customer_email\": \"nadia.putri@example.com\",\n      \"reservation_date\": \"2026-12-10\",\n      \"reservation_time\": \"15:00\",\n      \"guest_count\": 3,\n      \"table_area\": \"Catroom Area\",\n      \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n      \"status\": \"Menunggu Konfirmasi\",\n      \"table_number\": null,\n      \"admin_notes\": null,\n      \"confirmed_by\": null,\n      \"confirmed_at\": null,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             },
             {
               "name": "403 Forbidden - Non-Admin",
@@ -10900,6 +11031,37 @@
               }
             }
           ]
+        },
+        {
+          "name": "get reservation by id (ADMIN ONLY)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/reservations/{{ID_RESERVATION}}",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservations",
+                "{{ID_RESERVATION}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Detail Reservasi by ID (`GET /api/v1/reservations/:id`)\n\nMengambil detail lengkap satu reservasi meja kafe berdasarkan UUID untuk Admin Dashboard (termasuk kontak pelanggan & catatan).\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+          },
+          "response": []
         },
         {
           "name": "update reservation status (ADMIN ONLY)",
@@ -10977,7 +11139,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Reservation updated successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Dikonfirmasi\",\n    \"table_number\": \"Meja 04\",\n    \"admin_notes\": null,\n    \"confirmed_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reservation updated successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2C3D4\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Dikonfirmasi\",\n    \"table_number\": \"Meja 04\",\n    \"admin_notes\": null,\n    \"confirmed_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "404 Not Found",
@@ -11156,7 +11318,7 @@
                 }
               ]
             },
-            "description": "# Daftar Ulasan Pelanggan (`GET /api/v1/feedbacks`)\n\nMengambil daftar ulasan pelanggan dengan filter `rating` (`1-5`), `sentiment_label` (`Positif` | `Netral` | `Negatif`), dan `search`.\n\n- **Akses**: Publik"
+            "description": "# Daftar Ulasan Pelanggan (`GET /api/v1/feedbacks`)\n\nMengambil daftar ulasan pelanggan dengan filter `rating` (`1-5`), `sentiment_label` (`Positif` | `Netral` | `Negatif`), dan `search`.\nRespons publik otomatis menghapus field `user_id` demi privasi pengguna.\n\n- **Akses**: Publik"
           },
           "response": [
             {
@@ -11196,7 +11358,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Feedbacks retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"666deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"user_id\": null,\n      \"customer_name\": \"Rina Wijaya\",\n      \"rating\": 5,\n      \"comment\": \"Tempatnya bersih banget dan kucing-kucingnya ramah!\",\n      \"sentiment_label\": \"Positif\",\n      \"sentiment_confidence\": 0.965,\n      \"is_wa_notified\": false,\n      \"is_simulated\": false,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Feedbacks retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"666deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"customer_name\": \"Rina Wijaya\",\n      \"rating\": 5,\n      \"comment\": \"Tempatnya bersih banget dan kucing-kucingnya ramah!\",\n      \"sentiment_label\": \"Positif\",\n      \"sentiment_confidence\": 0.965,\n      \"is_wa_notified\": false,\n      \"is_simulated\": false,\n      \"created_at\": \"2026-11-24T12:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -11269,6 +11431,27 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"Feedback summary retrieved successfully\",\n  \"data\": {\n    \"total_reviews\": 3,\n    \"average_rating\": 3.67,\n    \"positive_count\": 2,\n    \"neutral_count\": 0,\n    \"negative_count\": 1\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "get feedback by id (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "feedbacks",
+                "{{ID_FEEDBACK}}"
+              ]
+            },
+            "description": "# Detail Ulasan Pelanggan by ID (`GET /api/v1/feedbacks/:id`)\n\nMengambil detail satu ulasan pelanggan beserta hasil analisis sentimennya (field `user_id` dihapus pada respons publik).\n\n- **Akses**: Publik"
+          },
+          "response": []
         },
         {
           "name": "submit feedback (Guest or User)",
@@ -12640,7 +12823,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{LOCAL_BILIK}}api/v1/security/logs?limit=50",
+              "raw": "{{LOCAL_BILIK}}api/v1/security/logs?limit=200",
               "host": [
                 "{{LOCAL_BILIK}}"
               ],
@@ -12653,7 +12836,7 @@
               "query": [
                 {
                   "key": "limit",
-                  "value": "50"
+                  "value": "200"
                 },
                 {
                   "key": "event",

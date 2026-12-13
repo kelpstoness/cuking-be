@@ -2,7 +2,8 @@ $kind: http-request
 description: |-
   # Cek Status Reservasi by Kode (`GET /api/v1/reservations/code/:code`)
 
-  Memungkinkan pengunjung (termasuk Guest) mengecek status reservasi meja berdasarkan kode booking (`RSV-2026-XXXX`).
+  Memungkinkan pengunjung (termasuk Guest) mengecek status reservasi meja berdasarkan kode booking 8-hex (`RSV-2026-XXXXXXXX`).
+  Dilindungi rate limit khusus (`20` request / 15 menit per IP) dan hanya mengembalikan data non-PII (`customer_name` disingkat, tanpa WA/email/catatan).
 
   - **Akses**: Publik
 url: "{{LOCAL_BILIK}}api/v1/reservations/code/{{CODE_RESERVATION}}"

@@ -15,7 +15,7 @@ response:
         "message": "Reservation updated successfully",
         "data": {
           "id": "555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-          "reservation_code": "RSV-2026-A1B2",
+          "reservation_code": "RSV-2026-A1B2C3D4",
           "user_id": null,
           "customer_name": "Nadia Putri",
           "whatsapp_number": "6281299887766",

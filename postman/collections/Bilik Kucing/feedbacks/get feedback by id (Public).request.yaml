@@ -1,0 +1,10 @@
+$kind: http-request
+description: |-
+  # Detail Ulasan Pelanggan by ID (`GET /api/v1/feedbacks/:id`)
+
+  Mengambil detail satu ulasan pelanggan beserta hasil analisis sentimennya (field `user_id` dihapus pada respons publik).
+
+  - **Akses**: Publik
+url: "{{LOCAL_BILIK}}api/v1/feedbacks/{{ID_FEEDBACK}}"
+method: GET
+order: 2500

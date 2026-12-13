@@ -3,11 +3,12 @@ description: |-
   # Step 2 — Ajukan Tiket Keseriusan Adopsi (`POST /api/v1/adoptions/tickets`)
 
   Mengajukan keseriusan adopsi dapat **memilih kucing tersedia langsung (`cat_id`)** ataupun lewat hasil rekomendasi AI (`recommendation_id`) — wajib kirim minimal salah satu.
-  Saat tiket berhasil dibuat, status kucing otomatis berubah menjadi **`Dalam proses`** dan memicu webhook `cat.status_changed` ke AI model.
+  Saat tiket berhasil dibuat (`ADP-YYYY-XXXXXXXX`), transaksi database mengunci baris kucing (`forUpdate()`), membatasi maksimal **1 tiket aktif per user** (`409 Conflict` jika masih ada pengajuan aktif), mengubah status kucing menjadi **`Dalam proses`**, dan memicu webhook `cat.status_changed` ke AI model.
 
   - **Akses**: **Authenticated User** (`{{CUKING_TOKEN}}`)
   - **Auto-Fill Kontak**: `applicant_name`, `whatsapp_number`, `city_or_address` opsional (diambil dari profil user jika dikosongkan).
   - **Auto-Flag**: Sistem otomatis menandai `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`).
+  - **WhatsApp Link**: `whatsapp_confirmation_url` bernilai `null` jika `whatsapp_number` pada `site_settings` kosong.
   - **Auto-Save Variables**: `{{ID_ADOPTION_TICKET}}`
 url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets"
 method: POST

@@ -38,8 +38,18 @@ const notifyReservationEmail = ({
 
 export const generateReservationCode = () => {
   const year = new Date().getFullYear();
-  const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const suffix = crypto.randomBytes(4).toString('hex').toUpperCase();
   return `RSV-${year}-${suffix}`;
+};
+
+export const abbreviateCustomerName = (rawName) => {
+  const parts = String(rawName || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return '-';
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
 };
 
 const formatWaNumber = (raw) => {
@@ -126,10 +136,20 @@ export class ReservationService {
    * Create table reservation (supports both Guest with user_id = null and logged-in user)
    */
   static async createReservation(reservationData, currentUser = null) {
-    let reservationCode = generateReservationCode();
-    const existing = await ReservationRepository.findByCode(reservationCode);
-    if (existing) {
-      reservationCode = generateReservationCode();
+    let reservationCode = null;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const candidate = generateReservationCode();
+      const existing = await ReservationRepository.findByCode(candidate);
+      if (!existing) {
+        reservationCode = candidate;
+        break;
+      }
+    }
+    if (!reservationCode) {
+      throw new AppError(
+        'Failed to generate unique reservation code',
+        HttpStatus.SERVICE_UNAVAILABLE
+      );
     }
 
     const created = await ReservationRepository.create({
@@ -213,7 +233,16 @@ export class ReservationService {
     if (!reservation) {
       throw new AppError('Reservation not found', HttpStatus.NOT_FOUND);
     }
-    return reservation;
+    return {
+      reservation_code: reservation.reservation_code,
+      customer_name: abbreviateCustomerName(reservation.customer_name),
+      reservation_date: reservation.reservation_date,
+      reservation_time: reservation.reservation_time,
+      guest_count: reservation.guest_count,
+      table_area: reservation.table_area ?? null,
+      table_number: reservation.table_number ?? null,
+      status: reservation.status,
+    };
   }
 
   /**

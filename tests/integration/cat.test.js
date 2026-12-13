@@ -102,13 +102,18 @@ describe('Cat Catalog & AI Prototype Feed Integration Tests (/api/v1/cats)', () 
         total: 1,
       });
 
-      const res = await request(app).get('/api/v1/cats?status=Tersedia&age_category=Dewasa');
+      const res = await request(app).get(
+        '/api/v1/cats?status=Tersedia&age_category=Dewasa&sort_by=name&sort_order=desc'
+      );
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data).toHaveLength(1);
       expect(res.body.data[0].cat_code).toBe('BK001');
       expect(res.body.meta.total).toBe(1);
+      expect(CatRepository.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ sortBy: 'name', sortOrder: 'desc' })
+      );
     });
 
     it('should retrieve cat detail by UUID and by cat_code', async () => {

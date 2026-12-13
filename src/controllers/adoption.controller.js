@@ -1,8 +1,50 @@
 import { AdoptionService } from '../services/adoption.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import {
+  CARE_LOCATIONS,
+  DAILY_ALONE_HOURS,
+  EXISTING_CAT_COUNTS,
+  FINANCIAL_OPTIONS,
+  HOUSING_TYPES,
+  PREF_AGES,
+  PREF_GENDERS,
+  READINESS_LEVELS,
+  RED_OCCUPATION,
+  SAFE_OCCUPATIONS,
+  STANDARD_ADOPTION_REASONS,
+  STERILIZED_OPTIONS,
+  YELLOW_OCCUPATIONS,
+} from '../validations/adoption.validation.js';
 
 export class AdoptionController {
+  /**
+   * GET /api/v1/adoptions/form-options (Public)
+   */
+  static getFormOptions(_req, res) {
+    return ApiResponse.success(
+      res,
+      'Adoption form options retrieved successfully',
+      {
+        occupations: {
+          safe: SAFE_OCCUPATIONS,
+          yellow: YELLOW_OCCUPATIONS,
+          red: RED_OCCUPATION,
+        },
+        adoption_reasons: STANDARD_ADOPTION_REASONS,
+        housing_types: HOUSING_TYPES,
+        care_locations: CARE_LOCATIONS,
+        existing_cat_counts: EXISTING_CAT_COUNTS,
+        daily_alone_hours: DAILY_ALONE_HOURS,
+        pref_genders: PREF_GENDERS,
+        pref_ages: PREF_AGES,
+        financial_options: FINANCIAL_OPTIONS,
+        sterilized_options: STERILIZED_OPTIONS,
+        readiness_levels: READINESS_LEVELS,
+      },
+      HttpStatus.OK
+    );
+  }
   /**
    * POST /api/v1/adoptions/preferences (User Login - Step 1)
    */
