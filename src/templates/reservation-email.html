@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <meta name="supported-color-schemes" content="light dark" />
-  <title>{{HEADING}} — Bilik Kucing</title>
+  <title>{{HEADING}} | Bilik Kucing</title>
   <!--[if !mso]><!-->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
   <!--<![endif]-->
@@ -16,6 +16,14 @@
     }
   </style>
   <![endif]-->
+  <!--[if gte mso 9]>
+  <xml>
+    <o:OfficeDocumentSettings>
+      <o:AllowPNG/>
+      <o:PixelsPerInch>96</o:PixelsPerInch>
+    </o:OfficeDocumentSettings>
+  </xml>
+  <![endif]-->
   <style>
     :root {
       color-scheme: light dark;
@@ -24,6 +32,15 @@
     ::selection {
       background-color: #F9AF56;
       color: #512E2D;
+    }
+    a[x-apple-data-detectors],
+    #MessageViewBody .bk-no-link a {
+      color: inherit !important;
+      text-decoration: none !important;
+      font-size: inherit !important;
+      font-family: inherit !important;
+      font-weight: inherit !important;
+      line-height: inherit !important;
     }
     @media only screen and (max-width: 480px) {
       .bk-outer-td {
@@ -69,21 +86,34 @@
       .bk-detail-row {
         border-color: #4D3432 !important;
       }
-      .bk-res-box,
-      .bk-details-card {
-        background-color: #241615 !important;
-        border-color: #F9AF56 !important;
-      }
       .bk-res-code {
         color: #F4F1E5 !important;
       }
-      .bk-status-pill {
-        background-color: #3F2726 !important;
+      .bk-pill-created {
+        background-color: #4A331C !important;
         color: #F4F1E5 !important;
+        border-color: #F9AF56 !important;
+      }
+      .bk-pill-confirmed {
+        background-color: #1E3E39 !important;
+        color: #E3F5F2 !important;
+        border-color: #69B5AB !important;
+      }
+      .bk-pill-cancelled {
+        background-color: #4D201E !important;
+        color: #FCE4E2 !important;
+        border-color: #C85A53 !important;
+      }
+      .bk-note-band {
+        background-color: #2A1918 !important;
+        border-bottom-color: #4D3432 !important;
       }
       .bk-cta-btn {
         background-color: #F9AF56 !important;
         color: #241615 !important;
+      }
+      .bk-secondary-link {
+        color: #F9AF56 !important;
       }
       .bk-footer {
         background-color: #2A1918 !important;
@@ -110,10 +140,10 @@
         <!-- Main Container Card -->
         <table role="presentation" class="bk-card" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px; background-color:#F4F1E5; border-radius:20px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.12);">
 
-          <!-- Dark Brown Header with White Logo & Single Accent Stripe -->
+          <!-- Dark Brown Header with White Logo & State Accent Stripe -->
           <tr>
             <td align="center" class="bk-header" style="background-color:#512E2D; color:#F4F1E5; padding:32px 28px; border-bottom:5px solid {{ACCENT_COLOR}};">
-              <img src="../assets/logo-white.png" alt="Bilik Kucing — Cat Cafe &amp; Eatery" width="175" style="display:block; max-width:175px; height:auto; border:0; color:#F4F1E5; font-family:'Fredoka', 'Trebuchet MS', Arial, sans-serif; font-size:20px; font-weight:700; line-height:1.3; text-align:center;" />
+              <img src="../assets/logo-white.png" alt="Bilik Kucing | Cat Cafe &amp; Eatery" width="175" style="display:block; max-width:175px; height:auto; border:0; color:#F4F1E5; font-family:'Fredoka', 'Trebuchet MS', Arial, sans-serif; font-size:20px; font-weight:700; line-height:1.3; text-align:center;" />
             </td>
           </tr>
 
@@ -132,43 +162,42 @@
                 {{INTRO}}
               </p>
 
-              <!-- Reservation Code Highlight Box -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <!-- Visit Pass Status & Code Band (flat band, zero nested card radius) -->
+              <table role="presentation" class="bk-pass-band" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:{{PASS_BORDER}}; border-bottom:{{PASS_BORDER}};">
                 <tr>
-                  <td style="padding-bottom:20px;">
-                    <table role="presentation" class="bk-res-box" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFFFF; border:2px dashed #F9AF56; border-radius:14px;">
-                      <tr>
-                        <td align="center" style="padding:22px 16px;">
-                          <div class="bk-text" style="font-family:'Noto Sans', Arial, sans-serif; font-size:12px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#512E2D; margin-bottom:10px;">
-                            Kode Reservasi Anda
-                          </div>
-                          <div><span class="bk-res-code" style="display:inline-block; font-family:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, 'Courier New', monospace; font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:4px; padding-left:4px; white-space:nowrap; user-select:all; -webkit-user-select:all; color:#512E2D; line-height:1.2;">{{RESERVATION_CODE}}</span></div>
-                          <div class="bk-status-pill" style="margin-top:14px; display:inline-block; background-color:#F4F1E5; color:#512E2D; font-family:'Noto Sans', Arial, sans-serif; font-size:13px; font-weight:600; padding:5px 14px; border-radius:999px;">
-                            Status: {{STATUS_BADGE}}
-                          </div>
-                        </td>
-                      </tr>
-                    </table>
+                  <td align="center" style="padding:20px 12px;">
+                    <div style="margin-bottom:12px;">
+                      {{STATUS_PILL_HTML}}
+                    </div>
+                    <div class="bk-muted" style="font-family:'Noto Sans', Arial, sans-serif; font-size:12px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#7A5A58; margin-bottom:6px;">
+                      Kode Reservasi
+                    </div>
+                    <div>
+                      <code class="bk-res-code" style="display:inline-block; font-family:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, 'Courier New', monospace; font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:4px; padding-left:4px; word-break:break-word; user-select:all; -webkit-user-select:all; color:#512E2D; line-height:1.25; {{CODE_STYLE}}">{{RESERVATION_CODE}}</code>
+                    </div>
                   </td>
                 </tr>
               </table>
 
-              <!-- Reservation Details Table -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-                <tr>
-                  <td style="padding-bottom:22px;">
-                    <table role="presentation" class="bk-details-card" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFFFF; border:1px solid #DED5BF; border-radius:14px; overflow:hidden;">
-                      {{DETAILS_ROWS}}
-                    </table>
-                  </td>
-                </tr>
+              <!-- Elevated Admin Note / Cancellation Reason (if provided) -->
+              {{ADMIN_NOTE_BLOCK}}
+
+              <!-- Core Reservation Details (flat 14px rows on main sheet, max 4 rows) -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:8px;">
+                {{DETAILS_ROWS}}
               </table>
 
-              <!-- Optional WhatsApp CTA Block -->
+              <!-- Left-Aligned Special Request (if provided) -->
+              {{SPECIAL_REQUEST_BLOCK}}
+
+              <!-- Cafe Location & Opening Hours on Confirmed Visits -->
+              {{LOCATION_BLOCK}}
+
+              <!-- Contextual Actions (MSO VML + >=46px tap target) -->
               {{ACTION_BLOCK}}
 
               <!-- Visual Divider & Footnote -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px;">
                 <tr>
                   <td class="bk-divider" style="border-top:1px solid #DED5BF; padding-top:18px;">
                     <p class="bk-text" style="margin:0; font-family:'Noto Sans', Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.65; color:#512E2D;">
@@ -184,7 +213,7 @@
           <tr>
             <td align="center" class="bk-footer" style="background-color:#EDDAA8; padding:20px 28px; border-top:2px solid #69B5AB;">
               <p class="bk-text" style="margin:0 0 6px 0; font-family:'Fredoka', 'Trebuchet MS', Arial, sans-serif; font-size:14px; font-weight:600; color:#512E2D;">
-                Bilik Kucing &mdash; Cat Cafe &amp; Eatery
+                Bilik Kucing | Cat Cafe &amp; Eatery
               </p>
               <p class="bk-text" style="margin:0 0 4px 0; font-family:'Noto Sans', Arial, sans-serif; font-size:12px; font-weight:400; line-height:1.5; color:#512E2D;">
                 {{SUPPORT_LINE}}

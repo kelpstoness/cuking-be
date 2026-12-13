@@ -1,19 +1,35 @@
 import crypto from 'crypto';
 import { ReservationRepository } from '../repositories/reservation.repository.js';
 import { SiteSettingRepository } from '../repositories/siteSetting.repository.js';
+import { env } from '../config/env.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { sendReservationEmail } from '../utils/mailer.js';
+import { formatDateId, formatTimeWib } from '../templates/reservationEmail.template.js';
 import { logger } from '../utils/logger.js';
 
-const notifyReservationEmail = ({ reservation, event, whatsappUrl }) => {
+const notifyReservationEmail = ({
+  reservation,
+  event,
+  cancelledBy = 'admin',
+  whatsappUrl,
+  cafeInfo,
+  bookingUrl,
+  contactUrl,
+  supportEmail,
+}) => {
   if (!reservation?.customer_email) return;
   void Promise.resolve(
     sendReservationEmail({
       to: reservation.customer_email,
       reservation,
       event,
+      cancelledBy,
       whatsappUrl,
+      cafeInfo,
+      bookingUrl,
+      contactUrl,
+      supportEmail,
     })
   ).catch((err) => {
     logger.warn(`Reservation email dispatch error (${event}): ${err.message}`);
@@ -27,45 +43,81 @@ export const generateReservationCode = () => {
 };
 
 const formatWaNumber = (raw) => {
-  const digits = String(raw || '6281234567890').replace(/\D/g, '');
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return null;
   if (digits.startsWith('0')) return `62${digits.slice(1)}`;
-  return digits || '6281234567890';
+  return digits;
 };
 
 export class ReservationService {
-  /**
-   * Build pre-filled WhatsApp confirmation link to Bilik Kucing Admin
-   */
-  static async buildWhatsappConfirmationUrl(reservation) {
-    let cafeWa = '6281234567890';
+  static async getCafeSettingsSafe() {
+    let settings = null;
     try {
-      const settings = await SiteSettingRepository.getFirst();
-      if (settings?.whatsapp_number) {
-        cafeWa = formatWaNumber(settings.whatsapp_number);
-      }
+      settings = await SiteSettingRepository.getFirst();
     } catch {
-      // Fallback to default number if settings lookup fails
+      // Fallback safely when site_settings lookup fails
     }
 
-    const rawTime = String(reservation.reservation_time || '').trim();
-    const formattedTime = rawTime
-      ? /wib$/i.test(rawTime)
-        ? rawTime
-        : `${rawTime} WIB`
-      : '';
+    return {
+      whatsappNumber: formatWaNumber(settings?.whatsapp_number),
+      cafeInfo: {
+        address: settings?.address || null,
+        googleMapsUrl: settings?.google_maps_url || null,
+        openingHours: settings?.opening_hours || null,
+      },
+      supportEmail: settings?.email_contact || null,
+      bookingUrl: `${env.FRONTEND_URL}/reservasi`,
+      contactUrl: env.FRONTEND_URL,
+    };
+  }
 
-    const message = [
-      `Halo Admin Bilik Kucing! Saya ingin konfirmasi reservasi meja kafe:`,
-      `• Kode Booking: ${reservation.reservation_code}`,
-      `• Nama: ${reservation.customer_name}`,
-      `• Tanggal: ${reservation.reservation_date}`,
-      `• Jam: ${formattedTime}`,
-      `• Jumlah Tamu: ${reservation.guest_count} orang`,
-      reservation.table_area ? `• Area: ${reservation.table_area}` : null,
-      reservation.special_requests ? `• Catatan: ${reservation.special_requests}` : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
+  /**
+   * Build pre-filled WhatsApp link to Bilik Kucing Admin based on reservation context
+   * Returns null if cafe WhatsApp number is not configured in site_settings
+   * @param {object} reservation
+   * @param {'confirm' | 'reschedule' | 'cancelled'} [mode='confirm']
+   * @param {object} [resolvedSettings]
+   */
+  static async buildWhatsappConfirmationUrl(
+    reservation,
+    mode = 'confirm',
+    resolvedSettings = null
+  ) {
+    const settings = resolvedSettings || (await this.getCafeSettingsSafe());
+    const cafeWa = settings.whatsappNumber;
+    if (!cafeWa) return null;
+
+    const formattedTime = formatTimeWib(reservation.reservation_time);
+    const formattedDate = formatDateId(reservation.reservation_date);
+
+    let message;
+    if (mode === 'reschedule') {
+      message = [
+        `Halo Admin Bilik Kucing! Terkait reservasi saya yang sudah dikonfirmasi:`,
+        `• Kode Reservasi: ${reservation.reservation_code}`,
+        `• Jadwal: ${formattedDate}, ${formattedTime}`,
+        `Saya ingin mengabari penyesuaian jadwal atau informasi kedatangan.`,
+      ].join('\n');
+    } else if (mode === 'cancelled') {
+      message = [
+        `Halo Admin Bilik Kucing! Saya ingin menanyakan informasi terkait pembatalan reservasi:`,
+        `• Kode Reservasi: ${reservation.reservation_code}`,
+        `• Nama: ${reservation.customer_name}`,
+      ].join('\n');
+    } else {
+      message = [
+        `Halo Admin Bilik Kucing! Saya ingin konfirmasi reservasi meja kafe:`,
+        `• Kode Reservasi: ${reservation.reservation_code}`,
+        `• Nama: ${reservation.customer_name}`,
+        `• Tanggal: ${formattedDate}`,
+        `• Jam: ${formattedTime}`,
+        `• Jumlah Tamu: ${reservation.guest_count} orang`,
+        reservation.table_area ? `• Area: ${reservation.table_area}` : null,
+        reservation.special_requests ? `• Catatan: ${reservation.special_requests}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
 
     return `https://wa.me/${cafeWa}?text=${encodeURIComponent(message)}`;
   }
@@ -94,11 +146,20 @@ export class ReservationService {
       status: 'Menunggu Konfirmasi',
     });
 
-    const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(created);
+    const cafeSettings = await this.getCafeSettingsSafe();
+    const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(
+      created,
+      'confirm',
+      cafeSettings
+    );
     notifyReservationEmail({
       reservation: created,
       event: 'created',
       whatsappUrl: whatsappConfirmationUrl,
+      cafeInfo: cafeSettings.cafeInfo,
+      bookingUrl: cafeSettings.bookingUrl,
+      contactUrl: cafeSettings.contactUrl,
+      supportEmail: cafeSettings.supportEmail,
     });
 
     return {
@@ -175,11 +236,24 @@ export class ReservationService {
     const merged = { ...existing, ...updated };
 
     if (updateData.status && updateData.status !== existing.status && merged.customer_email) {
-      if (merged.status === 'Dikonfirmasi') {
-        const whatsappUrl = await this.buildWhatsappConfirmationUrl(merged);
-        notifyReservationEmail({ reservation: merged, event: 'confirmed', whatsappUrl });
-      } else if (merged.status === 'Dibatalkan') {
-        notifyReservationEmail({ reservation: merged, event: 'cancelled' });
+      if (merged.status === 'Dikonfirmasi' || merged.status === 'Dibatalkan') {
+        const cafeSettings = await this.getCafeSettingsSafe();
+        const isConfirmed = merged.status === 'Dikonfirmasi';
+        const whatsappUrl = await this.buildWhatsappConfirmationUrl(
+          merged,
+          isConfirmed ? 'reschedule' : 'cancelled',
+          cafeSettings
+        );
+        notifyReservationEmail({
+          reservation: merged,
+          event: isConfirmed ? 'confirmed' : 'cancelled',
+          cancelledBy: 'admin',
+          whatsappUrl,
+          cafeInfo: cafeSettings.cafeInfo,
+          bookingUrl: cafeSettings.bookingUrl,
+          contactUrl: cafeSettings.contactUrl,
+          supportEmail: cafeSettings.supportEmail,
+        });
       }
     }
 
@@ -205,7 +279,25 @@ export class ReservationService {
     }
 
     const updated = await ReservationRepository.update(id, { status: 'Dibatalkan' });
-    notifyReservationEmail({ reservation: { ...existing, ...updated }, event: 'cancelled' });
+    const merged = { ...existing, ...updated };
+    if (merged.customer_email) {
+      const cafeSettings = await this.getCafeSettingsSafe();
+      const whatsappUrl = await this.buildWhatsappConfirmationUrl(
+        merged,
+        'cancelled',
+        cafeSettings
+      );
+      notifyReservationEmail({
+        reservation: merged,
+        event: 'cancelled',
+        cancelledBy: 'user',
+        whatsappUrl,
+        cafeInfo: cafeSettings.cafeInfo,
+        bookingUrl: cafeSettings.bookingUrl,
+        contactUrl: cafeSettings.contactUrl,
+        supportEmail: cafeSettings.supportEmail,
+      });
+    }
     return updated;
   }
 

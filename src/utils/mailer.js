@@ -101,14 +101,22 @@ export const sendOtpEmail = async ({ to, fullName, otp, purpose, expiresMinutes 
  * @param {string} params.to
  * @param {object} params.reservation
  * @param {'created' | 'confirmed' | 'cancelled'} [params.event='created']
- * @param {string} [params.whatsappUrl]
+ * @param {'admin' | 'user'} [params.cancelledBy='admin']
+ * @param {string | null} [params.whatsappUrl]
+ * @param {object} [params.cafeInfo]
+ * @param {string} [params.bookingUrl]
+ * @param {string} [params.contactUrl]
  * @param {string} [params.supportEmail]
  */
 export const sendReservationEmail = async ({
   to,
   reservation,
   event = 'created',
+  cancelledBy = 'admin',
   whatsappUrl,
+  cafeInfo,
+  bookingUrl,
+  contactUrl,
   supportEmail,
 }) => {
   if (!to) return false;
@@ -120,13 +128,21 @@ export const sendReservationEmail = async ({
   const html = buildReservationEmailHtml({
     reservation,
     event,
+    cancelledBy,
     whatsappUrl,
+    cafeInfo,
+    bookingUrl,
+    contactUrl,
     supportEmail,
   });
   const text = buildReservationEmailText({
     reservation,
     event,
+    cancelledBy,
     whatsappUrl,
+    cafeInfo,
+    bookingUrl,
+    contactUrl,
     supportEmail,
   });
 
