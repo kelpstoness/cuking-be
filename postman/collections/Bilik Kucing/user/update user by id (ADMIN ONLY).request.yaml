@@ -1,0 +1,23 @@
+$kind: http-request
+description: |-
+  # Perbarui Pengguna by ID (`PUT /api/v1/users/:id`)
+
+  Memperbarui profil, role (`user`/`admin`), atau kontak pengguna tertentu oleh Admin serta menginvalidasi cache Redis.
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/users/{{ID_USER}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "full_name": "Nadia Updated",
+      "role": "user",
+      "whatsapp_number": "081234567890",
+      "city_or_address": "Depok"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5500

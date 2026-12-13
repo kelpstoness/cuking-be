@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { ReservationController } from '../controllers/reservation.controller.js';
 import { authenticate, authorize, optionalAuthenticate } from '../middlewares/auth.middleware.js';
+import { reservationLookupLimiter } from '../middlewares/rateLimiter.middleware.js';
 import { validate } from '../middlewares/validate.middleware.js';
 import {
   createReservationSchema,
@@ -19,9 +20,10 @@ router.post(
   ReservationController.create
 );
 
-// Public check booking status by reservation code (e.g., RSV-2026-0001)
+// Public check booking status by reservation code (rate limited & PII-redacted)
 router.get(
   '/code/:code',
+  reservationLookupLimiter,
   validate(reservationCodeParamSchema, 'params'),
   ReservationController.getByCode
 );

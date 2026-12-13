@@ -1,5 +1,11 @@
 import { db } from '../config/database.js';
 
+const SORT_COLUMNS = {
+  cat_code: 'cats.cat_code',
+  name: 'cats.name',
+  created_at: 'cats.created_at',
+};
+
 export class CatRepository {
   static get tableName() {
     return 'cats';
@@ -80,6 +86,8 @@ export class CatRepository {
     shelterId,
     includeDeceased = false,
     search,
+    sortBy = 'cat_code',
+    sortOrder = 'asc',
   } = {}) {
     const applyFilters = (query) => {
       if (!includeDeceased) {
@@ -111,11 +119,15 @@ export class CatRepository {
       }
     };
 
+    const normalizedSortBy = String(sortBy || 'cat_code').trim().toLowerCase();
+    const orderColumn = SORT_COLUMNS[normalizedSortBy] || 'cats.cat_code';
+    const orderDir = String(sortOrder || '').trim().toLowerCase() === 'desc' ? 'desc' : 'asc';
+
     const listQuery = db(this.tableName)
       .leftJoin('shelters', 'cats.shelter_id', 'shelters.id')
       .select([...this.defaultSelect, 'shelters.name as shelter_name'])
       .modify(applyFilters)
-      .orderBy('cats.cat_code', 'asc')
+      .orderBy(orderColumn, orderDir)
       .limit(limit)
       .offset(offset);
 

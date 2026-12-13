@@ -5,7 +5,7 @@ description: |-
   Mengambil daftar kucing Bilik Kucing berhalaman beserta relasi `shelter_name` dan galeri `photos`.
 
   - **Akses**: Publik
-  - **Filter Opsional**: `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, `search`
+  - **Filter & Sort Opsional**: `status`, `age_category`, `gender`, `is_in_cafe`, `energy_level`, `shelter_id`, `include_deceased`, `search`, `sort_by` (`cat_code` | `name` | `created_at`), `sort_order` (`asc` | `desc`)
 url: "{{LOCAL_BILIK}}api/v1/cats?page=1&limit=12"
 method: GET
 queryParams:
@@ -49,6 +49,14 @@ queryParams:
     value: ""
     disabled: true
     description: Cari berdasarkan nama atau cat_code (mis. BK001)
+  - key: sort_by
+    value: name
+    disabled: true
+    description: "Urutkan berdasarkan: cat_code | name | created_at (alias: sort)"
+  - key: sort_order
+    value: asc
+    disabled: true
+    description: "Arah urutan: asc | desc (alias: order)"
 scripts:
   - type: afterResponse
     code: |-

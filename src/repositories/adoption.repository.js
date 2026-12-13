@@ -1,6 +1,6 @@
 import { db } from '../config/database.js';
 
-const ACTIVE_TICKET_STATUSES = [
+export const ACTIVE_TICKET_STATUSES = [
   'Menunggu Konfirmasi WA',
   'Jadwal Wawancara Disepakati',
   'Wawancara Selesai',
@@ -245,6 +245,91 @@ export class AdoptionRepository {
     return Number(row?.count || 0);
   }
 
+  static async createTicketAndLockCat({
+    userId,
+    catId,
+    maxActiveTickets = 1,
+    generateCode,
+    buildTicketPayload,
+  }) {
+    return db.transaction(async (trx) => {
+      const cat = await trx('cats').where({ id: catId }).forUpdate().first();
+      if (!cat) {
+        const err = new Error('Selected cat not found');
+        err.statusCode = 404;
+        err.isOperational = true;
+        throw err;
+      }
+      if (cat.status !== 'Tersedia' || cat.deceased_date) {
+        const err = new Error(
+          `Cat ${cat.name} (${cat.cat_code}) is currently not available for adoption (status: ${cat.status})`
+        );
+        err.statusCode = 409;
+        err.isOperational = true;
+        throw err;
+      }
+
+      const activeTickets = await trx(this.ticketsTable)
+        .select('id', 'ticket_code', 'cat_id')
+        .where({ user_id: userId })
+        .whereIn('status', ACTIVE_TICKET_STATUSES);
+
+      const sameCatTicket = activeTickets.find((t) => t.cat_id === catId);
+      if (sameCatTicket) {
+        const err = new Error(
+          `You already have an active adoption ticket (${sameCatTicket.ticket_code}) for this cat`
+        );
+        err.statusCode = 409;
+        err.isOperational = true;
+        throw err;
+      }
+
+      if (activeTickets.length >= maxActiveTickets) {
+        const err = new Error(
+          `You already have an active adoption ticket (${activeTickets[0].ticket_code}). Only ${maxActiveTickets} active adoption request is allowed at a time.`
+        );
+        err.statusCode = 409;
+        err.isOperational = true;
+        throw err;
+      }
+
+      let ticketCode = null;
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const candidate = generateCode();
+        const existingCode = await trx(this.ticketsTable)
+          .select('id')
+          .where({ ticket_code: candidate })
+          .first();
+        if (!existingCode) {
+          ticketCode = candidate;
+          break;
+        }
+      }
+
+      if (!ticketCode) {
+        const err = new Error('Failed to generate unique adoption ticket code');
+        err.statusCode = 503;
+        err.isOperational = true;
+        throw err;
+      }
+
+      const [ticket] = await trx(this.ticketsTable)
+        .insert({
+          ...buildTicketPayload(ticketCode),
+          created_at: trx.fn.now(),
+          updated_at: trx.fn.now(),
+        })
+        .returning('*');
+
+      const [updatedCat] = await trx('cats')
+        .where({ id: catId })
+        .update({ status: 'Dalam proses', updated_at: trx.fn.now() })
+        .returning('*');
+
+      return { ticket, cat, updatedCat };
+    });
+  }
+
   static async createTicket(payload) {
     const [created] = await db(this.ticketsTable)
       .insert({
@@ -311,7 +396,7 @@ export class AdoptionRepository {
 
     return {
       ...ticketFields,
-      user: { id: ticketFields.user_id, email: user_email },
+      user: ticketFields.user_id ? { id: ticketFields.user_id, email: user_email } : null,
       cat: ticketFields.cat_id
         ? {
             id: ticketFields.cat_id,

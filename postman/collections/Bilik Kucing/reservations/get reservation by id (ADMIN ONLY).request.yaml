@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Detail Reservasi by ID (`GET /api/v1/reservations/:id`)
+
+  Mengambil detail lengkap satu reservasi meja kafe berdasarkan UUID untuk Admin Dashboard (termasuk kontak pelanggan & catatan).
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/reservations/{{ID_RESERVATION}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4500

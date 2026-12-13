@@ -22,6 +22,12 @@ export const mapSentimentLabel = (rawLabel) => {
   return SENTIMENT_LABEL_MAP[normalized] || null;
 };
 
+const sanitizePublicFeedback = (feedback) => {
+  if (!feedback) return feedback;
+  const { user_id: _omittedUserId, ...publicFields } = feedback;
+  return publicFields;
+};
+
 export class FeedbackService {
   /**
    * Call external Sentiment AI service (`POST /predict` with `X-Sentiment-Key`).
@@ -124,7 +130,7 @@ export class FeedbackService {
     });
 
     return {
-      feedbacks,
+      feedbacks: feedbacks.map(sanitizePublicFeedback),
       pagination: {
         page: Number(page),
         limit: Number(limit),
@@ -143,7 +149,7 @@ export class FeedbackService {
     if (!feedback) {
       throw new AppError('Feedback not found', HttpStatus.NOT_FOUND);
     }
-    return feedback;
+    return sanitizePublicFeedback(feedback);
   }
 
   /**

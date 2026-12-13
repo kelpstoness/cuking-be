@@ -16,7 +16,7 @@ description: |-
   - `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`
   - `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`
   - `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`
-  - `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-0001`) untuk cek status publik
+  - `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-A1B2C3D4`) untuk cek status publik
   - `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`
   - `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`
   - `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)

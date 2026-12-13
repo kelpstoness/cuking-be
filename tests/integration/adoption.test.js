@@ -446,29 +446,23 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
 
       mockUserAuth();
       AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce(null);
-      CatRepository.findById.mockResolvedValueOnce({
-        id: catId,
-        cat_code: 'BK002',
-        name: 'Spot',
-        status: 'Tersedia',
-        deceased_date: null,
-      });
-      AdoptionRepository.findActiveTicketByUserAndCat.mockResolvedValueOnce(null);
-      AdoptionRepository.findTicketByCode.mockResolvedValueOnce(null);
-      AdoptionRepository.createTicket.mockImplementationOnce(async (payload) => ({
-        id: ticketId,
-        ...payload,
-      }));
-      CatRepository.update.mockResolvedValueOnce({
-        id: catId,
-        cat_code: 'BK002',
-        status: 'Dalam proses',
-        updated_at: '2026-12-10T04:00:00.000Z',
-      });
+      let capturedTicketPayload = null;
+      AdoptionRepository.createTicketAndLockCat.mockImplementationOnce(
+        async ({ generateCode, buildTicketPayload }) => {
+          const code = generateCode();
+          capturedTicketPayload = buildTicketPayload(code);
+          const cat = { id: catId, cat_code: 'BK002', name: 'Spot', status: 'Tersedia' };
+          return {
+            ticket: { id: ticketId, ...capturedTicketPayload },
+            cat,
+            updatedCat: { ...cat, status: 'Dalam proses', updated_at: '2026-12-10T04:00:00.000Z' },
+          };
+        }
+      );
       SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
       AdoptionRepository.findTicketById.mockResolvedValueOnce({
         id: ticketId,
-        ticket_code: 'ADP-2026-DIR1',
+        ticket_code: 'ADP-2026-A1B2C3D4',
         preference_id: null,
         recommendation_id: null,
         preference_summary: null,
@@ -484,14 +478,19 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         .send({ ...directBody, cat_id: catId });
 
       expect(res.status).toBe(201);
-      expect(AdoptionRepository.createTicket).toHaveBeenCalledWith(
+      expect(AdoptionRepository.createTicketAndLockCat).toHaveBeenCalledWith(
         expect.objectContaining({
-          cat_id: catId,
-          preference_id: null,
-          recommendation_id: null,
+          userId,
+          catId,
+          maxActiveTickets: 1,
         })
       );
-      expect(CatRepository.update).toHaveBeenCalledWith(catId, { status: 'Dalam proses' }, null);
+      expect(capturedTicketPayload.ticket_code).toMatch(/^ADP-\d{4}-[A-F0-9]{8}$/);
+      expect(capturedTicketPayload).toMatchObject({
+        cat_id: catId,
+        preference_id: null,
+        recommendation_id: null,
+      });
       expect(fetchSpy).toHaveBeenCalledTimes(1);
       const [hookUrl, hookOpts] = fetchSpy.mock.calls[0];
       expect(hookUrl).toBe('https://ai.bilikkucing.test/events');
@@ -539,25 +538,13 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         cat_experience: 0,
         is_active: true,
       });
-      CatRepository.findById.mockResolvedValueOnce({
-        id: catId,
-        cat_code: 'BK002',
-        name: 'Spot',
-        status: 'Tersedia',
-        deceased_date: null,
-      });
-      AdoptionRepository.findActiveTicketByUserAndCat.mockResolvedValueOnce(null);
-      AdoptionRepository.findTicketByCode.mockResolvedValueOnce(null);
-      AdoptionRepository.createTicket.mockImplementationOnce(async (payload) => ({
-        id: ticketId,
-        ...payload,
-      }));
-      CatRepository.update.mockResolvedValueOnce({
-        id: catId,
-        cat_code: 'BK002',
-        status: 'Dalam proses',
-        updated_at: '2026-12-10T04:00:00.000Z',
-      });
+      AdoptionRepository.createTicketAndLockCat.mockImplementationOnce(
+        async ({ generateCode, buildTicketPayload }) => {
+          const ticket = { id: ticketId, ...buildTicketPayload(generateCode()) };
+          const cat = { id: catId, cat_code: 'BK002', name: 'Spot', status: 'Tersedia' };
+          return { ticket, cat, updatedCat: { ...cat, status: 'Dalam proses' } };
+        }
+      );
       SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
       AdoptionRepository.findTicketById.mockResolvedValueOnce({
         id: ticketId,
@@ -619,29 +606,22 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         cat_experience: 1,
         is_active: true,
       });
-      CatRepository.findById.mockResolvedValueOnce({
-        id: catId,
-        cat_code: 'BK002',
-        name: 'Spot',
-        status: 'Tersedia',
-        deceased_date: null,
-      });
-      AdoptionRepository.findActiveTicketByUserAndCat.mockResolvedValueOnce(null);
-      AdoptionRepository.findTicketByCode.mockResolvedValueOnce(null);
-      AdoptionRepository.createTicket.mockImplementationOnce(async (payload) => ({
-        id: ticketId,
-        ...payload,
-      }));
-      CatRepository.update.mockResolvedValueOnce({
-        id: catId,
-        cat_code: 'BK002',
-        status: 'Dalam proses',
-        updated_at: '2026-12-10T04:00:00.000Z',
-      });
+      let savedTimePayload = null;
+      AdoptionRepository.createTicketAndLockCat.mockImplementationOnce(
+        async ({ generateCode, buildTicketPayload }) => {
+          savedTimePayload = buildTicketPayload(generateCode());
+          const cat = { id: catId, cat_code: 'BK002', name: 'Spot', status: 'Tersedia' };
+          return {
+            ticket: { id: ticketId, ...savedTimePayload },
+            cat,
+            updatedCat: { ...cat, status: 'Dalam proses' },
+          };
+        }
+      );
       SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '08990819994' });
       AdoptionRepository.findTicketById.mockResolvedValueOnce({
         id: ticketId,
-        ticket_code: 'ADP-2026-WXYZ',
+        ticket_code: 'ADP-2026-WXYZ1234',
         proposed_interview_time: '13:30',
         status: 'Menunggu Konfirmasi WA',
       });
@@ -652,10 +632,33 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         .send({ ...validStep2Body, proposed_interview_time: '13:30:00' });
 
       expect(okRes.status).toBe(201);
-      expect(AdoptionRepository.createTicket).toHaveBeenCalledWith(
-        expect.objectContaining({ proposed_interview_time: '13:30' })
-      );
+      expect(savedTimePayload.proposed_interview_time).toBe('13:30');
       expect(decodeURIComponent(okRes.body.data.whatsapp_confirmation_url)).toContain('(13:30 WIB)');
+    });
+
+    it('should return 409 when user already has an active adoption ticket, and expose GET /form-options', async () => {
+      mockUserAuth();
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce(null);
+      const conflictErr = new Error(
+        'You already have an active adoption ticket (ADP-2026-11112222). Only 1 active adoption request is allowed at a time.'
+      );
+      conflictErr.statusCode = 409;
+      conflictErr.isOperational = true;
+      AdoptionRepository.createTicketAndLockCat.mockRejectedValueOnce(conflictErr);
+
+      const { recommendation_id: _omitted, ...directBody } = validStep2Body;
+      const limitRes = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ ...directBody, cat_id: catId });
+
+      expect(limitRes.status).toBe(409);
+
+      const optsRes = await request(app).get('/api/v1/adoptions/form-options');
+      expect(optsRes.status).toBe(200);
+      expect(optsRes.body.data.occupations.safe).toContain('Karyawan Swasta');
+      expect(optsRes.body.data.occupations.yellow).toContain('Pelajar / Mahasiswa');
+      expect(optsRes.body.data.adoption_reasons).toContain('Teman keluarga');
     });
 
     it('PATCH /api/v1/adoptions/tickets/:id/cancel from Menunggu Konfirmasi WA should revert cat to Tersedia and dispatch AI webhook', async () => {

@@ -28,12 +28,20 @@ vi.mock('../../src/repositories/user.repository.js');
 vi.mock('../../src/repositories/reservation.repository.js');
 vi.mock('../../src/repositories/feedback.repository.js');
 vi.mock('../../src/repositories/siteSetting.repository.js');
+vi.mock('../../src/utils/mailer.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    sendReservationEmail: vi.fn().mockResolvedValue(true),
+  };
+});
 
 import { env } from '../../src/config/env.js';
 import { UserRepository } from '../../src/repositories/user.repository.js';
 import { ReservationRepository } from '../../src/repositories/reservation.repository.js';
 import { FeedbackRepository } from '../../src/repositories/feedback.repository.js';
 import { SiteSettingRepository } from '../../src/repositories/siteSetting.repository.js';
+import { sendReservationEmail } from '../../src/utils/mailer.js';
 import { AuthService } from '../../src/services/auth.service.js';
 import app from '../../src/app.js';
 
@@ -93,7 +101,7 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.user_id).toBeNull();
       expect(res.body.data.reservation_time).toBe('14:00');
-      expect(res.body.data.reservation_code).toMatch(/^RSV-\d{4}-[A-F0-9]{4}$/);
+      expect(res.body.data.reservation_code).toMatch(/^RSV-\d{4}-[A-F0-9]{8}$/);
       expect(res.body.data.whatsapp_confirmation_url).toContain('https://wa.me/6281234567890');
       expect(decodeURIComponent(res.body.data.whatsapp_confirmation_url)).toContain('14:00 WIB');
     });
@@ -129,18 +137,40 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.body.data.user_id).toBe('user-uuid-1');
     });
 
-    it('GET /api/v1/reservations/code/:code should return booking detail publicly', async () => {
+    it('GET /api/v1/reservations/code/:code should return redacted booking detail without PII publicly', async () => {
       ReservationRepository.findByCode.mockResolvedValueOnce({
         id: sampleId,
-        reservation_code: 'RSV-2026-0001',
+        reservation_code: 'RSV-2026-A1B2C3D4',
         customer_name: 'Nadia Putri',
+        whatsapp_number: '081299887766',
+        customer_email: 'nadia@example.com',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 3,
+        table_area: 'Catroom Area',
+        table_number: 'Meja 04',
+        special_requests: 'Dekat jendela',
+        admin_notes: 'Catatan internal',
         status: 'Menunggu Konfirmasi',
       });
 
-      const res = await request(app).get('/api/v1/reservations/code/RSV-2026-0001');
+      const res = await request(app).get('/api/v1/reservations/code/RSV-2026-A1B2C3D4');
 
       expect(res.status).toBe(200);
-      expect(res.body.data.reservation_code).toBe('RSV-2026-0001');
+      expect(res.body.data).toEqual({
+        reservation_code: 'RSV-2026-A1B2C3D4',
+        customer_name: 'Nadia P.',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 3,
+        table_area: 'Catroom Area',
+        table_number: 'Meja 04',
+        status: 'Menunggu Konfirmasi',
+      });
+      expect(res.body.data.whatsapp_number).toBeUndefined();
+      expect(res.body.data.customer_email).toBeUndefined();
+      expect(res.body.data.special_requests).toBeUndefined();
+      expect(res.body.data.admin_notes).toBeUndefined();
     });
 
     it('PUT /api/v1/reservations/:id should confirm table reservation for Admin', async () => {
@@ -174,6 +204,93 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.data.status).toBe('Dikonfirmasi');
       expect(res.body.data.table_number).toBe('Meja 04');
+    });
+
+    it('POST /api/v1/reservations should dispatch created email when customer_email is provided (even if SMTP fails)', async () => {
+      ReservationRepository.findByCode.mockResolvedValueOnce(null);
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        whatsapp_number: '6281234567890',
+      });
+      ReservationRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+      sendReservationEmail.mockRejectedValueOnce(new Error('SMTP timeout'));
+
+      const res = await request(app).post('/api/v1/reservations').send({
+        customer_name: 'Nadia Putri',
+        whatsapp_number: '081299887766',
+        customer_email: 'nadia@example.com',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 2,
+      });
+
+      expect(res.status).toBe(201);
+      expect(sendReservationEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'nadia@example.com',
+          event: 'created',
+        })
+      );
+    });
+
+    it('PUT /api/v1/reservations/:id should dispatch confirmed email when status changes to Dikonfirmasi', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'admin-uuid-1',
+        full_name: 'Admin Bilik Kucing',
+        email: 'admin@catcafe.com',
+        role: 'admin',
+      });
+      ReservationRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        reservation_code: 'RSV-2026-C001',
+        customer_name: 'Nadia Putri',
+        customer_email: 'nadia@example.com',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 2,
+        status: 'Menunggu Konfirmasi',
+        confirmed_at: null,
+      });
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        whatsapp_number: '6281234567890',
+        address: 'Jl. Kucing Bahagia No. 12, Bandung',
+        google_maps_url: 'https://maps.google.com/?q=Bilik+Kucing',
+        opening_hours: '10:00 - 21:00 WIB',
+        email_contact: 'halo@bilikkucing.com',
+      });
+      ReservationRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        status: 'Dikonfirmasi',
+        table_number: 'Meja 04',
+        confirmed_by: 'admin-uuid-1',
+      });
+
+      const res = await request(app)
+        .put(`/api/v1/reservations/${sampleId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          status: 'Dikonfirmasi',
+          table_number: 'Meja 04',
+        });
+
+      expect(res.status).toBe(200);
+      expect(sendReservationEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'nadia@example.com',
+          event: 'confirmed',
+          supportEmail: 'halo@bilikkucing.com',
+          cafeInfo: {
+            address: 'Jl. Kucing Bahagia No. 12, Bandung',
+            googleMapsUrl: 'https://maps.google.com/?q=Bilik+Kucing',
+            openingHours: '10:00 - 21:00 WIB',
+          },
+        })
+      );
+      const emailCall = sendReservationEmail.mock.calls.at(-1)[0];
+      expect(decodeURIComponent(emailCall.whatsappUrl)).toContain('penyesuaian jadwal');
+      expect(decodeURIComponent(emailCall.whatsappUrl)).not.toContain('Saya ingin konfirmasi');
     });
 
     it('POST /api/v1/reservations should reject invalid reservation_time (422) and normalize HH:mm:ss', async () => {
@@ -256,6 +373,88 @@ describe('Reservations & Feedbacks Integration Tests', () => {
         .patch(`/api/v1/reservations/${sampleId}/cancel`)
         .set('Authorization', `Bearer ${userToken}`);
       expect(completedRes.status).toBe(400);
+    });
+
+    it('POST /api/v1/reservations should return null WA URL when site_settings.whatsapp_number is missing, and use formatted date + Kode Reservasi when set', async () => {
+      ReservationRepository.findByCode.mockResolvedValueOnce(null);
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '' });
+      ReservationRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const noWaRes = await request(app).post('/api/v1/reservations').send({
+        customer_name: 'Nadia Putri',
+        whatsapp_number: '081299887766',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 2,
+      });
+
+      expect(noWaRes.status).toBe(201);
+      expect(noWaRes.body.data.whatsapp_confirmation_url).toBeNull();
+
+      ReservationRepository.findByCode.mockResolvedValueOnce(null);
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({ whatsapp_number: '081234567890' });
+      ReservationRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const okRes = await request(app).post('/api/v1/reservations').send({
+        customer_name: 'Nadia Putri',
+        whatsapp_number: '081299887766',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 2,
+      });
+
+      expect(okRes.status).toBe(201);
+      const decodedWa = decodeURIComponent(okRes.body.data.whatsapp_confirmation_url);
+      expect(decodedWa).toContain('Kode Reservasi:');
+      expect(decodedWa).toContain('Minggu, 20 Desember 2026');
+    });
+
+    it('PATCH /api/v1/reservations/:id/cancel should dispatch cancelled email with cancelledBy: user when customer_email exists', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+      ReservationRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        user_id: 'user-uuid-1',
+        reservation_code: 'RSV-2026-U001',
+        customer_name: 'John Doe',
+        customer_email: 'user@catcafe.com',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 2,
+        admin_notes: 'Catatan lama admin.',
+        status: 'Dikonfirmasi',
+      });
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        whatsapp_number: '6281234567890',
+        email_contact: 'halo@bilikkucing.com',
+      });
+      ReservationRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        user_id: 'user-uuid-1',
+        status: 'Dibatalkan',
+      });
+
+      const res = await request(app)
+        .patch(`/api/v1/reservations/${sampleId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(sendReservationEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'user@catcafe.com',
+          event: 'cancelled',
+          cancelledBy: 'user',
+        })
+      );
     });
   });
 
@@ -391,6 +590,28 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.body.data.sentiment_label).toBe('Negatif');
       expect(res.body.data.sentiment_confidence).toBe(0.9987);
       expect(res.body.data.sentiment_analysis.source).toBe('ai_service');
+    });
+
+    it('GET /api/v1/feedbacks should omit user_id from public responses', async () => {
+      FeedbackRepository.findAll.mockResolvedValueOnce({
+        feedbacks: [
+          {
+            id: sampleId,
+            user_id: 'user-uuid-secret',
+            customer_name: 'Nadia',
+            rating: 5,
+            comment: 'Kafe sangat nyaman.',
+            sentiment_label: 'Positif',
+          },
+        ],
+        total: 1,
+      });
+
+      const res = await request(app).get('/api/v1/feedbacks');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data[0].customer_name).toBe('Nadia');
+      expect(res.body.data[0].user_id).toBeUndefined();
     });
 
     it('GET /api/v1/feedbacks/summary should return rating & sentiment summary', async () => {

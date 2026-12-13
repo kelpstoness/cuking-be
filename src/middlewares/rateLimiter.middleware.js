@@ -131,3 +131,15 @@ export const otpEmailLimiter = [
   }),
 ];
 
+/**
+ * Rate limiter for public reservation lookup by code to prevent enumeration
+ */
+export const reservationLookupLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: 'Too many reservation lookup attempts. Please try again after 15 minutes.',
+  prefix: 'rl:res:code:',
+  keyGenerator: getNormalizedIp,
+  skipSuccessfulRequests: false,
+});
+

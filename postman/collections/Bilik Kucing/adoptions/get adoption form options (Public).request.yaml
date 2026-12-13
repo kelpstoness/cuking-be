@@ -1,0 +1,10 @@
+$kind: http-request
+description: |-
+  # Daftar Pilihan Form Adopsi (`GET /api/v1/adoptions/form-options`)
+
+  Mengembalikan daftar pilihan resmi untuk Step 1 & Step 2 form adopsi (termasuk `occupations` kategori `safe`, `yellow`, `red`, dan `adoption_reasons`) agar Frontend tidak perlu menduplikasi list secara manual.
+
+  - **Akses**: Publik
+url: "{{LOCAL_BILIK}}api/v1/adoptions/form-options"
+method: GET
+order: 500

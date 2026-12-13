@@ -3,6 +3,7 @@ description: |-
   # Daftar Ulasan Pelanggan (`GET /api/v1/feedbacks`)
 
   Mengambil daftar ulasan pelanggan dengan filter `rating` (`1-5`), `sentiment_label` (`Positif` | `Netral` | `Negatif`), dan `search`.
+  Respons publik otomatis menghapus field `user_id` demi privasi pengguna.
 
   - **Akses**: Publik
 url: "{{LOCAL_BILIK}}api/v1/feedbacks?page=1&limit=10"

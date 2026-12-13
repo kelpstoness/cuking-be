@@ -6,21 +6,23 @@ description: |-
 
   - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
   - **Query Params Opsional**: `limit` (1–200), `event`, `ip`, `level` (`warn` | `error`)
-url: "{{LOCAL_BILIK}}api/v1/security/logs?limit=50"
+url: "{{LOCAL_BILIK}}api/v1/security/logs?limit=200"
 method: GET
 queryParams:
   - key: limit
-    value: "50"
+    value: "200"
+    disabled: false
+    description: ""
   - key: event
-    value: "RATE_LIMIT_EXCEEDED"
+    value: RATE_LIMIT_EXCEEDED
     disabled: true
     description: "Pilihan: RATE_LIMIT_EXCEEDED | AUTH_FAILED | ACCESS_FORBIDDEN | REFRESH_TOKEN_REUSE | SUSPICIOUS_PROBE | SECURITY_ALERT"
   - key: ip
-    value: "203.0.113.10"
+    value: 203.0.113.10
     disabled: true
-    description: "Filter berdasarkan alamat IP tertentu"
+    description: Filter berdasarkan alamat IP tertentu
   - key: level
-    value: "error"
+    value: error
     disabled: true
     description: "Pilihan: warn | error"
 auth:

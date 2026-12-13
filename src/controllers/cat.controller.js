@@ -21,6 +21,10 @@ export class CatController {
         shelter_id: shelterId,
         include_deceased: includeDeceasedRaw,
         search,
+        sort_by: sortByQuery,
+        sort,
+        sort_order: sortOrderQuery,
+        order,
       } = req.query;
 
       const includeDeceased = includeDeceasedRaw === 'true';
@@ -36,6 +40,8 @@ export class CatController {
         shelterId,
         includeDeceased,
         search,
+        sortBy: sortByQuery || sort,
+        sortOrder: sortOrderQuery || order,
       });
 
       return ApiResponse.success(
