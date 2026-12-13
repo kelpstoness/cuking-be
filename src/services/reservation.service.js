@@ -3,6 +3,22 @@ import { ReservationRepository } from '../repositories/reservation.repository.js
 import { SiteSettingRepository } from '../repositories/siteSetting.repository.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { sendReservationEmail } from '../utils/mailer.js';
+import { logger } from '../utils/logger.js';
+
+const notifyReservationEmail = ({ reservation, event, whatsappUrl }) => {
+  if (!reservation?.customer_email) return;
+  void Promise.resolve(
+    sendReservationEmail({
+      to: reservation.customer_email,
+      reservation,
+      event,
+      whatsappUrl,
+    })
+  ).catch((err) => {
+    logger.warn(`Reservation email dispatch error (${event}): ${err.message}`);
+  });
+};
 
 export const generateReservationCode = () => {
   const year = new Date().getFullYear();
@@ -79,6 +95,11 @@ export class ReservationService {
     });
 
     const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(created);
+    notifyReservationEmail({
+      reservation: created,
+      event: 'created',
+      whatsappUrl: whatsappConfirmationUrl,
+    });
 
     return {
       ...created,
@@ -150,7 +171,19 @@ export class ReservationService {
       payload.confirmed_at = new Date().toISOString();
     }
 
-    return ReservationRepository.update(id, payload);
+    const updated = await ReservationRepository.update(id, payload);
+    const merged = { ...existing, ...updated };
+
+    if (updateData.status && updateData.status !== existing.status && merged.customer_email) {
+      if (merged.status === 'Dikonfirmasi') {
+        const whatsappUrl = await this.buildWhatsappConfirmationUrl(merged);
+        notifyReservationEmail({ reservation: merged, event: 'confirmed', whatsappUrl });
+      } else if (merged.status === 'Dibatalkan') {
+        notifyReservationEmail({ reservation: merged, event: 'cancelled' });
+      }
+    }
+
+    return updated;
   }
 
   static async cancelMyReservation(id, userId) {
@@ -171,7 +204,9 @@ export class ReservationService {
       );
     }
 
-    return ReservationRepository.update(id, { status: 'Dibatalkan' });
+    const updated = await ReservationRepository.update(id, { status: 'Dibatalkan' });
+    notifyReservationEmail({ reservation: { ...existing, ...updated }, event: 'cancelled' });
+    return updated;
   }
 
   static async deleteReservation(id) {
