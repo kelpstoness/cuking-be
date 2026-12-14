@@ -12,12 +12,19 @@ response:
     content: |-
       {
         "success": true,
-        "message": "Service is healthy",
+        "message": "All services operational",
         "data": {
-          "status": "UP",
-          "database": "connected",
-          "redis": "connected",
-          "timestamp": "2026-11-24T12:00:00.000Z"
+          "uptime": 124.512,
+          "timestamp": "2026-12-14T03:10:00.000Z",
+          "services": {
+            "database": "connected",
+            "redis": "connected",
+            "whatsapp_webhook": {
+              "status": "connected",
+              "wa_ready": true,
+              "wa_state": "ready"
+            }
+          }
         }
       }
 order: 2000

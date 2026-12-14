@@ -3095,7 +3095,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"success\": true,\n  \"message\": \"Service is healthy\",\n  \"data\": {\n    \"status\": \"UP\",\n    \"database\": \"connected\",\n    \"redis\": \"connected\",\n    \"timestamp\": \"2026-11-24T12:00:00.000Z\"\n  }\n}"
+          "body": "{\n  \"success\": true,\n  \"message\": \"All services operational\",\n  \"data\": {\n    \"uptime\": 124.512,\n    \"timestamp\": \"2026-12-14T03:10:00.000Z\",\n    \"services\": {\n      \"database\": \"connected\",\n      \"redis\": \"connected\",\n      \"whatsapp_webhook\": {\n        \"status\": \"connected\",\n        \"wa_ready\": true,\n        \"wa_state\": \"ready\"\n      }\n    }\n  }\n}"
         },
         {
           "name": "503 Service Unavailable - DB or Redis Down",
@@ -10086,58 +10086,68 @@
                 {
                   "key": "cafe_name",
                   "type": "text",
-                  "value": "Bilik Kucing — Cat Cafe & Eatery"
+                  "value": "Bilik Kucing — Cat Cafe & Eatery",
+                  "disabled": true
                 },
                 {
                   "key": "tagline",
                   "type": "text",
-                  "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu"
+                  "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu",
+                  "disabled": true
                 },
                 {
                   "key": "address",
                   "type": "text",
-                  "value": "Depok, Jawa Barat, Indonesia"
+                  "value": "Depok, Jawa Barat, Indonesia",
+                  "disabled": true
                 },
                 {
                   "key": "google_maps_url",
                   "type": "text",
-                  "value": "https://maps.google.com"
+                  "value": "https://maps.google.com",
+                  "disabled": true
                 },
                 {
                   "key": "opening_hours",
                   "type": "text",
-                  "value": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)"
+                  "value": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)",
+                  "disabled": true
                 },
                 {
                   "key": "whatsapp_number",
                   "type": "text",
-                  "value": "6281234567890"
+                  "value": "6285163729497"
                 },
                 {
                   "key": "adoption_whatsapp_number",
                   "type": "text",
-                  "value": "6281298765432",
+                  "value": "6285888768152",
                   "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
                 },
                 {
                   "key": "email_contact",
                   "type": "text",
-                  "value": "halo@bilikkucing.com"
+                  "value": "halo@bilikkucing.com",
+                  "disabled": true
                 },
                 {
                   "key": "instagram_handle",
                   "type": "text",
-                  "value": "@bilikkucing.catcafe"
+                  "value": "@bilikkucing.catcafe",
+                  "disabled": true
                 },
                 {
                   "key": "chatbot_knowledge_base",
                   "type": "text",
-                  "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter."
+                  "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter.",
+                  "disabled": true
                 },
                 {
                   "key": "images",
                   "type": "file",
-                  "src": "",
+                  "src": [
+                    ""
+                  ],
                   "disabled": true
                 }
               ]
@@ -10167,58 +10177,68 @@
                     {
                       "key": "cafe_name",
                       "type": "text",
-                      "value": "Bilik Kucing — Cat Cafe & Eatery"
+                      "value": "Bilik Kucing — Cat Cafe & Eatery",
+                      "disabled": true
                     },
                     {
                       "key": "tagline",
                       "type": "text",
-                      "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu"
+                      "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu",
+                      "disabled": true
                     },
                     {
                       "key": "address",
                       "type": "text",
-                      "value": "Depok, Jawa Barat, Indonesia"
+                      "value": "Depok, Jawa Barat, Indonesia",
+                      "disabled": true
                     },
                     {
                       "key": "google_maps_url",
                       "type": "text",
-                      "value": "https://maps.google.com"
+                      "value": "https://maps.google.com",
+                      "disabled": true
                     },
                     {
                       "key": "opening_hours",
                       "type": "text",
-                      "value": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)"
+                      "value": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)",
+                      "disabled": true
                     },
                     {
                       "key": "whatsapp_number",
                       "type": "text",
-                      "value": "6281234567890"
+                      "value": "6285163729497"
                     },
                     {
                       "key": "adoption_whatsapp_number",
                       "type": "text",
-                      "value": "6281298765432",
+                      "value": "6285888768152",
                       "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
                     },
                     {
                       "key": "email_contact",
                       "type": "text",
-                      "value": "halo@bilikkucing.com"
+                      "value": "halo@bilikkucing.com",
+                      "disabled": true
                     },
                     {
                       "key": "instagram_handle",
                       "type": "text",
-                      "value": "@bilikkucing.catcafe"
+                      "value": "@bilikkucing.catcafe",
+                      "disabled": true
                     },
                     {
                       "key": "chatbot_knowledge_base",
                       "type": "text",
-                      "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter."
+                      "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter.",
+                      "disabled": true
                     },
                     {
                       "key": "images",
                       "type": "file",
-                      "src": "",
+                      "src": [
+                        ""
+                      ],
                       "disabled": true
                     }
                   ]
@@ -10258,58 +10278,68 @@
                     {
                       "key": "cafe_name",
                       "type": "text",
-                      "value": "Bilik Kucing — Cat Cafe & Eatery"
+                      "value": "Bilik Kucing — Cat Cafe & Eatery",
+                      "disabled": true
                     },
                     {
                       "key": "tagline",
                       "type": "text",
-                      "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu"
+                      "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu",
+                      "disabled": true
                     },
                     {
                       "key": "address",
                       "type": "text",
-                      "value": "Depok, Jawa Barat, Indonesia"
+                      "value": "Depok, Jawa Barat, Indonesia",
+                      "disabled": true
                     },
                     {
                       "key": "google_maps_url",
                       "type": "text",
-                      "value": "https://maps.google.com"
+                      "value": "https://maps.google.com",
+                      "disabled": true
                     },
                     {
                       "key": "opening_hours",
                       "type": "text",
-                      "value": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)"
+                      "value": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)",
+                      "disabled": true
                     },
                     {
                       "key": "whatsapp_number",
                       "type": "text",
-                      "value": "6281234567890"
+                      "value": "6285163729497"
                     },
                     {
                       "key": "adoption_whatsapp_number",
                       "type": "text",
-                      "value": "6281298765432",
+                      "value": "6285888768152",
                       "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
                     },
                     {
                       "key": "email_contact",
                       "type": "text",
-                      "value": "halo@bilikkucing.com"
+                      "value": "halo@bilikkucing.com",
+                      "disabled": true
                     },
                     {
                       "key": "instagram_handle",
                       "type": "text",
-                      "value": "@bilikkucing.catcafe"
+                      "value": "@bilikkucing.catcafe",
+                      "disabled": true
                     },
                     {
                       "key": "chatbot_knowledge_base",
                       "type": "text",
-                      "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter."
+                      "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter.",
+                      "disabled": true
                     },
                     {
                       "key": "images",
                       "type": "file",
-                      "src": "",
+                      "src": [
+                        ""
+                      ],
                       "disabled": true
                     }
                   ]
@@ -10349,58 +10379,68 @@
                     {
                       "key": "cafe_name",
                       "type": "text",
-                      "value": "Bilik Kucing — Cat Cafe & Eatery"
+                      "value": "Bilik Kucing — Cat Cafe & Eatery",
+                      "disabled": true
                     },
                     {
                       "key": "tagline",
                       "type": "text",
-                      "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu"
+                      "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu",
+                      "disabled": true
                     },
                     {
                       "key": "address",
                       "type": "text",
-                      "value": "Depok, Jawa Barat, Indonesia"
+                      "value": "Depok, Jawa Barat, Indonesia",
+                      "disabled": true
                     },
                     {
                       "key": "google_maps_url",
                       "type": "text",
-                      "value": "https://maps.google.com"
+                      "value": "https://maps.google.com",
+                      "disabled": true
                     },
                     {
                       "key": "opening_hours",
                       "type": "text",
-                      "value": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)"
+                      "value": "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)",
+                      "disabled": true
                     },
                     {
                       "key": "whatsapp_number",
                       "type": "text",
-                      "value": "6281234567890"
+                      "value": "6285163729497"
                     },
                     {
                       "key": "adoption_whatsapp_number",
                       "type": "text",
-                      "value": "6281298765432",
+                      "value": "6285888768152",
                       "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
                     },
                     {
                       "key": "email_contact",
                       "type": "text",
-                      "value": "halo@bilikkucing.com"
+                      "value": "halo@bilikkucing.com",
+                      "disabled": true
                     },
                     {
                       "key": "instagram_handle",
                       "type": "text",
-                      "value": "@bilikkucing.catcafe"
+                      "value": "@bilikkucing.catcafe",
+                      "disabled": true
                     },
                     {
                       "key": "chatbot_knowledge_base",
                       "type": "text",
-                      "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter."
+                      "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter.",
+                      "disabled": true
                     },
                     {
                       "key": "images",
                       "type": "file",
-                      "src": "",
+                      "src": [
+                        ""
+                      ],
                       "disabled": true
                     }
                   ]
@@ -11510,7 +11550,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
+              "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 1, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11538,7 +11578,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 1, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11576,7 +11616,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 5, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Danendra 3\",\n  \"rating\": 1, // Pilihan: 1 | 2 | 3 | 4 | 5\n  \"comment\": \"Jelek\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
