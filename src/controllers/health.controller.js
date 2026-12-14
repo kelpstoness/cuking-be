@@ -1,12 +1,16 @@
 import { checkDbConnection } from '../config/database.js';
 import { checkRedisConnection } from '../config/redis.js';
+import { checkWaWebhookHealth } from '../utils/waWebhook.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 
 export class HealthController {
   static async check(req, res) {
-    const dbHealthy = await checkDbConnection();
-    const redisHealthy = await checkRedisConnection();
+    const [dbHealthy, redisHealthy, waWebhookHealth] = await Promise.all([
+      checkDbConnection(),
+      checkRedisConnection(),
+      checkWaWebhookHealth(),
+    ]);
 
     const isHealthy = dbHealthy && redisHealthy;
     const statusCode = isHealthy ? HttpStatus.OK : HttpStatus.INTERNAL_SERVER_ERROR;
@@ -20,6 +24,7 @@ export class HealthController {
         services: {
           database: dbHealthy ? 'connected' : 'disconnected',
           redis: redisHealthy ? 'connected' : 'disconnected',
+          whatsapp_webhook: waWebhookHealth,
         },
       },
       statusCode

@@ -10,40 +10,51 @@ method: PUT
 body:
   type: formdata
   content:
-    - key: cafe_name
-      type: text
-      value: "Bilik Kucing — Cat Cafe & Eatery"
-    - key: tagline
-      type: text
-      value: "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu"
-    - key: address
-      type: text
-      value: "Depok, Jawa Barat, Indonesia"
-    - key: google_maps_url
-      type: text
-      value: "https://maps.google.com"
-    - key: opening_hours
-      type: text
+    - type: text
+      key: cafe_name
+      value: Bilik Kucing — Cat Cafe & Eatery
+      disabled: true
+    - type: text
+      key: tagline
+      value: Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu
+      disabled: true
+    - type: text
+      key: address
+      value: Depok, Jawa Barat, Indonesia
+      disabled: true
+    - type: text
+      key: google_maps_url
+      value: https://maps.google.com
+      disabled: true
+    - type: text
+      key: opening_hours
       value: "Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)"
-    - key: whatsapp_number
-      type: text
-      value: "6281234567890"
-    - key: adoption_whatsapp_number
-      type: text
-      value: "6281298765432"
+      disabled: true
+    - type: text
+      key: whatsapp_number
+      value: "6285163729497"
+      disabled: false
+    - type: text
+      key: adoption_whatsapp_number
+      value: "6285888768152"
       description: "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
-    - key: email_contact
-      type: text
-      value: "halo@bilikkucing.com"
-    - key: instagram_handle
-      type: text
+      disabled: false
+    - type: text
+      key: email_contact
+      value: halo@bilikkucing.com
+      disabled: true
+    - type: text
+      key: instagram_handle
       value: "@bilikkucing.catcafe"
-    - key: chatbot_knowledge_base
-      type: text
-      value: "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter."
-    - key: images
-      type: file
-      src: ""
+      disabled: true
+    - type: text
+      key: chatbot_knowledge_base
+      value: Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter.
+      disabled: true
+    - type: file
+      key: images
+      src:
+        - ""
       disabled: true
 auth:
   type: bearer

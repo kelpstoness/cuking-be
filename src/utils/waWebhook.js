@@ -57,3 +57,40 @@ export async function dispatchWaAdminAlert({ event, to = null, data = {} }) {
     clearTimeout(timer);
   }
 }
+
+/**
+ * Checks connectivity and WhatsApp readiness of the external WA webhook service.
+ */
+export async function checkWaWebhookHealth({ timeoutMs = 2500 } = {}) {
+  const webhookUrl = env.WA_WEBHOOK?.URL;
+  if (!webhookUrl) {
+    return { status: 'unconfigured', wa_ready: false, wa_state: null };
+  }
+
+  const healthUrl = `${webhookUrl.replace(/\/webhook(\/.*)?$/, '').replace(/\/+$/, '')}/health`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(healthUrl, {
+      method: 'GET',
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      return { status: 'disconnected', wa_ready: false, wa_state: null };
+    }
+
+    const body = await response.json().catch(() => null);
+    const waReady = Boolean(body?.wa_ready);
+    return {
+      status: waReady ? 'connected' : 'degraded',
+      wa_ready: waReady,
+      wa_state: body?.wa_state || 'unknown',
+    };
+  } catch {
+    return { status: 'disconnected', wa_ready: false, wa_state: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
