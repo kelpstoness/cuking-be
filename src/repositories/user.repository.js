@@ -14,10 +14,13 @@ export class UserRepository {
       'whatsapp_number',
       'city_or_address',
       'avatar_url',
+      'google_email',
       'is_email_verified',
       'is_simulated',
       'created_at',
       'updated_at',
+      db.raw('password_hash IS NOT NULL AS has_password'),
+      db.raw('google_id IS NOT NULL AS is_google_linked'),
     ];
   }
 
@@ -65,12 +68,23 @@ export class UserRepository {
   }
 
   /**
+   * Find user by Google ID (internal use for OAuth login/linking)
+   * @param {string} googleId
+   */
+  static async findByGoogleId(googleId) {
+    return db(this.tableName)
+      .select([...this.defaultSelect, 'google_id'])
+      .where({ google_id: googleId })
+      .first();
+  }
+
+  /**
    * Find user by Email including password_hash (internal use for authentication)
    * @param {string} email
    */
   static async findByEmailWithPassword(email) {
     return db(this.tableName)
-      .select([...this.defaultSelect, 'password_hash'])
+      .select([...this.defaultSelect, 'password_hash', 'google_id'])
       .where({ email })
       .first();
   }
@@ -81,7 +95,7 @@ export class UserRepository {
    */
   static async findByIdWithPassword(id) {
     return db(this.tableName)
-      .select([...this.defaultSelect, 'password_hash'])
+      .select([...this.defaultSelect, 'password_hash', 'google_id'])
       .where({ id })
       .first();
   }

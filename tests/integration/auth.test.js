@@ -378,4 +378,58 @@ describe('Auth Endpoints Integration Tests', () => {
       );
     });
   });
+
+  describe('POST /api/v1/auth/set-password & /google/link', () => {
+    const authUserId = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
+    const userToken = AuthService.generateToken({
+      id: authUserId,
+      email: 'googleonly@gmail.com',
+      role: 'user',
+    });
+
+    it('POST /api/v1/auth/set-password should set initial password for authenticated user', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: authUserId,
+        full_name: 'Google User',
+        email: 'googleonly@gmail.com',
+        role: 'user',
+      });
+      vi.spyOn(AuthService, 'setPassword').mockResolvedValueOnce(true);
+
+      const res = await request(app)
+        .post('/api/v1/auth/set-password')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ new_password: 'newLocalPassword123' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(AuthService.setPassword).toHaveBeenCalledWith(authUserId, 'newLocalPassword123');
+    });
+
+    it('POST /api/v1/auth/google/link should link Google account and return updated profile', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: authUserId,
+        full_name: 'Email User',
+        email: 'user@example.com',
+        role: 'user',
+      });
+      vi.spyOn(AuthService, 'linkGoogleAccount').mockResolvedValueOnce({
+        id: authUserId,
+        email: 'user@example.com',
+        google_email: 'user.gmail@gmail.com',
+        has_password: true,
+        is_google_linked: true,
+      });
+
+      const res = await request(app)
+        .post('/api/v1/auth/google/link')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ id_token: 'mock-google-id-token' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.is_google_linked).toBe(true);
+      expect(res.body.data.google_email).toBe('user.gmail@gmail.com');
+    });
+  });
 });

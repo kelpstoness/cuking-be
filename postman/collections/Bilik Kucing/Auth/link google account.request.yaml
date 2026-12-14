@@ -1,0 +1,20 @@
+$kind: http-request
+description: |-
+  # Kaitkan Akun Google (`POST /api/v1/auth/google/link`)
+
+  Menghubungkan akun Google ke akun yang sedang login (`is_google_linked: false`), termasuk jika alamat Gmail berbeda dengan email registrasi awal, sehingga selanjutnya user dapat login menggunakan **Login with Google**.
+
+  - **Akses**: Authenticated (`{{CUKING_TOKEN}}`)
+url: "{{LOCAL_BILIK}}api/v1/auth/google/link"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "id_token": "<GOOGLE_ID_TOKEN_DARI_FE>"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 7600

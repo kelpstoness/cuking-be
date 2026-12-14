@@ -208,7 +208,7 @@ export class AuthService {
     }
 
     // eslint-disable-next-line no-unused-vars
-    const { password_hash, ...safeUser } = user;
+    const { password_hash, google_id: _gid, ...safeUser } = user;
 
     const token = this.generateToken({
       id: safeUser.id,
@@ -221,11 +221,10 @@ export class AuthService {
   }
 
   /**
-   * Login or Register via Google OAuth
-   * Strictly creates new accounts with role: 'user'
+   * Verify Google OAuth ID token and extract verified user claims
    * @param {string} idToken
    */
-  static async loginWithGoogle(idToken) {
+  static async verifyGoogleIdToken(idToken) {
     if (env.NODE_ENV === 'production' && !env.GOOGLE.CLIENT_ID) {
       throw new AppError('Google OAuth is not configured', HttpStatus.INTERNAL_SERVER_ERROR);
     }
@@ -253,9 +252,24 @@ export class AuthService {
       throw new AppError('Google account email is not verified', HttpStatus.UNAUTHORIZED);
     }
 
-    const { email, name, picture } = payload;
-    let user = await UserRepository.findByEmail(email);
+    return payload;
+  }
+
+  /**
+   * Login or Register via Google OAuth
+   * Strictly creates new accounts with role: 'user'
+   * @param {string} idToken
+   */
+  static async loginWithGoogle(idToken) {
+    const payload = await this.verifyGoogleIdToken(idToken);
+    const { sub: googleId, email, name, picture } = payload;
+
+    let user = googleId ? await UserRepository.findByGoogleId(googleId) : null;
     let isNewUser = false;
+
+    if (!user) {
+      user = await UserRepository.findByEmailWithPassword(email);
+    }
 
     if (!user) {
       // Auto-register user with role: 'user' and email automatically verified by Google
@@ -263,6 +277,8 @@ export class AuthService {
         full_name: name || email.split('@')[0],
         email,
         password_hash: null,
+        google_id: googleId || null,
+        google_email: email,
         avatar_url: picture || null,
         role: 'user', // Enforce role user for Google OAuth
         is_email_verified: true,
@@ -270,9 +286,27 @@ export class AuthService {
       });
       isNewUser = true;
     } else {
+      if (googleId && user.google_id && user.google_id !== googleId) {
+        throw new AppError(
+          'This account is already linked to a different Google account.',
+          HttpStatus.CONFLICT
+        );
+      }
+
+      if (user.password_hash && !user.google_id && !user.is_google_linked) {
+        throw new AppError(
+          'An account with this email already exists. Please log in with your email and password, then link your Google account manually.',
+          HttpStatus.CONFLICT
+        );
+      }
+
       const updates = {};
       if (!user.avatar_url && picture) updates.avatar_url = picture;
       if (!user.is_email_verified) updates.is_email_verified = true;
+      if (googleId && !user.google_id && !user.is_google_linked) {
+        updates.google_id = googleId;
+        updates.google_email = email;
+      }
 
       if (Object.keys(updates).length > 0) {
         user = await UserRepository.update(user.id, updates);
@@ -282,14 +316,17 @@ export class AuthService {
       }
     }
 
-    const token = this.generateToken({
-      id: user.id,
-      email: user.email,
-      role: user.role,
-    });
-    const refreshToken = await this.generateRefreshToken(user.id);
+    // eslint-disable-next-line no-unused-vars
+    const { password_hash: _ph, google_id: _gid, ...safeUser } = user;
 
-    return { user, token, refreshToken, is_new_user: isNewUser };
+    const token = this.generateToken({
+      id: safeUser.id,
+      email: safeUser.email,
+      role: safeUser.role,
+    });
+    const refreshToken = await this.generateRefreshToken(safeUser.id);
+
+    return { user: safeUser, token, refreshToken, is_new_user: isNewUser };
   }
 
   /**
@@ -591,6 +628,95 @@ export class AuthService {
     await this.revokeAllUserRefreshTokens(userId);
 
     return true;
+  }
+
+  /**
+   * Set initial local password for a Google-only account (password_hash === null)
+   * @param {string} userId
+   * @param {string} newPassword
+   */
+  static async setPassword(userId, newPassword) {
+    const user = await UserRepository.findByIdWithPassword(userId);
+    if (!user) {
+      throw new AppError('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (!user.is_email_verified) {
+      throw new AppError(
+        'Please verify your email address before setting a password.',
+        HttpStatus.FORBIDDEN
+      );
+    }
+
+    if (user.password_hash) {
+      throw new AppError(
+        'This account already has a password. Please use change password instead.',
+        HttpStatus.BAD_REQUEST
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await UserRepository.updatePassword(userId, passwordHash);
+
+    if (redis.status === 'ready') {
+      await redis.del(`${USER_CACHE_PREFIX}${userId}`);
+    }
+
+    return true;
+  }
+
+  /**
+   * Link a verified Google account to an existing logged-in account (allows differing email)
+   * @param {string} userId
+   * @param {string} idToken
+   */
+  static async linkGoogleAccount(userId, idToken) {
+    const payload = await this.verifyGoogleIdToken(idToken);
+    const { sub: googleId, email: googleEmail, picture } = payload;
+
+    if (!googleId) {
+      throw new AppError('Google token does not contain a valid user ID', HttpStatus.BAD_REQUEST);
+    }
+
+    const user = await UserRepository.findByIdWithPassword(userId);
+    if (!user) {
+      throw new AppError('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (user.google_id || user.is_google_linked) {
+      throw new AppError('Your account is already linked to a Google account.', HttpStatus.CONFLICT);
+    }
+
+    const existingByGoogleId = await UserRepository.findByGoogleId(googleId);
+    if (existingByGoogleId && existingByGoogleId.id !== userId) {
+      throw new AppError(
+        'This Google account is already linked to another user.',
+        HttpStatus.CONFLICT
+      );
+    }
+
+    const existingByEmail = await UserRepository.findByEmail(googleEmail);
+    if (existingByEmail && existingByEmail.id !== userId) {
+      throw new AppError(
+        'This Google email is already associated with another user account.',
+        HttpStatus.CONFLICT
+      );
+    }
+
+    const updates = {
+      google_id: googleId,
+      google_email: googleEmail,
+    };
+    if (!user.avatar_url && picture) {
+      updates.avatar_url = picture;
+    }
+
+    const updatedUser = await UserRepository.update(userId, updates);
+    if (redis.status === 'ready') {
+      await redis.del(`${USER_CACHE_PREFIX}${userId}`);
+    }
+
+    return updatedUser;
   }
 
   /**
