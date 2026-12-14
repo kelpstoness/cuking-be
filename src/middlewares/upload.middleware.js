@@ -92,9 +92,12 @@ export const uploadMultipleImages = (fieldName, { maxCount = 5, maxSizeMB = 5 } 
  */
 export const uploadImageList = (
   fieldNames = ['images', 'image'],
-  { maxCount = 5, maxSizeMB = 5 } = {}
+  { maxCount = 5, maxSizeMB = 5, singleFields = [] } = {}
 ) => {
-  const fieldsConfig = fieldNames.map((name) => ({ name, maxCount }));
+  const fieldsConfig = [
+    ...fieldNames.map((name) => ({ name, maxCount })),
+    ...singleFields.map((name) => ({ name, maxCount: 1 })),
+  ];
   const upload = createMulterInstance(maxSizeMB).fields(fieldsConfig);
 
   return (req, res, next) => {
@@ -104,16 +107,23 @@ export const uploadImageList = (
       }
 
       const files = [];
+      const singleImageBuffers = {};
       if (req.files && typeof req.files === 'object') {
         for (const name of fieldNames) {
           if (Array.isArray(req.files[name])) {
             files.push(...req.files[name]);
           }
         }
+        for (const name of singleFields) {
+          if (Array.isArray(req.files[name]) && req.files[name][0]?.buffer) {
+            singleImageBuffers[name] = req.files[name][0].buffer;
+          }
+        }
       }
 
       req.uploadedFiles = files;
       req.imageBuffers = files.map((f) => f.buffer);
+      req.singleImageBuffers = singleImageBuffers;
       if (files.length > 0 && !req.file) {
         req.file = files[0];
       }

@@ -10212,7 +10212,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings retrieved successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings retrieved successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             }
           ]
         },
@@ -10255,6 +10255,13 @@
                   "key": "tagline",
                   "type": "text",
                   "value": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu",
+                  "disabled": true
+                },
+                {
+                  "key": "logo_url",
+                  "type": "text",
+                  "value": "https://bilikkucing.com/brand/logo-header-240.webp",
+                  "description": "URL publik logo kafe (digunakan di header template email OTP & Reservasi)",
                   "disabled": true
                 },
                 {
@@ -10311,6 +10318,13 @@
                     ""
                   ],
                   "disabled": true
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "",
+                  "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
+                  "disabled": true
                 }
               ]
             },
@@ -10349,6 +10363,13 @@
                       "disabled": true
                     },
                     {
+                      "key": "logo_url",
+                      "type": "text",
+                      "value": "https://bilikkucing.com/brand/logo-header-240.webp",
+                      "description": "URL publik logo kafe (digunakan di header template email OTP & Reservasi)",
+                      "disabled": true
+                    },
+                    {
                       "key": "address",
                       "type": "text",
                       "value": "Depok, Jawa Barat, Indonesia",
@@ -10402,6 +10423,13 @@
                         ""
                       ],
                       "disabled": true
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": "",
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
+                      "disabled": true
                     }
                   ]
                 }
@@ -10416,7 +10444,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden - Non-Admin",
@@ -10450,6 +10478,13 @@
                       "disabled": true
                     },
                     {
+                      "key": "logo_url",
+                      "type": "text",
+                      "value": "https://bilikkucing.com/brand/logo-header-240.webp",
+                      "description": "URL publik logo kafe (digunakan di header template email OTP & Reservasi)",
+                      "disabled": true
+                    },
+                    {
                       "key": "address",
                       "type": "text",
                       "value": "Depok, Jawa Barat, Indonesia",
@@ -10502,6 +10537,13 @@
                       "src": [
                         ""
                       ],
+                      "disabled": true
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": "",
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
                       "disabled": true
                     }
                   ]
@@ -10551,6 +10593,13 @@
                       "disabled": true
                     },
                     {
+                      "key": "logo_url",
+                      "type": "text",
+                      "value": "https://bilikkucing.com/brand/logo-header-240.webp",
+                      "description": "URL publik logo kafe (digunakan di header template email OTP & Reservasi)",
+                      "disabled": true
+                    },
+                    {
                       "key": "address",
                       "type": "text",
                       "value": "Depok, Jawa Barat, Indonesia",
@@ -10603,6 +10652,13 @@
                       "src": [
                         ""
                       ],
+                      "disabled": true
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": "",
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
                       "disabled": true
                     }
                   ]
@@ -10741,6 +10797,88 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"message\": \"Hero image file is required (field name: images or image)\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "update logo (ADMIN ONLY)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/site-settings/logo",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "site-settings",
+                "logo"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "# Ganti Logo Kafe (`PUT /api/v1/site-settings/logo`)\n\nUpload file gambar logo kafe ke Cloudinary (`format: png` agar kompatibel di semua klien email termasuk Outlook). URL hasil upload tersimpan otomatis di `site_settings.logo_url` dan dipakai pada template email OTP & Reservasi.\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+          },
+          "response": [
+            {
+              "name": "200 OK - Logo Updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/site-settings/logo",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "site-settings",
+                    "logo"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": ""
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Logo updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"logo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/logo.png\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\"\n  }\n}"
             }
           ]
         }

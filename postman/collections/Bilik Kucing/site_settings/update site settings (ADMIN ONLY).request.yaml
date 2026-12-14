@@ -19,6 +19,11 @@ body:
       value: Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu
       disabled: true
     - type: text
+      key: logo_url
+      value: https://bilikkucing.com/brand/logo-header-240.webp
+      description: "URL publik logo kafe (digunakan di header template email OTP & Reservasi)"
+      disabled: true
+    - type: text
       key: address
       value: Depok, Jawa Barat, Indonesia
       disabled: true
@@ -55,6 +60,11 @@ body:
       key: images
       src:
         - ""
+      disabled: true
+    - type: file
+      key: logo
+      src: ""
+      description: "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
       disabled: true
 auth:
   type: bearer

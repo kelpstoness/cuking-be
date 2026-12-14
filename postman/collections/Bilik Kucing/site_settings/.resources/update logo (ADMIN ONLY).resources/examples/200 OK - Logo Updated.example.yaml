@@ -1,0 +1,24 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/site-settings/logo"
+  method: PUT
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Logo updated successfully",
+        "data": {
+          "id": "444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+          "cafe_name": "Bilik Kucing — Cat Cafe & Eatery",
+          "logo_url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/logo.png",
+          "whatsapp_number": "6281234567890",
+          "adoption_whatsapp_number": "6281298765432"
+        }
+      }
+order: 1000

@@ -1,7 +1,9 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 import { logger } from './logger.js';
+import { SiteSettingRepository } from '../repositories/siteSetting.repository.js';
 import {
+  EMAIL_LOGO_URL,
   buildOtpEmailHtml,
   buildOtpEmailText,
 } from '../templates/otpEmail.template.js';
@@ -10,6 +12,36 @@ import {
   buildReservationEmailText,
   getReservationEmailSubject,
 } from '../templates/reservationEmail.template.js';
+
+const isHttpUrl = (value) => {
+  if (!value || typeof value !== 'string') return false;
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Resolves the public HTTP(S) logo URL for emails from site_settings with a safe fallback.
+ */
+export const resolveEmailLogoUrl = async (explicitLogoUrl = null) => {
+  if (isHttpUrl(explicitLogoUrl)) {
+    return explicitLogoUrl.trim();
+  }
+
+  try {
+    const settings = await SiteSettingRepository.getFirst();
+    if (isHttpUrl(settings?.logo_url)) {
+      return settings.logo_url.trim();
+    }
+  } catch (err) {
+    logger.warn(`Failed to load logo_url from site_settings: ${err.message}`);
+  }
+
+  return EMAIL_LOGO_URL;
+};
 
 let transporter = null;
 
@@ -43,15 +75,14 @@ const getTransporter = () => {
  * @param {'verify_email' | 'reset_password'} params.purpose
  * @param {number} [params.expiresMinutes=10]
  */
-export const sendOtpEmail = async ({ to, fullName, otp, purpose, expiresMinutes = 10 }) => {
-  const isVerify = purpose === 'verify_email';
-  const subject = isVerify
-    ? 'Kode OTP Verifikasi Email — Bilik Kucing'
-    : 'Kode OTP Atur Ulang Kata Sandi — Bilik Kucing';
-
-  const html = buildOtpEmailHtml({ fullName, otp, purpose, expiresMinutes });
-  const text = buildOtpEmailText({ fullName, otp, purpose, expiresMinutes });
-
+export const sendOtpEmail = async ({
+  to,
+  fullName,
+  otp,
+  purpose,
+  expiresMinutes = 10,
+  logoUrl = null,
+}) => {
   if (env.NODE_ENV === 'test') {
     return true;
   }
@@ -63,6 +94,15 @@ export const sendOtpEmail = async ({ to, fullName, otp, purpose, expiresMinutes 
     );
     return true;
   }
+
+  const isVerify = purpose === 'verify_email';
+  const subject = isVerify
+    ? 'Kode OTP Verifikasi Email — Bilik Kucing'
+    : 'Kode OTP Atur Ulang Kata Sandi — Bilik Kucing';
+
+  const logoSrc = await resolveEmailLogoUrl(logoUrl);
+  const html = buildOtpEmailHtml({ fullName, otp, purpose, expiresMinutes, logoSrc });
+  const text = buildOtpEmailText({ fullName, otp, purpose, expiresMinutes });
 
   await mailTransporter.sendMail({
     from: env.SMTP.FROM,
@@ -100,35 +140,11 @@ export const sendReservationEmail = async (
     bookingUrl,
     contactUrl,
     supportEmail,
+    logoUrl = null,
   },
   { throwOnError = false } = {}
 ) => {
   if (!to) return false;
-
-  const subject = getReservationEmailSubject({
-    event,
-    reservationCode: reservation?.reservation_code,
-  });
-  const html = buildReservationEmailHtml({
-    reservation,
-    event,
-    cancelledBy,
-    whatsappUrl,
-    cafeInfo,
-    bookingUrl,
-    contactUrl,
-    supportEmail,
-  });
-  const text = buildReservationEmailText({
-    reservation,
-    event,
-    cancelledBy,
-    whatsappUrl,
-    cafeInfo,
-    bookingUrl,
-    contactUrl,
-    supportEmail,
-  });
 
   if (env.NODE_ENV === 'test') {
     return true;
@@ -141,6 +157,33 @@ export const sendReservationEmail = async (
     );
     return true;
   }
+
+  const subject = getReservationEmailSubject({
+    event,
+    reservationCode: reservation?.reservation_code,
+  });
+  const logoSrc = await resolveEmailLogoUrl(logoUrl);
+  const html = buildReservationEmailHtml({
+    reservation,
+    event,
+    cancelledBy,
+    whatsappUrl,
+    cafeInfo,
+    bookingUrl,
+    contactUrl,
+    supportEmail,
+    logoSrc,
+  });
+  const text = buildReservationEmailText({
+    reservation,
+    event,
+    cancelledBy,
+    whatsappUrl,
+    cafeInfo,
+    bookingUrl,
+    contactUrl,
+    supportEmail,
+  });
 
   try {
     await mailTransporter.sendMail({
