@@ -23,6 +23,21 @@ response:
               "status": "connected",
               "wa_ready": true,
               "wa_state": "ready"
+            },
+            "ai_recommendation": {
+              "status": "connected",
+              "http_status": 200,
+              "latency_ms": 145
+            },
+            "ai_chatbot": {
+              "status": "connected",
+              "http_status": 200,
+              "latency_ms": 112
+            },
+            "ai_sentiment": {
+              "status": "connected",
+              "http_status": 200,
+              "latency_ms": 130
             }
           }
         }

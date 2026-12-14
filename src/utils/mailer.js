@@ -1,23 +1,15 @@
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 import { logger } from './logger.js';
 import {
   buildOtpEmailHtml,
   buildOtpEmailText,
-  LOGO_CID,
 } from '../templates/otpEmail.template.js';
 import {
   buildReservationEmailHtml,
   buildReservationEmailText,
   getReservationEmailSubject,
 } from '../templates/reservationEmail.template.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const WHITE_LOGO_PATH = path.resolve(__dirname, '../assets/logo-white.png');
 
 let transporter = null;
 
@@ -72,23 +64,12 @@ export const sendOtpEmail = async ({ to, fullName, otp, purpose, expiresMinutes 
     return true;
   }
 
-  const attachments = fs.existsSync(WHITE_LOGO_PATH)
-    ? [
-        {
-          filename: 'logo-white.png',
-          path: WHITE_LOGO_PATH,
-          cid: LOGO_CID,
-        },
-      ]
-    : [];
-
   await mailTransporter.sendMail({
     from: env.SMTP.FROM,
     to,
     subject,
     text,
     html,
-    attachments,
   });
 
   logger.info(`OTP email (${purpose}) sent to ${to}`);
@@ -161,16 +142,6 @@ export const sendReservationEmail = async (
     return true;
   }
 
-  const attachments = fs.existsSync(WHITE_LOGO_PATH)
-    ? [
-        {
-          filename: 'logo-white.png',
-          path: WHITE_LOGO_PATH,
-          cid: LOGO_CID,
-        },
-      ]
-    : [];
-
   try {
     await mailTransporter.sendMail({
       from: env.SMTP.FROM,
@@ -178,7 +149,6 @@ export const sendReservationEmail = async (
       subject,
       text,
       html,
-      attachments,
     });
     logger.info(`Reservation email (${event}) sent to ${to} (${reservation?.reservation_code})`);
     return true;
