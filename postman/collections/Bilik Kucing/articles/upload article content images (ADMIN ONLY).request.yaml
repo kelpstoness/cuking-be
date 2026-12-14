@@ -10,9 +10,12 @@ method: POST
 body:
   type: formdata
   content:
-    - key: image
-      type: file
-      src: ""
+    - type: file
+      key: image
+      src:
+        - ""
+        - /C:/Users/Danendra/Pictures/angie-how-well-we-know-each-other.png
+      disabled: false
 auth:
   type: bearer
   credentials:

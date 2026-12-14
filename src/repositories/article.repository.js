@@ -18,6 +18,9 @@ export class ArticleRepository {
       'status',
       'meta_title',
       'meta_description',
+      'focus_keyword',
+      'tags',
+      'is_noindex',
       'published_at',
       'created_at',
       'updated_at',
@@ -27,7 +30,7 @@ export class ArticleRepository {
   /**
    * Find all articles with pagination and optional filters
    */
-  static async findAll({ limit = 10, offset = 0, category, status, search } = {}) {
+  static async findAll({ limit = 10, offset = 0, category, status, search, tag } = {}) {
     const applyFilters = (query) => {
       if (category && category.trim()) {
         query.whereILike('category', category.trim());
@@ -35,11 +38,18 @@ export class ArticleRepository {
       if (status && status.trim()) {
         query.where({ status: status.trim() });
       }
+      if (tag && tag.trim()) {
+        query.whereRaw(
+          'EXISTS (SELECT 1 FROM jsonb_array_elements_text(tags) AS t WHERE LOWER(t) = LOWER(?))',
+          [tag.trim()]
+        );
+      }
       if (search && search.trim()) {
         query.where((qb) => {
           qb.whereILike('title', `%${search.trim()}%`)
             .orWhereILike('excerpt', `%${search.trim()}%`)
-            .orWhereILike('content', `%${search.trim()}%`);
+            .orWhereILike('content', `%${search.trim()}%`)
+            .orWhereILike('focus_keyword', `%${search.trim()}%`);
         });
       }
     };

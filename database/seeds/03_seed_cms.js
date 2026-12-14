@@ -81,6 +81,9 @@ export const seed = async (knex) => {
       meta_title: 'Panduan Persiapan Rumah Sebelum Mengadopsi Kucing Pertama | Bilik Kucing',
       meta_description:
         'Tips lengkap menyiapkan rumah dan perlengkapan dasar sebelum mengadopsi kucing dari Bilik Kucing Cat Cafe.',
+      focus_keyword: 'persiapan adopsi kucing',
+      tags: JSON.stringify(['adopsi kucing', 'persiapan rumah', 'edukasi']),
+      is_noindex: false,
       published_at: knex.fn.now(),
     },
   ]);
