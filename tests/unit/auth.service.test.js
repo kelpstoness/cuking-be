@@ -148,7 +148,7 @@ describe('AuthService Unit Tests', () => {
         }),
       });
 
-      UserRepository.findByEmail.mockResolvedValueOnce(null);
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce(null);
       const newUser = {
         id: 'uuid-google-1',
         full_name: 'Google User',
@@ -171,7 +171,7 @@ describe('AuthService Unit Tests', () => {
       expect(typeof result.token).toBe('string');
     });
 
-    it('should log in existing user without creating a new record', async () => {
+    it('should log in existing Google-only user without creating a new record', async () => {
       vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
         getPayload: () => ({
           email: 'existing@gmail.com',
@@ -184,17 +184,154 @@ describe('AuthService Unit Tests', () => {
         id: 'uuid-existing',
         full_name: 'Existing User',
         email: 'existing@gmail.com',
+        password_hash: null,
         role: 'user',
         avatar_url: 'https://example.com/avatar.jpg',
         is_email_verified: true,
       };
-      UserRepository.findByEmail.mockResolvedValueOnce(existingUser);
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce(existingUser);
 
       const result = await AuthService.loginWithGoogle('valid_google_token');
 
       expect(UserRepository.create).not.toHaveBeenCalled();
       expect(result.is_new_user).toBe(false);
       expect(result.user.id).toBe('uuid-existing');
+      expect(result.user).not.toHaveProperty('password_hash');
+    });
+
+    it('should reject 409 when email already has a password account that is not yet linked to Google', async () => {
+      vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
+        getPayload: () => ({
+          sub: 'google-sub-unlinked',
+          email: 'manual@gmail.com',
+          name: 'Manual User',
+        }),
+      });
+
+      UserRepository.findByGoogleId.mockResolvedValueOnce(null);
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
+        id: 'uuid-manual-1',
+        email: 'manual@gmail.com',
+        password_hash: 'hashed-pw',
+        google_id: null,
+        is_google_linked: false,
+        is_email_verified: true,
+      });
+
+      await expect(AuthService.loginWithGoogle('valid_google_token')).rejects.toMatchObject({
+        statusCode: 409,
+      });
+      expect(UserRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('should log in existing user by google_id even when primary email differs from Gmail', async () => {
+      vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
+        getPayload: () => ({
+          sub: 'google-sub-999',
+          email: 'linked.gmail@gmail.com',
+          name: 'Linked User',
+          picture: 'https://example.com/avatar.jpg',
+        }),
+      });
+
+      UserRepository.findByGoogleId.mockResolvedValueOnce({
+        id: 'uuid-linked-1',
+        full_name: 'Linked User',
+        email: 'primary@bilikkucing.com',
+        google_id: 'google-sub-999',
+        google_email: 'linked.gmail@gmail.com',
+        role: 'user',
+        avatar_url: 'https://example.com/avatar.jpg',
+        is_email_verified: true,
+      });
+
+      const result = await AuthService.loginWithGoogle('valid_google_token');
+
+      expect(UserRepository.findByEmail).not.toHaveBeenCalled();
+      expect(result.user.id).toBe('uuid-linked-1');
+      expect(result.user.email).toBe('primary@bilikkucing.com');
+      expect(result.user).not.toHaveProperty('google_id');
+    });
+  });
+
+  describe('setPassword & linkGoogleAccount', () => {
+    it('setPassword should allow Google-only account (password_hash === null) to set initial password', async () => {
+      UserRepository.findByIdWithPassword.mockResolvedValueOnce({
+        id: 'uuid-g-1',
+        password_hash: null,
+        is_email_verified: true,
+      });
+      UserRepository.updatePassword.mockResolvedValueOnce(1);
+
+      const ok = await AuthService.setPassword('uuid-g-1', 'newLocalPass123');
+      expect(ok).toBe(true);
+      expect(UserRepository.updatePassword).toHaveBeenCalledWith('uuid-g-1', expect.any(String));
+    });
+
+    it('setPassword should throw 400 when account already has a password', async () => {
+      UserRepository.findByIdWithPassword.mockResolvedValueOnce({
+        id: 'uuid-g-2',
+        password_hash: 'existing-hash',
+        is_email_verified: true,
+      });
+
+      await expect(AuthService.setPassword('uuid-g-2', 'newLocalPass123')).rejects.toMatchObject({
+        statusCode: 400,
+      });
+    });
+
+    it('linkGoogleAccount should link Google account with differing email and reject 409 on conflict', async () => {
+      vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
+        getPayload: () => ({
+          sub: 'google-sub-123',
+          email: 'user.gmail@gmail.com',
+          email_verified: true,
+          picture: 'https://example.com/g.jpg',
+        }),
+      });
+      UserRepository.findByIdWithPassword.mockResolvedValueOnce({
+        id: 'uuid-u-1',
+        email: 'user@example.com',
+        avatar_url: null,
+        google_id: null,
+        is_google_linked: false,
+      });
+      UserRepository.findByGoogleId.mockResolvedValueOnce(null);
+      UserRepository.findByEmail.mockResolvedValueOnce(null);
+      UserRepository.update.mockResolvedValueOnce({
+        id: 'uuid-u-1',
+        email: 'user@example.com',
+        google_email: 'user.gmail@gmail.com',
+        is_google_linked: true,
+        has_password: true,
+      });
+
+      const linked = await AuthService.linkGoogleAccount('uuid-u-1', 'valid_token');
+      expect(UserRepository.update).toHaveBeenCalledWith('uuid-u-1', {
+        google_id: 'google-sub-123',
+        google_email: 'user.gmail@gmail.com',
+        avatar_url: 'https://example.com/g.jpg',
+      });
+      expect(linked.is_google_linked).toBe(true);
+
+      // Conflict when Google account is already owned by another user
+      vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
+        getPayload: () => ({
+          sub: 'google-sub-taken',
+          email: 'taken@gmail.com',
+          email_verified: true,
+        }),
+      });
+      UserRepository.findByIdWithPassword.mockResolvedValueOnce({
+        id: 'uuid-u-2',
+        google_id: null,
+        is_google_linked: false,
+      });
+      UserRepository.findByGoogleId.mockResolvedValueOnce({ id: 'uuid-other' });
+
+      await expect(AuthService.linkGoogleAccount('uuid-u-2', 'valid_token')).rejects.toMatchObject({
+        statusCode: 409,
+      });
     });
   });
 

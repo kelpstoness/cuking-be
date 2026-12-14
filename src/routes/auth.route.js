@@ -8,6 +8,7 @@ import {
   loginSchema,
   googleAuthSchema,
   changePasswordSchema,
+  setPasswordSchema,
   verifyEmailSchema,
   emailOnlySchema,
   resetPasswordSchema,
@@ -49,6 +50,19 @@ router.put(
   authenticate,
   validate(changePasswordSchema, 'body'),
   AuthController.changePassword
+);
+router.post(
+  '/set-password',
+  authenticate,
+  validate(setPasswordSchema, 'body'),
+  AuthController.setPassword
+);
+router.post(
+  '/google/link',
+  authenticate,
+  authLimiter,
+  validate(googleAuthSchema, 'body'),
+  AuthController.linkGoogle
 );
 router.post('/logout', authenticate, AuthController.logout);
 

@@ -17,6 +17,7 @@ response:
           "id": "444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
           "cafe_name": "Bilik Kucing — Cat Cafe & Eatery",
           "tagline": "Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu",
+          "logo_url": "https://bilikkucing.com/brand/logo-header-240.webp",
           "hero_image_urls": [
             "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp"
           ],

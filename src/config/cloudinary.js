@@ -19,7 +19,10 @@ cloudinary.config({
  * @param {Array<object>} [options.transformation] - Optional Cloudinary transformations
  * @returns {Promise<{ url: string, public_id: string }>}
  */
-export const uploadImageBuffer = (buffer, { folder = 'cat-cafe/uploads', transformation } = {}) => {
+export const uploadImageBuffer = (
+  buffer,
+  { folder = 'cat-cafe/uploads', transformation, format = 'webp' } = {}
+) => {
   if (!env.CLOUDINARY.CLOUD_NAME || !env.CLOUDINARY.API_KEY || !env.CLOUDINARY.API_SECRET) {
     throw new AppError(
       'Cloudinary credentials are not configured on the server',
@@ -31,7 +34,7 @@ export const uploadImageBuffer = (buffer, { folder = 'cat-cafe/uploads', transfo
     const uploadOptions = {
       folder,
       resource_type: 'image',
-      format: 'webp',
+      format,
       ...(transformation ? { transformation } : {}),
     };
 

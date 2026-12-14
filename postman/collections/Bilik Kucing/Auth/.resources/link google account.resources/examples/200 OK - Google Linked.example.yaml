@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/auth/google/link"
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "id_token": "<GOOGLE_ID_TOKEN_DARI_FE>"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Google account linked successfully",
+        "data": {
+          "id": "c76a911a-e8d1-4235-90d2-bfbd718d7f35",
+          "full_name": "John Doe",
+          "email": "john.doe@example.com",
+          "google_email": "john.doe@gmail.com",
+          "role": "user",
+          "is_email_verified": true,
+          "has_password": true,
+          "is_google_linked": true
+        }
+      }
+order: 1000

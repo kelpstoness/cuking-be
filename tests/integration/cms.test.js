@@ -285,6 +285,68 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
 
       expect(res.status).toBe(403);
     });
+
+    it('PUT /api/v1/site-settings/logo should return 400 when missing file and 200 when uploading logo', async () => {
+      mockAdminAuth();
+      const missingRes = await request(app)
+        .put('/api/v1/site-settings/logo')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(missingRes.status).toBe(400);
+
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        logo_url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/old-logo.png',
+        hero_image_urls: [],
+      });
+      SiteSettingRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        logo_url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/test.webp',
+      });
+
+      const okRes = await request(app)
+        .put('/api/v1/site-settings/logo')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('logo', Buffer.from('fake-logo-png'), {
+          filename: 'logo.png',
+          contentType: 'image/png',
+        });
+
+      expect(okRes.status).toBe(200);
+      expect(okRes.body.data.logo_url).toContain('https://res.cloudinary.com/');
+    });
+
+    it('PUT /api/v1/site-settings should accept logo file upload alongside settings text fields', async () => {
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        logo_url: null,
+        hero_image_urls: [],
+      });
+      SiteSettingRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        cafe_name: 'Bilik Kucing Baru',
+        logo_url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/test.webp',
+      });
+
+      const res = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('cafe_name', 'Bilik Kucing Baru')
+        .attach('logo', Buffer.from('fake-logo-png'), {
+          filename: 'logo.png',
+          contentType: 'image/png',
+        });
+
+      expect(res.status).toBe(200);
+      expect(SiteSettingRepository.update).toHaveBeenCalledWith(
+        sampleId,
+        expect.objectContaining({
+          cafe_name: 'Bilik Kucing Baru',
+          logo_url: expect.stringMatching(/^https:\/\/res\.cloudinary\.com\//),
+        })
+      );
+    });
   });
 
   describe('Bulk Import Excel/CSV (/menus/import, /promos/import)', () => {

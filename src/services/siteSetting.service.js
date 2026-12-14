@@ -9,6 +9,7 @@ const CACHE_TTL = 300; // 5 minutes
 const DEFAULT_SETTINGS = {
   cafe_name: 'Bilik Kucing — Cat Cafe & Eatery',
   tagline: 'Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu',
+  logo_url: 'https://bilikkucing.com/brand/logo-header-240.webp',
   hero_image_urls: JSON.stringify([]),
   address: 'Depok, Jawa Barat, Indonesia',
   google_maps_url: 'https://maps.google.com',
@@ -29,6 +30,13 @@ const normalizeBuffers = (fileOrBuffers) => {
   if (Array.isArray(fileOrBuffers)) return fileOrBuffers.filter((b) => Buffer.isBuffer(b));
   return [];
 };
+
+const uploadSiteLogo = (logoBuffer) =>
+  uploadImageBuffer(logoBuffer, {
+    folder: 'cat-cafe/site-settings',
+    format: 'png',
+    transformation: [{ width: 600, height: 600, crop: 'limit' }, { quality: 'auto' }],
+  });
 
 export class SiteSettingService {
   /**
@@ -66,7 +74,7 @@ export class SiteSettingService {
   /**
    * Update singleton site settings
    */
-  static async updateSettings(updateData, fileOrBuffers, adminId = null) {
+  static async updateSettings(updateData, fileOrBuffers, adminId = null, logoBuffer = null) {
     let existing = await SiteSettingRepository.getFirst();
     if (!existing) {
       existing = await SiteSettingRepository.create(DEFAULT_SETTINGS);
@@ -80,7 +88,10 @@ export class SiteSettingService {
     if (payload.adoption_whatsapp_number === '') {
       payload.adoption_whatsapp_number = null;
     }
-    let oldImagesToDelete = [];
+    if (payload.logo_url === '') {
+      payload.logo_url = null;
+    }
+    const oldImagesToDelete = [];
 
     if (buffers.length > 0) {
       const uploaded = await Promise.all(
@@ -92,9 +103,19 @@ export class SiteSettingService {
         )
       );
       payload.hero_image_urls = JSON.stringify(uploaded.map((u) => u.url));
-      oldImagesToDelete = Array.isArray(existing.hero_image_urls) ? existing.hero_image_urls : [];
+      if (Array.isArray(existing.hero_image_urls)) {
+        oldImagesToDelete.push(...existing.hero_image_urls);
+      }
     } else if (Array.isArray(updateData.hero_image_urls)) {
       payload.hero_image_urls = JSON.stringify(updateData.hero_image_urls);
+    }
+
+    if (Buffer.isBuffer(logoBuffer)) {
+      const uploadedLogo = await uploadSiteLogo(logoBuffer);
+      payload.logo_url = uploadedLogo.url;
+      if (existing.logo_url) {
+        oldImagesToDelete.push(existing.logo_url);
+      }
     }
 
     const updated = await SiteSettingRepository.update(existing.id, payload);
@@ -137,6 +158,30 @@ export class SiteSettingService {
 
     for (const oldUrl of oldImages) {
       await deleteImageByUrl(oldUrl);
+    }
+
+    await this.invalidateCache();
+
+    return updated;
+  }
+
+  /**
+   * Upload and replace only site_settings.logo_url via Cloudinary
+   */
+  static async updateLogo(logoBuffer, adminId = null) {
+    let existing = await SiteSettingRepository.getFirst();
+    if (!existing) {
+      existing = await SiteSettingRepository.create(DEFAULT_SETTINGS);
+    }
+
+    const uploadedLogo = await uploadSiteLogo(logoBuffer);
+    const updated = await SiteSettingRepository.update(existing.id, {
+      logo_url: uploadedLogo.url,
+      updated_by: adminId || existing.updated_by,
+    });
+
+    if (existing.logo_url) {
+      await deleteImageByUrl(existing.logo_url);
     }
 
     await this.invalidateCache();

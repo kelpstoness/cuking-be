@@ -24,6 +24,13 @@ export const updateSiteSettingsSchema = z.object({
     .max(100, 'Cafe name must be at most 100 characters')
     .optional(),
   tagline: z.string().trim().optional().nullable(),
+  logo_url: z
+    .string()
+    .trim()
+    .url('Logo URL must be a valid URL')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
   hero_image_urls: urlArrayField.optional(),
   address: z.string().trim().min(5, 'Address must be at least 5 characters').optional(),
   google_maps_url: z

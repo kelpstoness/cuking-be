@@ -10,6 +10,7 @@ export class SiteSettingRepository {
       'id',
       'cafe_name',
       'tagline',
+      'logo_url',
       'hero_image_urls',
       'address',
       'google_maps_url',

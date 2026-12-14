@@ -190,6 +190,34 @@ export class AuthController {
   }
 
   /**
+   * POST /api/v1/auth/set-password
+   */
+  static async setPassword(req, res, next) {
+    try {
+      const { new_password } = req.body;
+      await AuthService.setPassword(req.user.id, new_password);
+
+      return ApiResponse.success(res, 'Password set successfully', null, HttpStatus.OK);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/v1/auth/google/link
+   */
+  static async linkGoogle(req, res, next) {
+    try {
+      const { id_token } = req.body;
+      const user = await AuthService.linkGoogleAccount(req.user.id, id_token);
+
+      return ApiResponse.success(res, 'Google account linked successfully', user, HttpStatus.OK);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * POST /api/v1/auth/logout
    */
   static async logout(req, res, next) {

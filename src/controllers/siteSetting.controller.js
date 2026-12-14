@@ -27,7 +27,13 @@ export class SiteSettingController {
   static async update(req, res, next) {
     try {
       const buffers = req.imageBuffers?.length ? req.imageBuffers : req.file?.buffer;
-      const updated = await SiteSettingService.updateSettings(req.body, buffers, req.user?.id);
+      const logoBuffer = req.singleImageBuffers?.logo || null;
+      const updated = await SiteSettingService.updateSettings(
+        req.body,
+        buffers,
+        req.user?.id,
+        logoBuffer
+      );
       return ApiResponse.success(
         res,
         'Site settings updated successfully',
@@ -64,6 +70,22 @@ export class SiteSettingController {
         updated,
         HttpStatus.OK
       );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * PUT /api/v1/site-settings/logo (Admin only)
+   */
+  static async updateLogo(req, res, next) {
+    try {
+      if (!req.file?.buffer) {
+        throw new AppError('Logo image file is required (field name: logo)', HttpStatus.BAD_REQUEST);
+      }
+
+      const updated = await SiteSettingService.updateLogo(req.file.buffer, req.user?.id);
+      return ApiResponse.success(res, 'Logo updated successfully', updated, HttpStatus.OK);
     } catch (error) {
       next(error);
     }
