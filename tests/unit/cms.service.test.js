@@ -123,6 +123,65 @@ describe('CMS Services Unit Tests (Menus, Promos, Articles, SiteSettings)', () =
       expect(article.published_at).toBeTruthy();
       expect(article.image_urls).toEqual(['https://res.cloudinary.com/demo/art1.webp']);
     });
+
+    it('should allow slug changes on Draft articles but lock slug after publish', async () => {
+      ArticleRepository.findById.mockResolvedValueOnce({
+        id: 'art-draft-1',
+        title: 'Judul Awal Draft',
+        slug: 'judul-awal-draft',
+        status: 'Draft',
+        published_at: null,
+        image_urls: [],
+      });
+      ArticleRepository.findBySlug.mockResolvedValueOnce(null);
+      ArticleRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: 'art-draft-1',
+        ...payload,
+      }));
+
+      const updatedDraft = await ArticleService.updateArticle('art-draft-1', {
+        title: 'Judul Baru Draft',
+      });
+      expect(updatedDraft.slug).toBe('judul-baru-draft');
+
+      // Published article keeps slug when title changes or same slug is re-sent
+      ArticleRepository.findById.mockResolvedValueOnce({
+        id: 'art-pub-1',
+        title: 'Panduan Adopsi',
+        slug: 'panduan-adopsi',
+        status: 'Published',
+        published_at: '2026-12-01T10:00:00.000Z',
+        image_urls: [],
+      });
+      ArticleRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: 'art-pub-1',
+        slug: 'panduan-adopsi',
+        ...payload,
+      }));
+
+      const updatedPublished = await ArticleService.updateArticle('art-pub-1', {
+        title: 'Panduan Adopsi Edisi 2026',
+        slug: 'panduan-adopsi',
+      });
+      expect(ArticleRepository.update).toHaveBeenLastCalledWith('art-pub-1', {
+        title: 'Panduan Adopsi Edisi 2026',
+      });
+      expect(updatedPublished.slug).toBe('panduan-adopsi');
+
+      // Changing slug explicitly after publish returns 400
+      ArticleRepository.findById.mockResolvedValueOnce({
+        id: 'art-pub-1',
+        title: 'Panduan Adopsi',
+        slug: 'panduan-adopsi',
+        status: 'Published',
+        published_at: '2026-12-01T10:00:00.000Z',
+        image_urls: [],
+      });
+
+      await expect(
+        ArticleService.updateArticle('art-pub-1', { slug: 'slug-baru-lain' })
+      ).rejects.toMatchObject({ statusCode: 400 });
+    });
   });
 
   describe('SiteSettingService', () => {

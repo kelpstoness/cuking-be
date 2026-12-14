@@ -249,6 +249,40 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(adminRes.status).toBe(200);
       expect(adminRes.body.data.status).toBe('Draft');
     });
+
+    it('POST /api/v1/articles/content-images should enforce Admin RBAC (403), validate file presence (400), and return uploaded URLs (201)', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+      const forbiddenRes = await request(app)
+        .post('/api/v1/articles/content-images')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(forbiddenRes.status).toBe(403);
+
+      mockAdminAuth();
+      const missingRes = await request(app)
+        .post('/api/v1/articles/content-images')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(missingRes.status).toBe(400);
+
+      mockAdminAuth();
+      const okRes = await request(app)
+        .post('/api/v1/articles/content-images')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('image', Buffer.from('fake-inline-article-img'), {
+          filename: 'inline.png',
+          contentType: 'image/png',
+        });
+
+      expect(okRes.status).toBe(201);
+      expect(okRes.body.data.url).toBe(
+        'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/cms/photo.webp'
+      );
+      expect(okRes.body.data.public_id).toBe('cat-cafe/cms/photo');
+      expect(okRes.body.data.images).toHaveLength(1);
+    });
   });
 
   describe('Site Settings (/api/v1/site-settings)', () => {

@@ -9765,6 +9765,47 @@
           ]
         },
         {
+          "name": "update article content images (ADMIN ONLY)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/articles/content-images",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "content-images"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "# Upload Gambar Konten Artikel (`POST /api/v1/articles/content-images`)\n\nMengunggah 1 sampai 5 gambar inline untuk disisipkan ke dalam isi/konten artikel (`articles.content` HTML/Markdown) ke Cloudinary (`cat-cafe/articles/content`), menerima field file `image`, `images`, atau `file` (maks 3 MB per file).\n\n- **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)"
+          },
+          "response": []
+        },
+        {
           "name": "update article (ADMIN ONLY)",
           "request": {
             "method": "PUT",
@@ -9820,7 +9861,7 @@
                 }
               ]
             },
-            "description": "# Update Artikel (`PUT /api/v1/articles/:id`)\n\nMemperbarui artikel dan (opsional) mengganti gambar artikel.\n\n- **Akses**: **Admin Only**"
+            "description": "# Update Artikel (`PUT /api/v1/articles/:id`)\n\nMemperbarui artikel dan (opsional) mengganti gambar artikel.\n- **Kunci Slug SEO**: Selama artikel masih `Draft` (`published_at = null`), `slug` dapat berubah saat `title`/`slug` diedit. Setelah artikel pernah berstatus `Published` (termasuk jika dikembalikan ke `Draft`), `slug` terkunci agar URL SEO tidak patah (`400 Bad Request` jika mengirim `slug` baru yang berbeda).\n\n- **Akses**: **Admin Only**"
           },
           "response": [
             {
@@ -10285,13 +10326,15 @@
                 {
                   "key": "whatsapp_number",
                   "type": "text",
-                  "value": "6285163729497"
+                  "value": "6285163729497",
+                  "disabled": true
                 },
                 {
                   "key": "adoption_whatsapp_number",
                   "type": "text",
                   "value": "6285888768152",
-                  "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
+                  "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)",
+                  "disabled": true
                 },
                 {
                   "key": "email_contact",
@@ -10322,9 +10365,11 @@
                 {
                   "key": "logo",
                   "type": "file",
-                  "src": "",
-                  "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
-                  "disabled": true
+                  "src": [
+                    "",
+                    "/F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png"
+                  ],
+                  "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
                 }
               ]
             },
@@ -10390,13 +10435,15 @@
                     {
                       "key": "whatsapp_number",
                       "type": "text",
-                      "value": "6285163729497"
+                      "value": "6285163729497",
+                      "disabled": true
                     },
                     {
                       "key": "adoption_whatsapp_number",
                       "type": "text",
                       "value": "6285888768152",
-                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
+                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)",
+                      "disabled": true
                     },
                     {
                       "key": "email_contact",
@@ -10427,9 +10474,11 @@
                     {
                       "key": "logo",
                       "type": "file",
-                      "src": "",
-                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
-                      "disabled": true
+                      "src": [
+                        "",
+                        "/F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png"
+                      ],
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
                     }
                   ]
                 }
@@ -10505,13 +10554,15 @@
                     {
                       "key": "whatsapp_number",
                       "type": "text",
-                      "value": "6285163729497"
+                      "value": "6285163729497",
+                      "disabled": true
                     },
                     {
                       "key": "adoption_whatsapp_number",
                       "type": "text",
                       "value": "6285888768152",
-                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
+                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)",
+                      "disabled": true
                     },
                     {
                       "key": "email_contact",
@@ -10542,9 +10593,11 @@
                     {
                       "key": "logo",
                       "type": "file",
-                      "src": "",
-                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
-                      "disabled": true
+                      "src": [
+                        "",
+                        "/F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png"
+                      ],
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
                     }
                   ]
                 }
@@ -10620,13 +10673,15 @@
                     {
                       "key": "whatsapp_number",
                       "type": "text",
-                      "value": "6285163729497"
+                      "value": "6285163729497",
+                      "disabled": true
                     },
                     {
                       "key": "adoption_whatsapp_number",
                       "type": "text",
                       "value": "6285888768152",
-                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
+                      "description": "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)",
+                      "disabled": true
                     },
                     {
                       "key": "email_contact",
@@ -10657,9 +10712,11 @@
                     {
                       "key": "logo",
                       "type": "file",
-                      "src": "",
-                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
-                      "disabled": true
+                      "src": [
+                        "",
+                        "/F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png"
+                      ],
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
                     }
                   ]
                 }
@@ -10906,7 +10963,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"danendrapr55@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+              "raw": "{\n  \"customer_name\": \"Danen\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"pr.endra48@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10934,7 +10991,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"danendrapr55@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Danen\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"pr.endra48@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -10972,7 +11029,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customer_name\": \"Nadia Putri\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"danendrapr55@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
+                  "raw": "{\n  \"customer_name\": \"Danen\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"customer_email\": \"pr.endra48@gmail.com\",\n  \"reservation_date\": \"2026-12-10\", // Format: YYYY-MM-DD\n  \"reservation_time\": \"15:00\", // Format 24 jam HH:mm (<input type=\"time\">)\n  \"guest_count\": 3, // Rentang: 1 - 30\n  \"table_area\": \"Catroom Area\", // Pilihan: Indoor | Outdoor | Catroom Area\n  \"special_requests\": \"Mohon dekat area kucing yang tenang\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"

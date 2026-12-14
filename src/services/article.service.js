@@ -158,7 +158,16 @@ export class ArticleService {
     const payload = { ...updateData };
     let oldImagesToDelete = [];
 
-    if (updateData.slug || updateData.title) {
+    const isSlugLocked = existing.status === 'Published' || Boolean(existing.published_at);
+    if (isSlugLocked) {
+      if (updateData.slug && generateSlug(updateData.slug) !== existing.slug) {
+        throw new AppError(
+          'Article slug cannot be changed after the article has been published to preserve SEO links',
+          HttpStatus.BAD_REQUEST
+        );
+      }
+      delete payload.slug;
+    } else if (updateData.slug || updateData.title) {
       const sourceForSlug = updateData.slug || updateData.title;
       if (updateData.slug || generateSlug(updateData.title) !== existing.slug) {
         payload.slug = await this.ensureUniqueSlug(sourceForSlug, id);
@@ -228,6 +237,27 @@ export class ArticleService {
     await this.invalidateCache(id, existing.slug);
 
     return updated;
+  }
+
+  /**
+   * Upload inline content images for article body (HTML/Markdown) to Cloudinary
+   */
+  static async uploadContentImages(fileOrBuffers) {
+    const buffers = normalizeBuffers(fileOrBuffers);
+    if (buffers.length === 0) {
+      throw new AppError('Article content image file is required', HttpStatus.BAD_REQUEST);
+    }
+
+    const uploaded = await Promise.all(
+      buffers.map((buf) =>
+        uploadImageBuffer(buf, {
+          folder: 'cat-cafe/articles/content',
+          transformation: [{ width: 1200, height: 1200, crop: 'limit' }, { quality: 'auto' }],
+        })
+      )
+    );
+
+    return uploaded.map(({ url, public_id }) => ({ url, public_id }));
   }
 
   /**

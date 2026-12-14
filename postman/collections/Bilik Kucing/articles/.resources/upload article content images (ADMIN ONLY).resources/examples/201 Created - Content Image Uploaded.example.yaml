@@ -1,0 +1,27 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/articles/content-images"
+  method: POST
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Article content images uploaded successfully",
+        "data": {
+          "url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/articles/content/cat-photo.webp",
+          "public_id": "cat-cafe/articles/content/cat-photo",
+          "images": [
+            {
+              "url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/articles/content/cat-photo.webp",
+              "public_id": "cat-cafe/articles/content/cat-photo"
+            }
+          ]
+        }
+      }
+order: 1000
