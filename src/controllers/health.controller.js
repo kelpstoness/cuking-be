@@ -1,15 +1,17 @@
 import { checkDbConnection } from '../config/database.js';
 import { checkRedisConnection } from '../config/redis.js';
 import { checkWaWebhookHealth } from '../utils/waWebhook.js';
+import { checkAiServicesHealth } from '../utils/aiHealth.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 
 export class HealthController {
   static async check(req, res) {
-    const [dbHealthy, redisHealthy, waWebhookHealth] = await Promise.all([
+    const [dbHealthy, redisHealthy, waWebhookHealth, aiServicesHealth] = await Promise.all([
       checkDbConnection(),
       checkRedisConnection(),
       checkWaWebhookHealth(),
+      checkAiServicesHealth(),
     ]);
 
     const isHealthy = dbHealthy && redisHealthy;
@@ -25,6 +27,7 @@ export class HealthController {
           database: dbHealthy ? 'connected' : 'disconnected',
           redis: redisHealthy ? 'connected' : 'disconnected',
           whatsapp_webhook: waWebhookHealth,
+          ...aiServicesHealth,
         },
       },
       statusCode

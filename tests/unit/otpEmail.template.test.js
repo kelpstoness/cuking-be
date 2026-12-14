@@ -25,7 +25,8 @@ describe('OTP Email Template (Hardening, Copy & Plain-Text)', () => {
     expect(html).toContain('aria-label="4 8 2 9 1 0"');
     expect(html).toContain('>482910</span>');
     expect(html).toContain('Kode OTP verifikasi Bilik Kucing Anda: 482910');
-    expect(html).toContain('cid:bilik-kucing-logo');
+    expect(html).toContain('https://bilikkucing.com/brand/logo-header-240.webp');
+    expect(html).not.toContain('cid:');
     expect(html).toContain('border-bottom:5px solid #FFB5A9;');
   });
 

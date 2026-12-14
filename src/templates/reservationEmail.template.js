@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { LOGO_CID, escapeHtml } from './otpEmail.template.js';
+import { EMAIL_LOGO_URL, escapeHtml } from './otpEmail.template.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -476,7 +476,7 @@ export const buildReservationEmailHtml = ({
   bookingUrl,
   contactUrl,
   supportEmail,
-  logoSrc = `cid:${LOGO_CID}`,
+  logoSrc = EMAIL_LOGO_URL,
 }) => {
   const cfg = EVENT_CONFIG[event] || EVENT_CONFIG.created;
   const copy = resolveCopyVariant({ cfg, event, cancelledBy });

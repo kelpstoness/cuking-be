@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import { env } from '../../src/config/env.js';
 
@@ -25,9 +25,25 @@ import app, { parseCorsOrigin } from '../../src/app.js';
 
 describe('HTTP Endpoints Integration Tests', () => {
   const originalWaUrl = env.WA_WEBHOOK.URL;
+  const originalRecUrl = env.AI_MODEL.RECOMMENDATION_URL;
+  const originalCatWebhookUrl = env.AI_MODEL.CAT_WEBHOOK_URL;
+  const originalRagUrl = env.RAG.WEBHOOK_URL;
+  const originalSentimentUrl = env.SENTIMENT.BASE_URL;
+
+  beforeEach(() => {
+    env.WA_WEBHOOK.URL = '';
+    env.AI_MODEL.RECOMMENDATION_URL = '';
+    env.AI_MODEL.CAT_WEBHOOK_URL = '';
+    env.RAG.WEBHOOK_URL = '';
+    env.SENTIMENT.BASE_URL = '';
+  });
 
   afterEach(() => {
     env.WA_WEBHOOK.URL = originalWaUrl;
+    env.AI_MODEL.RECOMMENDATION_URL = originalRecUrl;
+    env.AI_MODEL.CAT_WEBHOOK_URL = originalCatWebhookUrl;
+    env.RAG.WEBHOOK_URL = originalRagUrl;
+    env.SENTIMENT.BASE_URL = originalSentimentUrl;
     vi.restoreAllMocks();
   });
 
@@ -39,7 +55,7 @@ describe('HTTP Endpoints Integration Tests', () => {
     expect(res.body).toHaveProperty('version', '1.0.0');
   });
 
-  it('GET /api/v1/health should return operational status with unconfigured whatsapp_webhook by default', async () => {
+  it('GET /api/v1/health should return operational status with unconfigured whatsapp_webhook and AI services by default', async () => {
     const res = await request(app).get('/api/v1/health');
 
     expect(res.status).toBe(200);
@@ -50,6 +66,61 @@ describe('HTTP Endpoints Integration Tests', () => {
       status: 'unconfigured',
       wa_ready: false,
       wa_state: null,
+    });
+    expect(res.body.data.services.ai_recommendation).toEqual({
+      status: 'unconfigured',
+      http_status: null,
+      latency_ms: null,
+    });
+    expect(res.body.data.services.ai_chatbot).toEqual({
+      status: 'unconfigured',
+      http_status: null,
+      latency_ms: null,
+    });
+    expect(res.body.data.services.ai_sentiment).toEqual({
+      status: 'unconfigured',
+      http_status: null,
+      latency_ms: null,
+    });
+  });
+
+  it('GET /api/v1/health should report AI services connected (with / fallback), degraded, and disconnected while keeping HTTP 200', async () => {
+    env.AI_MODEL.RECOMMENDATION_URL = 'https://rec.bilikkucing.test/recommendations';
+    env.RAG.WEBHOOK_URL = 'https://chat.bilikkucing.test/events';
+    env.SENTIMENT.BASE_URL = 'https://sentiment.bilikkucing.test';
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (targetUrl) => {
+      if (targetUrl === 'https://rec.bilikkucing.test/health') {
+        return { ok: false, status: 404 };
+      }
+      if (targetUrl === 'https://rec.bilikkucing.test/') {
+        return { ok: true, status: 200 };
+      }
+      if (targetUrl === 'https://chat.bilikkucing.test/health') {
+        return { ok: false, status: 503 };
+      }
+      if (targetUrl === 'https://sentiment.bilikkucing.test/health') {
+        throw new Error('ECONNREFUSED');
+      }
+      return { ok: false, status: 500 };
+    });
+
+    const res = await request(app).get('/api/v1/health');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.services.ai_recommendation).toMatchObject({
+      status: 'connected',
+      http_status: 200,
+    });
+    expect(typeof res.body.data.services.ai_recommendation.latency_ms).toBe('number');
+    expect(res.body.data.services.ai_chatbot).toMatchObject({
+      status: 'degraded',
+      http_status: 503,
+    });
+    expect(res.body.data.services.ai_sentiment).toEqual({
+      status: 'disconnected',
+      http_status: null,
+      latency_ms: null,
     });
   });
 

@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const TEMPLATE_PATH = path.resolve(__dirname, 'otp-email.html');
 
-export const LOGO_CID = 'bilik-kucing-logo';
+export const EMAIL_LOGO_URL = 'https://bilikkucing.com/brand/logo-header-240.webp';
 
 const ACCENT_COLORS = {
   verify_email: '#FFB5A9',   // Peach Pink — warm welcome
@@ -108,7 +108,7 @@ export const buildOtpEmailHtml = ({
   expiresMinutes = 10,
   contactUrl,
   supportEmail,
-  logoSrc = `cid:${LOGO_CID}`,
+  logoSrc = EMAIL_LOGO_URL,
 }) => {
   const copy = getEmailCopy({ purpose, otp, expiresMinutes, contactUrl, supportEmail });
   const safeName = escapeHtml(normalizeName(fullName));

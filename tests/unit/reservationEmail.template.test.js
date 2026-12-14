@@ -58,6 +58,8 @@ describe('Reservation Email Template (Round 2 Critique Fixes & Hardening)', () =
     expect(html).toContain('jam operasional&nbsp;kafe.');
     expect(html).toContain('Konfirmasi Cepat via WhatsApp');
     expect(html).toContain('mailto:halo@bilikkucing.com');
+    expect(html).toContain('https://bilikkucing.com/brand/logo-header-240.webp');
+    expect(html).not.toContain('cid:');
   });
 
   it('renders confirmed pass with Maps CTA, Google Calendar link, shortened WA link, and location block', () => {

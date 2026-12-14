@@ -3095,7 +3095,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"success\": true,\n  \"message\": \"All services operational\",\n  \"data\": {\n    \"uptime\": 124.512,\n    \"timestamp\": \"2026-12-14T03:10:00.000Z\",\n    \"services\": {\n      \"database\": \"connected\",\n      \"redis\": \"connected\",\n      \"whatsapp_webhook\": {\n        \"status\": \"connected\",\n        \"wa_ready\": true,\n        \"wa_state\": \"ready\"\n      }\n    }\n  }\n}"
+          "body": "{\n  \"success\": true,\n  \"message\": \"All services operational\",\n  \"data\": {\n    \"uptime\": 124.512,\n    \"timestamp\": \"2026-12-14T03:10:00.000Z\",\n    \"services\": {\n      \"database\": \"connected\",\n      \"redis\": \"connected\",\n      \"whatsapp_webhook\": {\n        \"status\": \"connected\",\n        \"wa_ready\": true,\n        \"wa_state\": \"ready\"\n      },\n      \"ai_recommendation\": {\n        \"status\": \"connected\",\n        \"http_status\": 200,\n        \"latency_ms\": 145\n      },\n      \"ai_chatbot\": {\n        \"status\": \"connected\",\n        \"http_status\": 200,\n        \"latency_ms\": 112\n      },\n      \"ai_sentiment\": {\n        \"status\": \"connected\",\n        \"http_status\": 200,\n        \"latency_ms\": 130\n      }\n    }\n  }\n}"
         },
         {
           "name": "503 Service Unavailable - DB or Redis Down",
