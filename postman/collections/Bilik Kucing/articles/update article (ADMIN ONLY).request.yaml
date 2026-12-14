@@ -3,6 +3,7 @@ description: |-
   # Update Artikel (`PUT /api/v1/articles/:id`)
 
   Memperbarui artikel dan (opsional) mengganti gambar artikel.
+  - **Kunci Slug SEO**: Selama artikel masih `Draft` (`published_at = null`), `slug` dapat berubah saat `title`/`slug` diedit. Setelah artikel pernah berstatus `Published` (termasuk jika dikembalikan ke `Draft`), `slug` terkunci agar URL SEO tidak patah (`400 Bad Request` jika mengirim `slug` baru yang berbeda).
 
   - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/articles/{{ID_ARTICLE}}"

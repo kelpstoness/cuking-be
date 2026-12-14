@@ -23,6 +23,14 @@ router.get(
 
 // Admin-only routes
 router.post(
+  '/content-images',
+  authenticate,
+  authorize('admin'),
+  uploadImageList(['image', 'images', 'file'], { maxCount: 5, maxSizeMB: 3 }),
+  ArticleController.uploadContentImages
+);
+
+router.post(
   '/',
   authenticate,
   authorize('admin'),

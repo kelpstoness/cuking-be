@@ -1,0 +1,20 @@
+$kind: http-request
+description: |-
+  # Upload Gambar Konten Artikel (`POST /api/v1/articles/content-images`)
+
+  Mengunggah 1 sampai 5 gambar inline untuk disisipkan ke dalam isi/konten artikel (`articles.content` HTML/Markdown) ke Cloudinary (`cat-cafe/articles/content`), menerima field file `image`, `images`, atau `file` (maks 3 MB per file).
+
+  - **Akses**: **Admin Only** (`{{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/articles/content-images"
+method: POST
+body:
+  type: formdata
+  content:
+    - key: image
+      type: file
+      src: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 3500

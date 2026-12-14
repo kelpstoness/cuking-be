@@ -118,6 +118,40 @@ export class ArticleController {
   }
 
   /**
+   * POST /api/v1/articles/content-images (Admin only)
+   */
+  static async uploadContentImages(req, res, next) {
+    try {
+      const buffers = req.imageBuffers?.length
+        ? req.imageBuffers
+        : req.file?.buffer
+          ? [req.file.buffer]
+          : [];
+
+      if (buffers.length === 0) {
+        throw new AppError(
+          'Article content image file is required (field name: image, images, or file)',
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      const images = await ArticleService.uploadContentImages(buffers);
+      return ApiResponse.success(
+        res,
+        'Article content images uploaded successfully',
+        {
+          url: images[0].url,
+          public_id: images[0].public_id,
+          images,
+        },
+        HttpStatus.CREATED
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * DELETE /api/v1/articles/:id (Admin only)
    */
   static async delete(req, res, next) {

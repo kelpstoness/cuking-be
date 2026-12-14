@@ -21,7 +21,7 @@ body:
     - type: text
       key: logo_url
       value: https://bilikkucing.com/brand/logo-header-240.webp
-      description: "URL publik logo kafe (digunakan di header template email OTP & Reservasi)"
+      description: URL publik logo kafe (digunakan di header template email OTP & Reservasi)
       disabled: true
     - type: text
       key: address
@@ -38,12 +38,12 @@ body:
     - type: text
       key: whatsapp_number
       value: "6285163729497"
-      disabled: false
+      disabled: true
     - type: text
       key: adoption_whatsapp_number
       value: "6285888768152"
       description: "Opsional: nomor WA khusus Tim Adopsi (kosongkan/null untuk fallback ke whatsapp_number)"
-      disabled: false
+      disabled: true
     - type: text
       key: email_contact
       value: halo@bilikkucing.com
@@ -63,9 +63,11 @@ body:
       disabled: true
     - type: file
       key: logo
-      src: ""
+      src:
+        - ""
+        - /F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png
       description: "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
-      disabled: true
+      disabled: false
 auth:
   type: bearer
   credentials:
