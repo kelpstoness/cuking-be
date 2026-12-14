@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MenuService } from '../../src/services/menu.service.js';
 import { PromoService } from '../../src/services/promo.service.js';
-import { ArticleService, generateSlug } from '../../src/services/article.service.js';
+import {
+  ArticleService,
+  generateSlug,
+  sanitizeArticleContent,
+} from '../../src/services/article.service.js';
 import { SiteSettingService } from '../../src/services/siteSetting.service.js';
 import { MenuRepository } from '../../src/repositories/menu.repository.js';
 import { PromoRepository } from '../../src/repositories/promo.repository.js';
@@ -181,6 +185,116 @@ describe('CMS Services Unit Tests (Menus, Promos, Articles, SiteSettings)', () =
       await expect(
         ArticleService.updateArticle('art-pub-1', { slug: 'slug-baru-lain' })
       ).rejects.toMatchObject({ statusCode: 400 });
+    });
+
+    it('should sanitize dangerous HTML and keep safe rich-text with class only', () => {
+      const dirty = `
+        <h2 class="article-heading" style="color:red">Judul</h2>
+        <p onclick="alert(1)">Paragraf aman dengan <strong>tebal</strong>.</p>
+        <script>alert("xss")</script>
+        <iframe src="https://evil.com"></iframe>
+        <figure class="wiki-thumb">
+          <img src="https://res.cloudinary.com/demo/cat.webp" alt="Kucing" class="align-right" style="float:right" onerror="alert(2)">
+          <img src="javascript:alert(3)" alt="Bad">
+          <img src="data:text/html,<script>alert(4)</script>" alt="BadData">
+          <figcaption>Caption aman</figcaption>
+        </figure>
+        <table><thead><tr><th>Kolom</th></tr></thead><tbody><tr><td>Nilai</td></tr></tbody></table>
+        <a href="https://bilikkucing.com" target="_blank">Link</a>
+        <a href="javascript:alert(5)">BadLink</a>
+      `;
+
+      const clean = sanitizeArticleContent(dirty);
+
+      expect(clean).not.toContain('<script');
+      expect(clean).not.toContain('<iframe');
+      expect(clean).not.toContain('onclick');
+      expect(clean).not.toContain('onerror');
+      expect(clean).not.toContain('javascript:');
+      expect(clean).not.toContain('data:text/html');
+      expect(clean).not.toContain('style=');
+      expect(clean).toContain('<h2 class="article-heading">Judul</h2>');
+      expect(clean).toContain('<figure class="wiki-thumb">');
+      expect(clean).toContain('class="align-right"');
+      expect(clean).toContain('<figcaption>Caption aman</figcaption>');
+      expect(clean).toContain('<table><thead><tr><th>Kolom</th></tr></thead><tbody><tr><td>Nilai</td></tr></tbody></table>');
+      expect(clean).toContain('rel="noopener noreferrer"');
+    });
+
+    it('should reject XSS-only content and persist sanitized HTML + SEO fields on create and update', async () => {
+      await expect(
+        ArticleService.createArticle(
+          {
+            title: 'Artikel XSS Saja',
+            content: '<script>alert("xss")</script>',
+          },
+          []
+        )
+      ).rejects.toMatchObject({ statusCode: 400 });
+
+      ArticleRepository.findBySlug.mockResolvedValueOnce(null);
+      ArticleRepository.create.mockImplementationOnce(async (payload) => ({
+        id: 'art-seo-1',
+        ...payload,
+        image_urls: JSON.parse(payload.image_urls),
+        tags: JSON.parse(payload.tags),
+      }));
+
+      const created = await ArticleService.createArticle(
+        {
+          title: 'Tips Vaksinasi Kucing',
+          content: '<p>Jadwal vaksin kucing sangat penting.<script>evil()</script></p>',
+          focus_keyword: 'jadwal vaksin kucing',
+          tags: ['vaksin kucing', 'kesehatan'],
+          is_noindex: true,
+        },
+        []
+      );
+
+      expect(created.content).toBe('<p>Jadwal vaksin kucing sangat penting.</p>');
+      expect(created.focus_keyword).toBe('jadwal vaksin kucing');
+      expect(created.tags).toEqual(['vaksin kucing', 'kesehatan']);
+      expect(created.is_noindex).toBe(true);
+
+      ArticleRepository.findById.mockResolvedValueOnce({
+        id: 'art-seo-1',
+        title: 'Tips Vaksinasi Kucing',
+        slug: 'tips-vaksinasi-kucing',
+        status: 'Draft',
+        published_at: null,
+        image_urls: [],
+      });
+      await expect(
+        ArticleService.updateArticle('art-seo-1', {
+          content: '<iframe src="https://evil.com"></iframe>',
+        })
+      ).rejects.toMatchObject({ statusCode: 400 });
+
+      ArticleRepository.findById.mockResolvedValueOnce({
+        id: 'art-seo-1',
+        title: 'Tips Vaksinasi Kucing',
+        slug: 'tips-vaksinasi-kucing',
+        status: 'Draft',
+        published_at: null,
+        image_urls: [],
+      });
+      ArticleRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: 'art-seo-1',
+        ...payload,
+        tags: JSON.parse(payload.tags),
+      }));
+
+      const updated = await ArticleService.updateArticle('art-seo-1', {
+        content: '<p class="lead" style="color:blue">Panduan lengkap vaksinasi kitten baru.</p>',
+        focus_keyword: 'vaksin kitten',
+        tags: ['vaksin', 'kitten'],
+        is_noindex: false,
+      });
+
+      expect(updated.content).toBe('<p class="lead">Panduan lengkap vaksinasi kitten baru.</p>');
+      expect(updated.focus_keyword).toBe('vaksin kitten');
+      expect(updated.tags).toEqual(['vaksin', 'kitten']);
+      expect(updated.is_noindex).toBe(false);
     });
   });
 

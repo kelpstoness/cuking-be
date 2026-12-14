@@ -15,6 +15,7 @@ export class ArticleController {
       const isAdmin = req.user?.role === 'admin';
       const status = isAdmin ? req.query.status : 'Published';
       const search = req.query.search;
+      const tag = req.query.tag;
 
       const result = await ArticleService.getArticles({
         page,
@@ -22,6 +23,7 @@ export class ArticleController {
         category,
         status,
         search,
+        tag,
       });
 
       return ApiResponse.success(

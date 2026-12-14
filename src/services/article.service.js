@@ -1,3 +1,4 @@
+import sanitizeHtml from 'sanitize-html';
 import { ArticleRepository } from '../repositories/article.repository.js';
 import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
@@ -26,11 +27,99 @@ export const generateSlug = (text) => {
     .replace(/^-|-$/g, '');
 };
 
+const ARTICLE_HTML_ALLOWED_TAGS = [
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'p',
+  'br',
+  'hr',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  's',
+  'del',
+  'mark',
+  'sub',
+  'sup',
+  'blockquote',
+  'code',
+  'pre',
+  'ul',
+  'ol',
+  'li',
+  'span',
+  'div',
+  'table',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'th',
+  'td',
+  'a',
+  'figure',
+  'figcaption',
+  'img',
+];
+
+export const sanitizeArticleContent = (rawHtml) => {
+  return sanitizeHtml(String(rawHtml || ''), {
+    allowedTags: ARTICLE_HTML_ALLOWED_TAGS,
+    allowedAttributes: {
+      '*': ['class'],
+      a: ['href', 'name', 'target', 'rel'],
+      img: ['src', 'alt', 'title', 'width', 'height'],
+      th: ['colspan', 'rowspan'],
+      td: ['colspan', 'rowspan'],
+    },
+    allowedSchemes: ['http', 'https', 'mailto'],
+    allowedSchemesByTag: {
+      img: ['http', 'https'],
+    },
+    allowProtocolRelative: false,
+    transformTags: {
+      a: (tagName, attribs) => {
+        if (attribs.target === '_blank') {
+          const tokens = new Set(String(attribs.rel || '').split(/\s+/).filter(Boolean));
+          tokens.add('noopener');
+          tokens.add('noreferrer');
+          return {
+            tagName,
+            attribs: {
+              ...attribs,
+              rel: Array.from(tokens).join(' '),
+            },
+          };
+        }
+        return { tagName, attribs };
+      },
+    },
+  }).trim();
+};
+
+const validateAndSanitizeContent = (rawHtml) => {
+  const sanitized = sanitizeArticleContent(rawHtml);
+  const plainText = sanitizeHtml(sanitized, { allowedTags: [], allowedAttributes: {} }).trim();
+  if (!sanitized || (plainText.length < 10 && !/<img\b/i.test(sanitized))) {
+    throw new AppError(
+      'Article content must be at least 10 characters after HTML sanitization',
+      HttpStatus.BAD_REQUEST
+    );
+  }
+  return sanitized;
+};
+
 export class ArticleService {
   /**
    * Get paginated articles
    */
-  static async getArticles({ page = 1, limit = 10, category, status, search } = {}) {
+  static async getArticles({ page = 1, limit = 10, category, status, search, tag } = {}) {
     const offset = (page - 1) * limit;
     const { articles, total } = await ArticleRepository.findAll({
       limit,
@@ -38,6 +127,7 @@ export class ArticleService {
       category,
       status,
       search,
+      tag,
     });
 
     return {
@@ -131,17 +221,23 @@ export class ArticleService {
       imageUrls = uploaded.map((u) => u.url);
     }
 
+    const sanitizedContent = validateAndSanitizeContent(articleData.content);
     const slug = await this.ensureUniqueSlug(articleData.slug || articleData.title);
     const status = articleData.status || 'Draft';
     const publishedAt = status === 'Published' ? new Date().toISOString() : null;
+    const tags = Array.isArray(articleData.tags) ? articleData.tags : [];
 
     return ArticleRepository.create({
       ...articleData,
+      content: sanitizedContent,
       author_id: authorId,
       slug,
       status,
       published_at: publishedAt,
       image_urls: JSON.stringify(imageUrls),
+      focus_keyword: articleData.focus_keyword ?? null,
+      tags: JSON.stringify(tags),
+      is_noindex: Boolean(articleData.is_noindex),
     });
   }
 
@@ -176,6 +272,14 @@ export class ArticleService {
 
     if (updateData.status === 'Published' && !existing.published_at) {
       payload.published_at = new Date().toISOString();
+    }
+
+    if (updateData.content !== undefined) {
+      payload.content = validateAndSanitizeContent(updateData.content);
+    }
+
+    if (Array.isArray(updateData.tags)) {
+      payload.tags = JSON.stringify(updateData.tags);
     }
 
     if (buffers.length > 0) {

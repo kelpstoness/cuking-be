@@ -283,6 +283,68 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(okRes.body.data.public_id).toBe('cat-cafe/cms/photo');
       expect(okRes.body.data.images).toHaveLength(1);
     });
+
+    it('POST /api/v1/articles should sanitize HTML content and persist SEO fields (JSON & form-data)', async () => {
+      mockAdminAuth();
+      ArticleRepository.findBySlug.mockResolvedValueOnce(null);
+      ArticleRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+        image_urls: JSON.parse(payload.image_urls),
+        tags: JSON.parse(payload.tags),
+      }));
+
+      const jsonRes = await request(app)
+        .post('/api/v1/articles')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          title: 'Panduan Sterilisasi Kucing',
+          content: '<p class="intro">Panduan lengkap sterilisasi kucing.<script>alert(1)</script></p>',
+          focus_keyword: 'sterilisasi kucing',
+          tags: ['sterilisasi', 'Sterilisasi', 'kesehatan'],
+          is_noindex: true,
+        });
+
+      expect(jsonRes.status).toBe(201);
+      expect(jsonRes.body.data.content).toBe('<p class="intro">Panduan lengkap sterilisasi kucing.</p>');
+      expect(jsonRes.body.data.focus_keyword).toBe('sterilisasi kucing');
+      expect(jsonRes.body.data.tags).toEqual(['sterilisasi', 'kesehatan']);
+      expect(jsonRes.body.data.is_noindex).toBe(true);
+
+      mockAdminAuth();
+      ArticleRepository.findBySlug.mockResolvedValueOnce(null);
+      ArticleRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+        image_urls: JSON.parse(payload.image_urls),
+        tags: JSON.parse(payload.tags),
+      }));
+
+      const formRes = await request(app)
+        .post('/api/v1/articles')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('title', 'Panduan Adopsi Kucing FormData')
+        .field('content', '<p style="color:red">Artikel adopsi kucing dengan formdata.</p>')
+        .field('focus_keyword', 'adopsi kucing formdata')
+        .field('tags', 'adopsi kucing, tips, adopsi kucing')
+        .field('is_noindex', 'true');
+
+      expect(formRes.status).toBe(201);
+      expect(formRes.body.data.content).toBe('<p>Artikel adopsi kucing dengan formdata.</p>');
+      expect(formRes.body.data.tags).toEqual(['adopsi kucing', 'tips']);
+      expect(formRes.body.data.is_noindex).toBe(true);
+    });
+
+    it('GET /api/v1/articles?tag=adopsi+kucing should pass tag filter to repository', async () => {
+      ArticleRepository.findAll.mockResolvedValueOnce({ articles: [], total: 0 });
+
+      const res = await request(app).get('/api/v1/articles?tag=adopsi+kucing');
+
+      expect(res.status).toBe(200);
+      expect(ArticleRepository.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ tag: 'adopsi kucing' })
+      );
+    });
   });
 
   describe('Site Settings (/api/v1/site-settings)', () => {

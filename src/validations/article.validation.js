@@ -1,5 +1,62 @@
 import { z } from 'zod';
 
+const booleanField = z.preprocess((val) => {
+  if (typeof val === 'string') {
+    const normalized = val.trim().toLowerCase();
+    if (normalized === 'true') return true;
+    if (normalized === 'false') return false;
+  }
+  return val;
+}, z.boolean());
+
+const focusKeywordField = z.preprocess(
+  (val) => (typeof val === 'string' && val.trim() === '' ? null : val),
+  z.string().trim().max(100, 'Focus keyword must be at most 100 characters').nullable()
+);
+
+const tagsArrayField = z.preprocess(
+  (val) => {
+    if (val === undefined) return undefined;
+    if (val === null) return [];
+    let items = val;
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (!trimmed) return [];
+      if (trimmed.startsWith('[')) {
+        try {
+          items = JSON.parse(trimmed);
+        } catch {
+          items = trimmed.split(',');
+        }
+      } else {
+        items = trimmed.split(',');
+      }
+    }
+    if (!Array.isArray(items)) return items;
+    return items
+      .map((item) => (typeof item === 'string' ? item.trim() : item))
+      .filter((item) => (typeof item === 'string' ? item.length > 0 : true));
+  },
+  z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, 'Tag cannot be empty')
+        .max(50, 'Each tag must be at most 50 characters')
+    )
+    .max(10, 'At most 10 tags are allowed')
+    .transform((tags) => {
+      const seen = new Set();
+      return tags.filter((tag) => {
+        const key = tag.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    })
+);
+
 const urlArrayField = z.preprocess((val) => {
   if (typeof val === 'string') {
     const trimmed = val.trim();
@@ -59,6 +116,9 @@ export const createArticleSchema = z.object({
     .max(300, 'Meta description must be at most 300 characters')
     .optional()
     .nullable(),
+  focus_keyword: focusKeywordField.optional().default(null),
+  tags: tagsArrayField.optional().default([]),
+  is_noindex: booleanField.optional().default(false),
 });
 
 export const updateArticleSchema = z.object({
@@ -105,6 +165,9 @@ export const updateArticleSchema = z.object({
     .max(300, 'Meta description must be at most 300 characters')
     .optional()
     .nullable(),
+  focus_keyword: focusKeywordField.optional(),
+  tags: tagsArrayField.optional(),
+  is_noindex: booleanField.optional(),
 });
 
 export const articleIdParamSchema = z.object({
