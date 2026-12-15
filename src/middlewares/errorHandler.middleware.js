@@ -36,6 +36,7 @@ export const errorHandler = (err, req, res, next) => {
   const dbError = !err.isOperational ? mapDatabaseError(err) : null;
   const statusCode = dbError?.statusCode || err.statusCode || HttpStatus.INTERNAL_SERVER_ERROR;
   const message = dbError?.message || (err.isOperational ? err.message : 'Internal Server Error');
+  const code = err.isOperational && err.code ? err.code : null;
 
   if (!dbError && (!err.isOperational || statusCode >= 500)) {
     logger.error(`[Unhandled Error] ${err.message}`, {
@@ -70,6 +71,6 @@ export const errorHandler = (err, req, res, next) => {
 
   const errors = err.errors || (env.NODE_ENV === 'development' ? { stack: err.stack } : null);
 
-  return ApiResponse.error(res, message, statusCode, errors);
+  return ApiResponse.error(res, message, statusCode, errors, code);
 };
 

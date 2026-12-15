@@ -166,11 +166,27 @@ describe('HTTP Endpoints Integration Tests', () => {
     });
   });
 
-  it('GET /api/v1/non-existent-route should return 404', async () => {
+  it('GET /api/v1/non-existent-route should return 404 with request_id correlation', async () => {
     const res = await request(app).get('/api/v1/non-existent-route');
 
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
+    expect(res.headers['x-request-id']).toMatch(/^[a-f0-9]{8}$/);
+    expect(res.body.request_id).toBe(res.headers['x-request-id']);
+
+    const echoed = await request(app)
+      .get('/api/v1/non-existent-route')
+      .set('X-Request-Id', 'fe-trace-9012');
+    expect(echoed.status).toBe(404);
+    expect(echoed.headers['x-request-id']).toBe('fe-trace-9012');
+    expect(echoed.body.request_id).toBe('fe-trace-9012');
+
+    const sanitized = await request(app)
+      .get('/api/v1/non-existent-route')
+      .set('X-Request-Id', 'bad header with spaces');
+    expect(sanitized.status).toBe(404);
+    expect(sanitized.headers['x-request-id']).toMatch(/^[a-f0-9]{8}$/);
+    expect(sanitized.body.request_id).toBe(sanitized.headers['x-request-id']);
   });
 });
 

@@ -1,4 +1,7 @@
 import { db } from '../config/database.js';
+import { AppError } from '../utils/appError.js';
+import { HttpStatus } from '../constants/httpStatus.js';
+import { ErrorCode } from '../constants/errorCodes.js';
 
 export const ACTIVE_TICKET_STATUSES = [
   'Menunggu Konfirmasi WA',
@@ -255,18 +258,15 @@ export class AdoptionRepository {
     return db.transaction(async (trx) => {
       const cat = await trx('cats').where({ id: catId }).forUpdate().first();
       if (!cat) {
-        const err = new Error('Selected cat not found');
-        err.statusCode = 404;
-        err.isOperational = true;
-        throw err;
+        throw new AppError('Selected cat not found', HttpStatus.NOT_FOUND);
       }
       if (cat.status !== 'Tersedia' || cat.deceased_date) {
-        const err = new Error(
-          `Cat ${cat.name} (${cat.cat_code}) is currently not available for adoption (status: ${cat.status})`
+        throw new AppError(
+          `Cat ${cat.name} (${cat.cat_code}) is currently not available for adoption (status: ${cat.status})`,
+          HttpStatus.CONFLICT,
+          null,
+          ErrorCode.CAT_NOT_AVAILABLE
         );
-        err.statusCode = 409;
-        err.isOperational = true;
-        throw err;
       }
 
       const activeTickets = await trx(this.ticketsTable)
@@ -276,21 +276,21 @@ export class AdoptionRepository {
 
       const sameCatTicket = activeTickets.find((t) => t.cat_id === catId);
       if (sameCatTicket) {
-        const err = new Error(
-          `You already have an active adoption ticket (${sameCatTicket.ticket_code}) for this cat`
+        throw new AppError(
+          `You already have an active adoption ticket (${sameCatTicket.ticket_code}) for this cat`,
+          HttpStatus.CONFLICT,
+          null,
+          ErrorCode.DUPLICATE_TICKET
         );
-        err.statusCode = 409;
-        err.isOperational = true;
-        throw err;
       }
 
       if (activeTickets.length >= maxActiveTickets) {
-        const err = new Error(
-          `You already have an active adoption ticket (${activeTickets[0].ticket_code}). Only ${maxActiveTickets} active adoption request is allowed at a time.`
+        throw new AppError(
+          `You already have an active adoption ticket (${activeTickets[0].ticket_code}). Only ${maxActiveTickets} active adoption request is allowed at a time.`,
+          HttpStatus.CONFLICT,
+          null,
+          ErrorCode.ACTIVE_TICKET_LIMIT
         );
-        err.statusCode = 409;
-        err.isOperational = true;
-        throw err;
       }
 
       let ticketCode = null;
@@ -307,10 +307,10 @@ export class AdoptionRepository {
       }
 
       if (!ticketCode) {
-        const err = new Error('Failed to generate unique adoption ticket code');
-        err.statusCode = 503;
-        err.isOperational = true;
-        throw err;
+        throw new AppError(
+          'Failed to generate unique adoption ticket code',
+          HttpStatus.SERVICE_UNAVAILABLE
+        );
       }
 
       const [ticket] = await trx(this.ticketsTable)

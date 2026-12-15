@@ -187,7 +187,7 @@ describe('CMS Services Unit Tests (Menus, Promos, Articles, SiteSettings)', () =
       ).rejects.toMatchObject({ statusCode: 400 });
     });
 
-    it('should sanitize dangerous HTML and keep safe rich-text with class only', () => {
+    it('should sanitize dangerous HTML, restrict img to https://res.cloudinary.com/, and keep class only', () => {
       const dirty = `
         <h2 class="article-heading" style="color:red">Judul</h2>
         <p onclick="alert(1)">Paragraf aman dengan <strong>tebal</strong>.</p>
@@ -195,6 +195,9 @@ describe('CMS Services Unit Tests (Menus, Promos, Articles, SiteSettings)', () =
         <iframe src="https://evil.com"></iframe>
         <figure class="wiki-thumb">
           <img src="https://res.cloudinary.com/demo/cat.webp" alt="Kucing" class="align-right" style="float:right" onerror="alert(2)">
+          <img src="http://res.cloudinary.com/demo/http-cat.webp" alt="HttpCloudinary">
+          <img src="https://evil.com/cat.jpg" alt="ExternalHost">
+          <img src="https://res.cloudinary.com.evil.com/cat.jpg" alt="SpoofHost">
           <img src="javascript:alert(3)" alt="Bad">
           <img src="data:text/html,<script>alert(4)</script>" alt="BadData">
           <figcaption>Caption aman</figcaption>
@@ -213,12 +216,50 @@ describe('CMS Services Unit Tests (Menus, Promos, Articles, SiteSettings)', () =
       expect(clean).not.toContain('javascript:');
       expect(clean).not.toContain('data:text/html');
       expect(clean).not.toContain('style=');
+      expect(clean).not.toContain('http-cat.webp');
+      expect(clean).not.toContain('evil.com');
       expect(clean).toContain('<h2 class="article-heading">Judul</h2>');
       expect(clean).toContain('<figure class="wiki-thumb">');
+      expect(clean).toContain('https://res.cloudinary.com/demo/cat.webp');
       expect(clean).toContain('class="align-right"');
       expect(clean).toContain('<figcaption>Caption aman</figcaption>');
       expect(clean).toContain('<table><thead><tr><th>Kolom</th></tr></thead><tbody><tr><td>Nilai</td></tr></tbody></table>');
       expect(clean).toContain('rel="noopener noreferrer"');
+    });
+
+    it('uploadContentImages should return width and height and deleteArticle should clean up inline Cloudinary images', async () => {
+      uploadImageBuffer.mockResolvedValueOnce({
+        url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/articles/content/inline.webp',
+        public_id: 'cat-cafe/articles/content/inline',
+        width: 1200,
+        height: 800,
+      });
+
+      const uploaded = await ArticleService.uploadContentImages([Buffer.from('inline-img')]);
+      expect(uploaded).toEqual([
+        {
+          url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/articles/content/inline.webp',
+          public_id: 'cat-cafe/articles/content/inline',
+          width: 1200,
+          height: 800,
+        },
+      ]);
+
+      const coverUrl = 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/articles/cover.webp';
+      const inlineUrl = 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/articles/content/inline.webp';
+      ArticleRepository.findById.mockResolvedValueOnce({
+        id: 'art-del-1',
+        slug: 'artikel-hapus',
+        image_urls: [coverUrl, inlineUrl],
+        content: `<p>Isi artikel</p><img src="${inlineUrl}" /><img src="${inlineUrl}" /><img src="https://example.com/other.jpg" />`,
+      });
+      ArticleRepository.delete.mockResolvedValueOnce(1);
+
+      await ArticleService.deleteArticle('art-del-1');
+
+      expect(deleteImageByUrl).toHaveBeenCalledTimes(2);
+      expect(deleteImageByUrl).toHaveBeenCalledWith(coverUrl);
+      expect(deleteImageByUrl).toHaveBeenCalledWith(inlineUrl);
     });
 
     it('should reject XSS-only content and persist sanitized HTML + SEO fields on create and update', async () => {

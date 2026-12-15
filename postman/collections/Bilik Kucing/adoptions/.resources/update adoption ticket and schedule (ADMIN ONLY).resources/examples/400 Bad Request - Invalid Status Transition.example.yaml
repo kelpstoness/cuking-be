@@ -1,0 +1,20 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets/{{ID_ADOPTION_TICKET}}"
+  method: PATCH
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    Content-Type: application/json; charset=utf-8
+    X-Request-Id: 3f1c9a2e
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Invalid status transition from \"Ditolak\" to \"Disetujui (Diadopsi)\"",
+        "code": "INVALID_TRANSITION",
+        "request_id": "3f1c9a2e"
+      }
+order: 2000

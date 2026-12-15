@@ -12,6 +12,8 @@ response:
     content: |-
       {
         "success": false,
-        "message": "Email is already registered"
+        "message": "Email is already registered",
+        "code": "EMAIL_TAKEN",
+        "request_id": "3f1c9a2e"
       }
 order: 3000

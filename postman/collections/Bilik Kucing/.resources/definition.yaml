@@ -28,6 +28,10 @@ description: |-
   - **Admin**: `admin@catcafe.com` (`is_email_verified: true`)
   - **User (Verified)**: `john.doe@example.com` (`is_email_verified: true`)
   - **User (Unverified)**: `jane@example.com` (`is_email_verified: false`)
+
+  ## Korelasi Request & Kode Error
+  - **Header `X-Request-Id`**: Setiap response membawa `X-Request-Id` (memakai header `X-Request-Id` yang valid dari client atau auto-generate 8-hex); error JSON turut menyertakan `request_id`.
+  - **Field `code` (`ErrorCode`)**: Error bisnis terstruktur menyertakan `code` (mis. `EMAIL_HAS_PASSWORD`, `ACTIVE_TICKET_LIMIT`, `INVALID_TRANSITION`, `CAT_NOT_AVAILABLE`) agar frontend tidak bergantung pada pencocokan teks pesan.
 variables:
   LOCAL_BILIK: http://localhost:5000/
   CUKING_TOKEN: ""

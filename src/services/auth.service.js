@@ -9,6 +9,7 @@ import { REFRESH_TOKEN_TTL_SECONDS } from '../utils/cookie.js';
 import { enqueueOtpEmail } from '../queues/notification.queue.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { ErrorCode } from '../constants/errorCodes.js';
 import { logger } from '../utils/logger.js';
 
 const USER_CACHE_PREFIX = 'user:profile:';
@@ -145,7 +146,12 @@ export class AuthService {
   static async register(userData) {
     const existing = await UserRepository.findByEmail(userData.email);
     if (existing) {
-      throw new AppError('Email is already registered', HttpStatus.CONFLICT);
+      throw new AppError(
+        'Email is already registered',
+        HttpStatus.CONFLICT,
+        null,
+        ErrorCode.EMAIL_TAKEN
+      );
     }
 
     const { password, ...rest } = userData;
@@ -191,7 +197,9 @@ export class AuthService {
     if (!user.password_hash) {
       throw new AppError(
         'This account was registered using Google OAuth. Please log in with Google.',
-        HttpStatus.BAD_REQUEST
+        HttpStatus.BAD_REQUEST,
+        null,
+        ErrorCode.GOOGLE_ONLY_ACCOUNT
       );
     }
 
@@ -289,14 +297,18 @@ export class AuthService {
       if (googleId && user.google_id && user.google_id !== googleId) {
         throw new AppError(
           'This account is already linked to a different Google account.',
-          HttpStatus.CONFLICT
+          HttpStatus.CONFLICT,
+          null,
+          ErrorCode.GOOGLE_ACCOUNT_MISMATCH
         );
       }
 
       if (user.password_hash && !user.google_id && !user.is_google_linked) {
         throw new AppError(
           'An account with this email already exists. Please log in with your email and password, then link your Google account manually.',
-          HttpStatus.CONFLICT
+          HttpStatus.CONFLICT,
+          null,
+          ErrorCode.EMAIL_HAS_PASSWORD
         );
       }
 
@@ -539,7 +551,9 @@ export class AuthService {
     if (!user.password_hash) {
       throw new AppError(
         'This account uses Google Sign-In and does not have a password to reset.',
-        HttpStatus.BAD_REQUEST
+        HttpStatus.BAD_REQUEST,
+        null,
+        ErrorCode.GOOGLE_ONLY_ACCOUNT
       );
     }
 
@@ -614,13 +628,20 @@ export class AuthService {
     if (!user.password_hash) {
       throw new AppError(
         'Cannot change password for an account registered via Google OAuth. Please set a password first.',
-        HttpStatus.BAD_REQUEST
+        HttpStatus.BAD_REQUEST,
+        null,
+        ErrorCode.GOOGLE_ONLY_ACCOUNT
       );
     }
 
     const isMatch = await bcrypt.compare(oldPassword, user.password_hash);
     if (!isMatch) {
-      throw new AppError('Current password is incorrect', HttpStatus.BAD_REQUEST);
+      throw new AppError(
+        'Current password is incorrect',
+        HttpStatus.BAD_REQUEST,
+        null,
+        ErrorCode.WRONG_CURRENT_PASSWORD
+      );
     }
 
     const newPasswordHash = await bcrypt.hash(newPassword, 10);
@@ -684,14 +705,21 @@ export class AuthService {
     }
 
     if (user.google_id || user.is_google_linked) {
-      throw new AppError('Your account is already linked to a Google account.', HttpStatus.CONFLICT);
+      throw new AppError(
+        'Your account is already linked to a Google account.',
+        HttpStatus.CONFLICT,
+        null,
+        ErrorCode.GOOGLE_ALREADY_LINKED
+      );
     }
 
     const existingByGoogleId = await UserRepository.findByGoogleId(googleId);
     if (existingByGoogleId && existingByGoogleId.id !== userId) {
       throw new AppError(
         'This Google account is already linked to another user.',
-        HttpStatus.CONFLICT
+        HttpStatus.CONFLICT,
+        null,
+        ErrorCode.GOOGLE_LINKED_ELSEWHERE
       );
     }
 
@@ -699,7 +727,9 @@ export class AuthService {
     if (existingByEmail && existingByEmail.id !== userId) {
       throw new AppError(
         'This Google email is already associated with another user account.',
-        HttpStatus.CONFLICT
+        HttpStatus.CONFLICT,
+        null,
+        ErrorCode.GOOGLE_LINKED_ELSEWHERE
       );
     }
 

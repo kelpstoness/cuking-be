@@ -144,6 +144,8 @@ export class ArticleController {
         {
           url: images[0].url,
           public_id: images[0].public_id,
+          width: images[0].width,
+          height: images[0].height,
           images,
         },
         HttpStatus.CREATED

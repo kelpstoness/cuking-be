@@ -27,6 +27,13 @@ response:
           "status": "Published",
           "meta_title": "Panduan Persiapan Rumah Sebelum Adopsi | Bilik Kucing",
           "meta_description": "Tips menyiapkan rumah sebelum mengadopsi kucing dari Bilik Kucing.",
+          "focus_keyword": "persiapan adopsi kucing",
+          "tags": [
+            "adopsi kucing",
+            "persiapan rumah",
+            "edukasi"
+          ],
+          "is_noindex": false,
           "published_at": "2026-11-24T10:00:00.000Z",
           "created_at": "2026-11-24T10:00:00.000Z",
           "updated_at": "2026-11-24T10:00:00.000Z"
