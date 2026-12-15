@@ -68,6 +68,29 @@ const ARTICLE_HTML_ALLOWED_TAGS = [
   'img',
 ];
 
+const isAllowedArticleImageUrl = (rawUrl) => {
+  try {
+    const parsed = new URL(String(rawUrl || ''));
+    return parsed.protocol === 'https:' && parsed.hostname === 'res.cloudinary.com';
+  } catch {
+    return false;
+  }
+};
+
+export const extractCloudinaryContentImageUrls = (html) => {
+  if (!html || typeof html !== 'string') return [];
+  const urls = new Set();
+  const regex = /<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
+  let match;
+  while ((match = regex.exec(html)) !== null) {
+    const candidate = (match[1] || match[2] || '').trim();
+    if (isAllowedArticleImageUrl(candidate)) {
+      urls.add(candidate);
+    }
+  }
+  return Array.from(urls);
+};
+
 export const sanitizeArticleContent = (rawHtml) => {
   return sanitizeHtml(String(rawHtml || ''), {
     allowedTags: ARTICLE_HTML_ALLOWED_TAGS,
@@ -80,9 +103,15 @@ export const sanitizeArticleContent = (rawHtml) => {
     },
     allowedSchemes: ['http', 'https', 'mailto'],
     allowedSchemesByTag: {
-      img: ['http', 'https'],
+      img: ['https'],
     },
     allowProtocolRelative: false,
+    exclusiveFilter: (frame) => {
+      if (frame.tag === 'img') {
+        return !isAllowedArticleImageUrl(frame.attribs?.src);
+      }
+      return false;
+    },
     transformTags: {
       a: (tagName, attribs) => {
         if (attribs.target === '_blank') {
@@ -361,7 +390,12 @@ export class ArticleService {
       )
     );
 
-    return uploaded.map(({ url, public_id }) => ({ url, public_id }));
+    return uploaded.map(({ url, public_id, width, height }) => ({
+      url,
+      public_id,
+      width: width ?? null,
+      height: height ?? null,
+    }));
   }
 
   /**
@@ -376,7 +410,9 @@ export class ArticleService {
     await ArticleRepository.delete(id);
 
     const oldImages = Array.isArray(existing.image_urls) ? existing.image_urls : [];
-    for (const oldUrl of oldImages) {
+    const contentImages = extractCloudinaryContentImageUrls(existing.content);
+    const urlsToDelete = Array.from(new Set([...oldImages, ...contentImages]));
+    for (const oldUrl of urlsToDelete) {
       await deleteImageByUrl(oldUrl);
     }
 

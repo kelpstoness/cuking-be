@@ -1,0 +1,20 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/tickets"
+  method: POST
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json; charset=utf-8
+    X-Request-Id: 3f1c9a2e
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "You already have an active adoption ticket (ADP-2026-A1B2C3D4). Only 1 active adoption request is allowed at a time.",
+        "code": "ACTIVE_TICKET_LIMIT",
+        "request_id": "3f1c9a2e"
+      }
+order: 2000

@@ -3,7 +3,7 @@ import path from 'path';
 import winston from 'winston';
 import { env } from '../config/env.js';
 import { redis } from '../config/redis.js';
-import { logger } from './logger.js';
+import { logger, getRequestId } from './logger.js';
 
 export const SECURITY_EVENTS = [
   'RATE_LIMIT_EXCEEDED',
@@ -147,6 +147,7 @@ export const logSecurityEvent = async ({ event, req, status = 0, message = '', m
 
   const entry = {
     timestamp: new Date().toISOString(),
+    request_id: req?.requestId || getRequestId() || null,
     level,
     event,
     ip,

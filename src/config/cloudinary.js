@@ -47,6 +47,8 @@ export const uploadImageBuffer = (
       resolve({
         url: result.secure_url,
         public_id: result.public_id,
+        width: result.width ?? null,
+        height: result.height ?? null,
       });
     });
 

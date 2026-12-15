@@ -921,5 +921,57 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
         status: 'Dalam proses',
       });
     });
+
+    it('should return structured error codes (INVALID_TRANSITION, CAT_NOT_AVAILABLE, ACTIVE_TICKET_LIMIT)', async () => {
+      mockAdminAuth();
+      AdoptionRepository.findTicketById.mockResolvedValueOnce({
+        id: ticketId,
+        status: 'Ditolak',
+        cat_id: catId,
+        cat: { id: catId, status: 'Tersedia' },
+      });
+
+      const invalidTransRes = await request(app)
+        .patch(`/api/v1/adoptions/tickets/${ticketId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'Disetujui (Diadopsi)' });
+
+      expect(invalidTransRes.status).toBe(400);
+      expect(invalidTransRes.body.code).toBe('INVALID_TRANSITION');
+      expect(invalidTransRes.body.request_id).toBeTruthy();
+
+      mockAdminAuth();
+      AdoptionRepository.findTicketById.mockResolvedValueOnce({
+        id: ticketId,
+        status: 'Menunggu Konfirmasi WA',
+        cat_id: catId,
+        cat: { id: catId, name: 'Spot', status: 'Diadopsi' },
+      });
+      AdoptionRepository.updateTicket.mockResolvedValueOnce({ id: ticketId });
+
+      const catNotAvailRes = await request(app)
+        .patch(`/api/v1/adoptions/tickets/${ticketId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'Jadwal Wawancara Disepakati' });
+
+      expect(catNotAvailRes.status).toBe(409);
+      expect(catNotAvailRes.body.code).toBe('CAT_NOT_AVAILABLE');
+
+      const { AppError } = await import('../../src/utils/appError.js');
+      mockUserAuth();
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce(null);
+      AdoptionRepository.createTicketAndLockCat.mockRejectedValueOnce(
+        new AppError('Already active', 409, null, 'ACTIVE_TICKET_LIMIT')
+      );
+
+      const { recommendation_id: _r, ...directBody } = validStep2Body;
+      const limitRes = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ ...directBody, cat_id: catId });
+
+      expect(limitRes.status).toBe(409);
+      expect(limitRes.body.code).toBe('ACTIVE_TICKET_LIMIT');
+    });
   });
 });

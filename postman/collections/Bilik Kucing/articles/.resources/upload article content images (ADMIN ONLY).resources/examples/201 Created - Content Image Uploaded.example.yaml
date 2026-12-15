@@ -16,10 +16,14 @@ response:
         "data": {
           "url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/articles/content/cat-photo.webp",
           "public_id": "cat-cafe/articles/content/cat-photo",
+          "width": 1200,
+          "height": 800,
           "images": [
             {
               "url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/articles/content/cat-photo.webp",
-              "public_id": "cat-cafe/articles/content/cat-photo"
+              "public_id": "cat-cafe/articles/content/cat-photo",
+              "width": 1200,
+              "height": 800
             }
           ]
         }

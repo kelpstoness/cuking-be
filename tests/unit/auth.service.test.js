@@ -32,7 +32,7 @@ describe('AuthService Unit Tests', () => {
           email: 'taken@example.com',
           password: 'password123',
         })
-      ).rejects.toThrow(AppError);
+      ).rejects.toMatchObject({ statusCode: 409, code: 'EMAIL_TAKEN' });
     });
 
     it('should hash password, save unverified user, send OTP, and NOT return tokens', async () => {
@@ -220,8 +220,34 @@ describe('AuthService Unit Tests', () => {
 
       await expect(AuthService.loginWithGoogle('valid_google_token')).rejects.toMatchObject({
         statusCode: 409,
+        code: 'EMAIL_HAS_PASSWORD',
       });
       expect(UserRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('should reject 409 GOOGLE_ACCOUNT_MISMATCH when email is already linked to another google_id', async () => {
+      vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
+        getPayload: () => ({
+          sub: 'google-sub-other',
+          email: 'linked@gmail.com',
+          name: 'Other Google',
+        }),
+      });
+
+      UserRepository.findByGoogleId.mockResolvedValueOnce(null);
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
+        id: 'uuid-linked-other',
+        email: 'linked@gmail.com',
+        password_hash: null,
+        google_id: 'google-sub-original',
+        is_google_linked: true,
+        is_email_verified: true,
+      });
+
+      await expect(AuthService.loginWithGoogle('valid_google_token')).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'GOOGLE_ACCOUNT_MISMATCH',
+      });
     });
 
     it('should log in existing user by google_id even when primary email differs from Gmail', async () => {
@@ -331,6 +357,27 @@ describe('AuthService Unit Tests', () => {
 
       await expect(AuthService.linkGoogleAccount('uuid-u-2', 'valid_token')).rejects.toMatchObject({
         statusCode: 409,
+        code: 'GOOGLE_LINKED_ELSEWHERE',
+      });
+
+      vi.spyOn(googleClient, 'verifyIdToken').mockResolvedValueOnce({
+        getPayload: () => ({
+          sub: 'google-sub-new',
+          email: 'new@gmail.com',
+          email_verified: true,
+        }),
+      });
+      UserRepository.findByIdWithPassword.mockResolvedValueOnce({
+        id: 'uuid-u-already',
+        google_id: 'google-sub-existing',
+        is_google_linked: true,
+      });
+
+      await expect(
+        AuthService.linkGoogleAccount('uuid-u-already', 'valid_token')
+      ).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'GOOGLE_ALREADY_LINKED',
       });
     });
   });
@@ -359,7 +406,7 @@ describe('AuthService Unit Tests', () => {
 
       await expect(
         AuthService.changePassword('uuid-1', 'wrongCurrent', 'newPass123')
-      ).rejects.toThrow(AppError);
+      ).rejects.toMatchObject({ statusCode: 400, code: 'WRONG_CURRENT_PASSWORD' });
     });
 
     it('should update password hash in repository when old password is correct', async () => {
@@ -438,6 +485,20 @@ describe('AuthService Unit Tests', () => {
       await expect(AuthService.forgotPassword('unverified@example.com')).rejects.toThrow(
         /verify your email/i
       );
+    });
+
+    it('forgotPassword should throw 400 GOOGLE_ONLY_ACCOUNT for Google-only accounts', async () => {
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
+        id: 'uuid-gonly',
+        email: 'googleonly@gmail.com',
+        password_hash: null,
+        is_email_verified: true,
+      });
+
+      await expect(AuthService.forgotPassword('googleonly@gmail.com')).rejects.toMatchObject({
+        statusCode: 400,
+        code: 'GOOGLE_ONLY_ACCOUNT',
+      });
     });
 
     it('resetPassword should update password and delete OTP when valid', async () => {

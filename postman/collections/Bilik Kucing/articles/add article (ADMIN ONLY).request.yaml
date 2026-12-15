@@ -3,6 +3,7 @@ description: |-
   # Tambah Artikel Baru (`POST /api/v1/articles`)
 
   Membuat artikel baru. Otomatis menghasilkan `slug` unik dari `title` dan mengisi `published_at` jika `status = Published`.
+  - **HTML Sanitizer**: `content` disanitasi otomatis dengan `sanitize-html` (hanya mengizinkan atribut `class`, tanpa inline `style`/`<script>`, dan tag `<img>` hanya diizinkan dari `https://res.cloudinary.com/`).
 
   - **Akses**: **Admin Only**
   - **Enum `category`**: `Edukasi` | `Perawatan` | `Kesehatan` | `Kisah Adopsi` | `Tips`
@@ -35,6 +36,18 @@ body:
     - key: meta_description
       type: text
       value: "Langkah aman memperkenalkan kucing baru hasil adopsi dengan kucing peliharaan lama di rumah."
+    - key: focus_keyword
+      type: text
+      value: "cara mengenalkan kucing baru"
+      description: "Kata kunci target SEO utama (opsional, maks 100 karakter)"
+    - key: tags
+      type: text
+      value: "adopsi kucing, tips, perawatan"
+      description: "JSON array atau dipisah koma, maks 10 tag"
+    - key: is_noindex
+      type: text
+      value: "false"
+      description: "true untuk mengecualikan artikel dari indeks Google"
     - key: images
       type: file
       src: ""

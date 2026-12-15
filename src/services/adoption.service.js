@@ -11,6 +11,7 @@ import {
 } from '../utils/adoptionMatcher.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { ErrorCode } from '../constants/errorCodes.js';
 import { logger } from '../utils/logger.js';
 import { enqueueWaAdminAlert } from '../queues/notification.queue.js';
 
@@ -468,7 +469,9 @@ export class AdoptionService {
     if (!['Menunggu Konfirmasi WA', 'Jadwal Wawancara Disepakati'].includes(ticket.status)) {
       throw new AppError(
         `Ticket with status "${ticket.status}" can no longer be cancelled by applicant`,
-        HttpStatus.BAD_REQUEST
+        HttpStatus.BAD_REQUEST,
+        null,
+        ErrorCode.INVALID_TRANSITION
       );
     }
 
@@ -569,7 +572,9 @@ export class AdoptionService {
       if (!allowedNext.includes(nextStatus)) {
         throw new AppError(
           `Invalid status transition from "${existing.status}" to "${nextStatus}"`,
-          HttpStatus.BAD_REQUEST
+          HttpStatus.BAD_REQUEST,
+          null,
+          ErrorCode.INVALID_TRANSITION
         );
       }
 
@@ -611,7 +616,9 @@ export class AdoptionService {
         if (existing.cat?.status === 'Diadopsi' || existing.cat?.status === 'Tidak Tersedia') {
           throw new AppError(
             `Cat ${existing.cat?.name || existing.cat_id} is no longer available (status: ${existing.cat.status})`,
-            HttpStatus.CONFLICT
+            HttpStatus.CONFLICT,
+            null,
+            ErrorCode.CAT_NOT_AVAILABLE
           );
         }
         if (existing.cat?.status === 'Dalam proses') {
@@ -622,7 +629,9 @@ export class AdoptionService {
           if (otherActive > 0) {
             throw new AppError(
               'Cat is already in an active interview process with another ticket',
-              HttpStatus.CONFLICT
+              HttpStatus.CONFLICT,
+              null,
+              ErrorCode.CAT_NOT_AVAILABLE
             );
           }
         }

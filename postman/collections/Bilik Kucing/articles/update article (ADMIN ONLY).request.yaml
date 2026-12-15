@@ -4,6 +4,7 @@ description: |-
 
   Memperbarui artikel dan (opsional) mengganti gambar artikel.
   - **Kunci Slug SEO**: Selama artikel masih `Draft` (`published_at = null`), `slug` dapat berubah saat `title`/`slug` diedit. Setelah artikel pernah berstatus `Published` (termasuk jika dikembalikan ke `Draft`), `slug` terkunci agar URL SEO tidak patah (`400 Bad Request` jika mengirim `slug` baru yang berbeda).
+  - **HTML Sanitizer**: Jika `content` dikirim, HTML disanitasi otomatis (`class` saja, `<img>` khusus `https://res.cloudinary.com/`).
 
   - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/articles/{{ID_ARTICLE}}"
@@ -22,6 +23,21 @@ body:
       type: text
       value: "Published"
       description: "Pilihan: Draft | Published"
+    - key: focus_keyword
+      type: text
+      value: "cara mengenalkan kucing baru"
+      disabled: true
+      description: "Kata kunci target SEO utama (maks 100 karakter)"
+    - key: tags
+      type: text
+      value: "adopsi kucing, tips, perawatan"
+      disabled: true
+      description: "JSON array atau dipisah koma, maks 10 tag"
+    - key: is_noindex
+      type: text
+      value: "false"
+      disabled: true
+      description: "true untuk mengecualikan artikel dari indeks Google"
     - key: images
       type: file
       src: ""

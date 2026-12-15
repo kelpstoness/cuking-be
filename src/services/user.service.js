@@ -4,6 +4,7 @@ import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { ErrorCode } from '../constants/errorCodes.js';
 import { logger } from '../utils/logger.js';
 
 const CACHE_KEY_PREFIX = 'user:profile:';
@@ -72,7 +73,7 @@ export class UserService {
   static async createUser(userData) {
     const existing = await UserRepository.findByEmail(userData.email);
     if (existing) {
-      throw new AppError('Email already registered', HttpStatus.CONFLICT);
+      throw new AppError('Email already registered', HttpStatus.CONFLICT, null, ErrorCode.EMAIL_TAKEN);
     }
 
     const { password, ...rest } = userData;
@@ -98,7 +99,7 @@ export class UserService {
     if (updateData.email && updateData.email !== user.email) {
       const emailExists = await UserRepository.findByEmail(updateData.email);
       if (emailExists) {
-        throw new AppError('Email already in use', HttpStatus.CONFLICT);
+        throw new AppError('Email already in use', HttpStatus.CONFLICT, null, ErrorCode.EMAIL_TAKEN);
       }
     }
 

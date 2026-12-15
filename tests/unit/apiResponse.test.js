@@ -38,5 +38,21 @@ describe('ApiResponse Utility', () => {
       errors,
     });
   });
+
+  it('should include error code and request_id when provided', () => {
+    const mockJson = vi.fn();
+    const mockStatus = vi.fn().mockReturnValue({ json: mockJson });
+    const res = { status: mockStatus, locals: { requestId: 'req-abc123' } };
+
+    ApiResponse.error(res, 'Already active', HttpStatus.CONFLICT, null, 'ACTIVE_TICKET_LIMIT');
+
+    expect(mockStatus).toHaveBeenCalledWith(HttpStatus.CONFLICT);
+    expect(mockJson).toHaveBeenCalledWith({
+      success: false,
+      message: 'Already active',
+      code: 'ACTIVE_TICKET_LIMIT',
+      request_id: 'req-abc123',
+    });
+  });
 });
 

@@ -1,0 +1,20 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/auth/forgot-password"
+  method: POST
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    Content-Type: application/json; charset=utf-8
+    X-Request-Id: 3f1c9a2e
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "This account uses Google Sign-In and does not have a password to reset.",
+        "code": "GOOGLE_ONLY_ACCOUNT",
+        "request_id": "3f1c9a2e"
+      }
+order: 3000

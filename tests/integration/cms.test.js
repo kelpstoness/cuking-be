@@ -33,6 +33,8 @@ vi.mock('../../src/config/cloudinary.js', () => ({
   uploadImageBuffer: vi.fn().mockResolvedValue({
     url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/cms/photo.webp',
     public_id: 'cat-cafe/cms/photo',
+    width: 1200,
+    height: 800,
   }),
   deleteImageByUrl: vi.fn().mockResolvedValue(true),
 }));
@@ -281,7 +283,15 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
         'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/cms/photo.webp'
       );
       expect(okRes.body.data.public_id).toBe('cat-cafe/cms/photo');
+      expect(okRes.body.data.width).toBe(1200);
+      expect(okRes.body.data.height).toBe(800);
       expect(okRes.body.data.images).toHaveLength(1);
+      expect(okRes.body.data.images[0]).toMatchObject({
+        url: 'https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/cms/photo.webp',
+        public_id: 'cat-cafe/cms/photo',
+        width: 1200,
+        height: 800,
+      });
     });
 
     it('POST /api/v1/articles should sanitize HTML content and persist SEO fields (JSON & form-data)', async () => {
