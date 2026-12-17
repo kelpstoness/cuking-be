@@ -5,6 +5,7 @@ import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
+import { RagService } from './rag.service.js';
 
 const CACHE_KEY_PREFIX = 'article:detail:';
 const CACHE_TTL = 300; // 5 minutes
@@ -256,7 +257,7 @@ export class ArticleService {
     const publishedAt = status === 'Published' ? new Date().toISOString() : null;
     const tags = Array.isArray(articleData.tags) ? articleData.tags : [];
 
-    return ArticleRepository.create({
+    const created = await ArticleRepository.create({
       ...articleData,
       content: sanitizedContent,
       author_id: authorId,
@@ -268,6 +269,17 @@ export class ArticleService {
       tags: JSON.stringify(tags),
       is_noindex: Boolean(articleData.is_noindex),
     });
+
+    if (created.status === 'Published') {
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.created',
+        source: 'articles',
+        knowledgeId: created.id,
+        updatedAt: created.updated_at,
+      });
+    }
+
+    return created;
   }
 
   /**
@@ -333,6 +345,21 @@ export class ArticleService {
     }
 
     await this.invalidateCache(id, existing.slug, updated?.slug);
+
+    if (updated?.status === 'Published') {
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.updated',
+        source: 'articles',
+        knowledgeId: updated.id,
+        updatedAt: updated.updated_at,
+      });
+    } else if (existing.status === 'Published') {
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.deleted',
+        source: 'articles',
+        knowledgeId: id,
+      });
+    }
 
     return updated;
   }
@@ -417,6 +444,14 @@ export class ArticleService {
     }
 
     await this.invalidateCache(id, existing.slug);
+
+    if (existing.status === 'Published') {
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.deleted',
+        source: 'articles',
+        knowledgeId: id,
+      });
+    }
 
     return true;
   }

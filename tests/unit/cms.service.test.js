@@ -7,6 +7,7 @@ import {
   sanitizeArticleContent,
 } from '../../src/services/article.service.js';
 import { SiteSettingService } from '../../src/services/siteSetting.service.js';
+import { RagService } from '../../src/services/rag.service.js';
 import { MenuRepository } from '../../src/repositories/menu.repository.js';
 import { PromoRepository } from '../../src/repositories/promo.repository.js';
 import { ArticleRepository } from '../../src/repositories/article.repository.js';
@@ -352,6 +353,79 @@ describe('CMS Services Unit Tests (Menus, Promos, Articles, SiteSettings)', () =
 
       expect(SiteSettingRepository.create).toHaveBeenCalledTimes(1);
       expect(settings.cafe_name).toContain('Bilik Kucing');
+    });
+  });
+
+  describe('Instant RAG Webhook Triggers across CMS Services', () => {
+    it('should trigger RagService.dispatchKnowledgeWebhook for Menu, Published Article (skipping Draft), and SiteSettings', async () => {
+      const dispatchSpy = vi
+        .spyOn(RagService, 'dispatchKnowledgeWebhook')
+        .mockResolvedValue({ dispatched: false, skipped: true });
+
+      MenuRepository.create.mockResolvedValueOnce({
+        id: 'menu-rag-1',
+        name: 'Cat Latte',
+        updated_at: '2026-12-17T10:00:00.000Z',
+      });
+      await MenuService.createMenu({ name: 'Cat Latte', category: 'Minuman', price: 25000 });
+      expect(dispatchSpy).toHaveBeenLastCalledWith({
+        event: 'knowledge.created',
+        source: 'menus',
+        knowledgeId: 'menu-rag-1',
+        updatedAt: '2026-12-17T10:00:00.000Z',
+      });
+
+      dispatchSpy.mockClear();
+      ArticleRepository.findBySlug.mockResolvedValueOnce(null);
+      ArticleRepository.create.mockResolvedValueOnce({
+        id: 'art-draft-rag',
+        status: 'Draft',
+        image_urls: [],
+        tags: [],
+      });
+      await ArticleService.createArticle({
+        title: 'Artikel Draft Saja',
+        content: '<p>Belum dipublikasikan ke pengunjung.</p>',
+        status: 'Draft',
+      });
+      expect(dispatchSpy).not.toHaveBeenCalled();
+
+      ArticleRepository.findBySlug.mockResolvedValueOnce(null);
+      ArticleRepository.create.mockResolvedValueOnce({
+        id: 'art-pub-rag',
+        status: 'Published',
+        image_urls: [],
+        tags: [],
+        updated_at: '2026-12-17T10:00:00.000Z',
+      });
+      await ArticleService.createArticle({
+        title: 'Artikel Published',
+        content: '<p>Sudah dipublikasikan dan siap diindex chatbot.</p>',
+        status: 'Published',
+      });
+      expect(dispatchSpy).toHaveBeenLastCalledWith({
+        event: 'knowledge.created',
+        source: 'articles',
+        knowledgeId: 'art-pub-rag',
+        updatedAt: '2026-12-17T10:00:00.000Z',
+      });
+
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: 'settings-1',
+        hero_image_urls: [],
+      });
+      SiteSettingRepository.update.mockResolvedValueOnce({
+        id: 'settings-1',
+        cafe_name: 'Bilik Kucing Updated',
+        updated_at: '2026-12-17T10:05:00.000Z',
+      });
+      await SiteSettingService.updateSettings({ cafe_name: 'Bilik Kucing Updated' });
+      expect(dispatchSpy).toHaveBeenLastCalledWith({
+        event: 'knowledge.updated',
+        source: 'site_settings',
+        knowledgeId: 'settings-1',
+        updatedAt: '2026-12-17T10:05:00.000Z',
+      });
     });
   });
 });

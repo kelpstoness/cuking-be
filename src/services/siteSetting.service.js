@@ -2,6 +2,7 @@ import { SiteSettingRepository } from '../repositories/siteSetting.repository.js
 import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { logger } from '../utils/logger.js';
+import { RagService } from './rag.service.js';
 
 const CACHE_KEY = 'site:settings:singleton';
 const CACHE_TTL = 300; // 5 minutes
@@ -126,6 +127,13 @@ export class SiteSettingService {
 
     await this.invalidateCache();
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.updated',
+      source: 'site_settings',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return updated;
   }
 
@@ -162,6 +170,13 @@ export class SiteSettingService {
 
     await this.invalidateCache();
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.updated',
+      source: 'site_settings',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return updated;
   }
 
@@ -185,6 +200,13 @@ export class SiteSettingService {
     }
 
     await this.invalidateCache();
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.updated',
+      source: 'site_settings',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
 
     return updated;
   }

@@ -3,6 +3,7 @@ import { redis } from '../config/redis.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
+import { RagService } from './rag.service.js';
 
 const CACHE_KEY_PREFIX = 'faq:detail:';
 const CACHE_TTL = 300; // 5 minutes
@@ -66,7 +67,18 @@ export class FaqService {
   }
 
   static async createFaq(faqData) {
-    return FaqRepository.create(faqData);
+    const created = await FaqRepository.create(faqData);
+
+    if (created.is_active !== false) {
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.created',
+        source: 'faqs',
+        knowledgeId: created.id,
+        updatedAt: created.updated_at,
+      });
+    }
+
+    return created;
   }
 
   static async updateFaq(id, updateData) {
@@ -77,6 +89,13 @@ export class FaqService {
 
     const updated = await FaqRepository.update(id, updateData);
     await this.invalidateCache(id);
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: updated.is_active === false ? 'knowledge.deleted' : 'knowledge.updated',
+      source: 'faqs',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
 
     return updated;
   }
@@ -89,6 +108,12 @@ export class FaqService {
 
     await FaqRepository.delete(id);
     await this.invalidateCache(id);
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.deleted',
+      source: 'faqs',
+      knowledgeId: id,
+    });
 
     return true;
   }

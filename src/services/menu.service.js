@@ -10,6 +10,7 @@ import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
+import { RagService } from './rag.service.js';
 
 const CACHE_KEY_PREFIX = 'menu:detail:';
 const CACHE_TTL = 300; // 5 minutes
@@ -99,10 +100,19 @@ export class MenuService {
       imageUrls = uploaded.map((u) => u.url);
     }
 
-    return MenuRepository.create({
+    const created = await MenuRepository.create({
       ...menuData,
       image_urls: JSON.stringify(imageUrls),
     });
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.created',
+      source: 'menus',
+      knowledgeId: created.id,
+      updatedAt: created.updated_at,
+    });
+
+    return created;
   }
 
   /**
@@ -141,6 +151,13 @@ export class MenuService {
 
     await this.invalidateCache(id);
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.updated',
+      source: 'menus',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return updated;
   }
 
@@ -176,6 +193,13 @@ export class MenuService {
 
     await this.invalidateCache(id);
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.updated',
+      source: 'menus',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return updated;
   }
 
@@ -196,6 +220,12 @@ export class MenuService {
     }
 
     await this.invalidateCache(id);
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.deleted',
+      source: 'menus',
+      knowledgeId: id,
+    });
 
     return true;
   }
@@ -247,6 +277,16 @@ export class MenuService {
     }
 
     const inserted = await MenuRepository.bulkCreate(validPayloads);
+
+    if (inserted.length > 0) {
+      // shortcut: single trigger for bulk import to avoid flooding /events
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.created',
+        source: 'menus',
+        knowledgeId: inserted[0].id,
+        updatedAt: inserted[0].updated_at,
+      });
+    }
 
     return {
       imported_count: inserted.length,

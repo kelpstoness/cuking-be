@@ -8,6 +8,7 @@ import { logger } from '../utils/logger.js';
 
 const CACHE_KEY_PREFIX = 'rag:knowledge:';
 const CACHE_TTL = 300; // 5 minutes
+const RAG_WEBHOOK_TIMEOUT_MS = 15000;
 
 export const ALL_RAG_SOURCES = [
   'site_settings',
@@ -17,6 +18,7 @@ export const ALL_RAG_SOURCES = [
   'shelters',
   'articles',
   'faqs',
+  'cats',
 ];
 
 const SOURCE_ALIASES = {
@@ -30,6 +32,8 @@ const SOURCE_ALIASES = {
   articles: 'articles',
   faq: 'faqs',
   faqs: 'faqs',
+  cat: 'cats',
+  cats: 'cats',
 };
 
 export const stripHtml = (html) => {
@@ -49,10 +53,17 @@ export class RagService {
    * Uses `Authorization: Bearer ${CHATBOT_INBOUND_TOKEN}` when configured.
    * Non-fatal: logs warning instead of breaking Admin CRUD if AI server is offline.
    */
-  static async dispatchKnowledgeWebhook({ event, knowledgeId, updatedAt }) {
+  static async dispatchKnowledgeWebhook({
+    event,
+    knowledgeId,
+    source = 'chatbot_knowledge',
+    updatedAt,
+  }) {
     const payload = {
       event_id: crypto.randomUUID(),
       event,
+      source,
+      doc_id: `${source}:${knowledgeId}`,
       knowledge_id: knowledgeId,
       updated_at: updatedAt ? new Date(updatedAt).toISOString() : new Date().toISOString(),
     };
@@ -80,20 +91,24 @@ export class RagService {
         method: 'POST',
         headers,
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(RAG_WEBHOOK_TIMEOUT_MS),
       });
 
       if (!response.ok) {
         logger.warn(
-          `[RAG WEBHOOK] AI service returned ${response.status} for event ${payload.event_id} (${event})`
+          `[RAG WEBHOOK] AI service returned ${response.status} for event ${payload.event_id} (${event}, source=${source})`
         );
         return { dispatched: false, status: response.status, payload };
       }
 
-      logger.info(`[RAG WEBHOOK] Sent ${event} (event_id=${payload.event_id}) to AI service`);
+      logger.info(
+        `[RAG WEBHOOK] Sent ${event} (source=${source}, event_id=${payload.event_id}) to AI service`
+      );
       return { dispatched: true, status: response.status, payload };
     } catch (err) {
-      logger.warn(`[RAG WEBHOOK] Failed to send ${event} (${payload.event_id}): ${err.message}`);
+      logger.warn(
+        `[RAG WEBHOOK] Failed to send ${event} (source=${source}, ${payload.event_id}): ${err.message}`
+      );
       return { dispatched: false, error: err.message, payload };
     }
   }
@@ -278,6 +293,40 @@ export class RagService {
           category: f.category,
           display_order: f.display_order,
           updated_at: f.updated_at,
+        },
+      });
+    }
+
+    for (const c of raw.cats || []) {
+      const content = [
+        `Nama Kucing: ${c.name} (${c.cat_code}).`,
+        `Status Adopsi: ${c.status}.`,
+        `Berada di Kafe: ${c.is_in_cafe}.`,
+        c.shelter_name ? `Asal Mitra Shelter: ${c.shelter_name}.` : null,
+        `Jenis Kelamin: ${c.gender}, Usia: ${c.age_category} (Tahun Lahir ${c.birth_year}), Berat: ${c.weight_kg} kg.`,
+        `Keramahan: ${c.friendliness_score}/5, Energi: ${c.energy_level}, Perlu Diajak Main Rutin: ${c.needs_regular_play}.`,
+        `Cocok dengan Anak: ${c.compatible_with_kids}, Cocok dengan Kucing Lain: ${c.compatible_with_cats}, Butuh Teman Kucing: ${c.requires_cat_companion}.`,
+        `Syarat Hunian: ${c.req_housing}, Area Perawatan: ${c.req_care_area}, Pengalaman Adopter: ${c.req_experience}.`,
+        c.care_needs ? `Kebutuhan Perawatan: ${c.care_needs}.` : null,
+        c.story ? `Cerita / Karakter: ${c.story}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      documents.push({
+        doc_id: `cats:${c.id}`,
+        source: 'cats',
+        title: `Kucing Bilik Kucing: ${c.name} (${c.cat_code})`,
+        content,
+        metadata: {
+          cat_code: c.cat_code,
+          status: c.status,
+          age_category: c.age_category,
+          gender: c.gender,
+          is_in_cafe: c.is_in_cafe,
+          energy_level: c.energy_level,
+          friendliness_score: c.friendliness_score,
+          updated_at: c.updated_at,
         },
       });
     }

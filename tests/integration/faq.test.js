@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 
 vi.mock('../../src/config/database.js', () => ({
@@ -25,6 +25,7 @@ vi.mock('../../src/config/redis.js', () => ({
 vi.mock('../../src/repositories/user.repository.js');
 vi.mock('../../src/repositories/faq.repository.js');
 
+import { env } from '../../src/config/env.js';
 import { UserRepository } from '../../src/repositories/user.repository.js';
 import { FaqRepository } from '../../src/repositories/faq.repository.js';
 import { AuthService } from '../../src/services/auth.service.js';
@@ -54,8 +55,21 @@ describe('FAQs Integration Tests (/api/v1/faqs)', () => {
     });
   };
 
+  let originalRagUrl;
+  let originalRagToken;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    originalRagUrl = env.RAG.WEBHOOK_URL;
+    originalRagToken = env.RAG.INBOUND_TOKEN;
+    env.RAG.WEBHOOK_URL = '';
+    env.RAG.INBOUND_TOKEN = '';
+  });
+
+  afterEach(() => {
+    env.RAG.WEBHOOK_URL = originalRagUrl;
+    env.RAG.INBOUND_TOKEN = originalRagToken;
+    vi.restoreAllMocks();
   });
 
   it('GET /api/v1/faqs should force isActive=true for non-admin and allow is_active=false for Admin', async () => {
@@ -198,5 +212,61 @@ describe('FAQs Integration Tests (/api/v1/faqs)', () => {
       .delete(`/api/v1/faqs/${sampleId}`)
       .set('Authorization', `Bearer ${adminToken}`);
     expect(missingRes.status).toBe(404);
+  });
+
+  it('should dispatch instant RAG webhooks (source=faqs) on create, deactivate, and delete', async () => {
+    env.RAG.WEBHOOK_URL = 'https://rag.bilikkucing.test/events';
+    env.RAG.INBOUND_TOKEN = 'test-chatbot-token';
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200 });
+
+    mockAdminAuth();
+    FaqRepository.create.mockResolvedValueOnce({
+      id: sampleId,
+      question: 'FAQ Baru?',
+      answer: 'Jawaban FAQ baru.',
+      category: 'Umum',
+      is_active: true,
+      updated_at: '2026-12-17T10:00:00.000Z',
+    });
+    const createRes = await request(app)
+      .post('/api/v1/faqs')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ question: 'FAQ Baru?', answer: 'Jawaban FAQ baru.' });
+    expect(createRes.status).toBe(201);
+
+    mockAdminAuth();
+    FaqRepository.findById.mockResolvedValueOnce({ id: sampleId, is_active: true });
+    FaqRepository.update.mockResolvedValueOnce({
+      id: sampleId,
+      is_active: false,
+      updated_at: '2026-12-17T10:05:00.000Z',
+    });
+    const deactivateRes = await request(app)
+      .put(`/api/v1/faqs/${sampleId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ is_active: false });
+    expect(deactivateRes.status).toBe(200);
+
+    mockAdminAuth();
+    FaqRepository.findById.mockResolvedValueOnce({ id: sampleId });
+    FaqRepository.delete.mockResolvedValueOnce(1);
+    const delRes = await request(app)
+      .delete(`/api/v1/faqs/${sampleId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(delRes.status).toBe(200);
+
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    const sentPayloads = fetchSpy.mock.calls.map(([, opts]) => JSON.parse(opts.body));
+    expect(sentPayloads.map((p) => p.event)).toEqual([
+      'knowledge.created',
+      'knowledge.deleted',
+      'knowledge.deleted',
+    ]);
+    for (const p of sentPayloads) {
+      expect(p.source).toBe('faqs');
+      expect(p.doc_id).toBe(`faqs:${sampleId}`);
+      expect(p.knowledge_id).toBe(sampleId);
+    }
+    expect(fetchSpy.mock.calls[0][1].headers.Authorization).toBe('Bearer test-chatbot-token');
   });
 });
