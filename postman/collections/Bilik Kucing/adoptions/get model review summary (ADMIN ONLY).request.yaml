@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Ringkasan Statistik Ulasan Model (`GET /api/v1/adoptions/reviews/summary`)
+
+  Mengambil ringkasan `total_reviews`, `average_rating`, `average_sentiment_score_0_100`, distribusi sentimen, dan jumlah `needs_review_count`.
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/reviews/summary"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 14000

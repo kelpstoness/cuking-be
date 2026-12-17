@@ -34,16 +34,16 @@ export class FeedbackService {
    * Call external Sentiment AI service (`POST /predict` with `X-Sentiment-Key`).
    * Non-fatal: logs warning and returns null on missing config, non-2xx, or timeout.
    */
-  static async analyzeCommentSentiment(text) {
-    const baseUrl = env.SENTIMENT?.BASE_URL;
+  static async analyzeCommentSentiment(text, sentimentConfig = env.SENTIMENT) {
+    const baseUrl = sentimentConfig?.BASE_URL;
     if (!baseUrl) {
       return null;
     }
 
-    const timeoutMs = env.SENTIMENT?.TIMEOUT_MS || 10000;
+    const timeoutMs = sentimentConfig?.TIMEOUT_MS || 10000;
     const headers = { 'Content-Type': 'application/json' };
-    if (env.SENTIMENT?.API_KEY) {
-      headers['X-Sentiment-Key'] = env.SENTIMENT.API_KEY;
+    if (sentimentConfig?.API_KEY) {
+      headers['X-Sentiment-Key'] = sentimentConfig.API_KEY;
     }
 
     try {

@@ -1,0 +1,22 @@
+$kind: http-request
+description: |-
+  # Riwayat Ulasan Model Saya (`GET /api/v1/adoptions/reviews/me`)
+
+  Mengambil daftar ulasan model rekomendasi milik user yang sedang login.
+
+  - **Akses**: Authenticated User (`Bearer {{CUKING_TOKEN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/reviews/me?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: preference_id
+    value: "{{ID_PREFERENCE}}"
+    disabled: true
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+order: 12000

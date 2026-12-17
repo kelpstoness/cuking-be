@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { AdoptionController } from '../controllers/adoption.controller.js';
+import { ModelReviewController } from '../controllers/modelReview.controller.js';
 import {
   authenticate,
   authorize,
@@ -12,6 +13,10 @@ import {
   adminUpdateTicketSchema,
   ticketIdParamSchema,
 } from '../validations/adoption.validation.js';
+import {
+  createModelReviewSchema,
+  modelReviewIdParamSchema,
+} from '../validations/modelReview.validation.js';
 
 const router = Router();
 
@@ -75,5 +80,30 @@ router.patch(
 
 // AI Training Pairs Export (Admin or AI Service)
 router.get('/training-pairs', authenticateAiOrAdmin, AdoptionController.getTrainingPairs);
+
+// Recommendation Model Reviews & Sentiment Analysis (/reviews/me & /reviews/summary must precede /reviews/:id)
+router.post(
+  '/reviews',
+  authenticate,
+  validate(createModelReviewSchema, 'body'),
+  ModelReviewController.create
+);
+router.get('/reviews/me', authenticate, ModelReviewController.getMyReviews);
+router.get('/reviews/summary', authenticate, authorize('admin'), ModelReviewController.getSummary);
+router.get('/reviews', authenticate, authorize('admin'), ModelReviewController.getAll);
+router.post(
+  '/reviews/:id/analyze',
+  authenticate,
+  authorize('admin'),
+  validate(modelReviewIdParamSchema, 'params'),
+  ModelReviewController.reanalyzeSentiment
+);
+router.delete(
+  '/reviews/:id',
+  authenticate,
+  authorize('admin'),
+  validate(modelReviewIdParamSchema, 'params'),
+  ModelReviewController.delete
+);
 
 export default router;

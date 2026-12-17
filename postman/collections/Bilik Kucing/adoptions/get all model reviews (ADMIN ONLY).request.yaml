@@ -1,0 +1,45 @@
+$kind: http-request
+description: |-
+  # Daftar Semua Ulasan Model (`GET /api/v1/adoptions/reviews`)
+
+  Mengambil seluruh ulasan model rekomendasi kucing untuk monitoring kualitas rekomendasi & analisis sentimen di Dashboard Admin.
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/reviews?page=1&limit=10"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+  - key: rating
+    value: "5"
+    disabled: true
+  - key: sentiment_label
+    value: "Positif"
+    disabled: true
+    description: "Pilihan: Positif | Netral | Negatif"
+  - key: needs_review
+    value: "false"
+    disabled: true
+    description: "true | false"
+  - key: search
+    value: ""
+    disabled: true
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const first = res?.data?.[0];
+          if (first?.id) {
+              pm.collectionVariables.set("ID_MODEL_REVIEW", first.id);
+              pm.environment.set("ID_MODEL_REVIEW", first.id);
+          }
+      }
+    language: text/javascript
+order: 13000

@@ -1,0 +1,26 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/reviews/summary"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Model review summary retrieved successfully",
+        "data": {
+          "total_reviews": 12,
+          "average_rating": 4.67,
+          "average_sentiment_score_0_100": 88.45,
+          "positive_count": 10,
+          "neutral_count": 1,
+          "negative_count": 1,
+          "needs_review_count": 1
+        }
+      }
+order: 1000

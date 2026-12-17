@@ -63,9 +63,12 @@ export async function checkAiServicesHealth({ timeoutMs = 2500 } = {}) {
     ? { Authorization: `Bearer ${env.RAG.INBOUND_TOKEN}` }
     : {};
 
-  const sentimentUrl = env.SENTIMENT?.BASE_URL || '';
-  const sentimentHeaders = env.SENTIMENT?.API_KEY
-    ? { 'X-Sentiment-Key': env.SENTIMENT.API_KEY }
+  const activeSentiment = env.MODEL_REVIEW_SENTIMENT?.BASE_URL
+    ? env.MODEL_REVIEW_SENTIMENT
+    : env.SENTIMENT;
+  const sentimentUrl = activeSentiment?.BASE_URL || '';
+  const sentimentHeaders = activeSentiment?.API_KEY
+    ? { 'X-Sentiment-Key': activeSentiment.API_KEY }
     : {};
 
   const [aiRecommendation, aiChatbot, aiSentiment] = await Promise.all([
