@@ -3,8 +3,7 @@
  * @returns { Promise<void> }
  */
 export const seed = async (knex) => {
-  await knex('cat_photos').del();
-  await knex('cats').del();
+  if (await knex('cats').select('id').first()) return;
 
   const shelters = await knex('shelters').select('id', 'name').orderBy('created_at', 'asc');
   const primaryShelterId = shelters[0]?.id || null;

@@ -3,10 +3,8 @@
  * @returns { Promise<void> }
  */
 export const seed = async (knex) => {
-  await knex('reservations').del();
-  await knex('feedbacks').del();
-
-  await knex('reservations').insert([
+  if (!(await knex('reservations').select('id').first())) {
+    await knex('reservations').insert([
     {
       reservation_code: 'RSV-2026-0001',
       user_id: null,
@@ -36,9 +34,11 @@ export const seed = async (knex) => {
       admin_notes: 'Sudah dikonfirmasi via WhatsApp',
       confirmed_at: knex.fn.now(),
     },
-  ]);
+    ]);
+  }
 
-  await knex('feedbacks').insert([
+  if (!(await knex('feedbacks').select('id').first())) {
+    await knex('feedbacks').insert([
     {
       user_id: null,
       customer_name: 'Rina Wijaya',
@@ -72,5 +72,6 @@ export const seed = async (knex) => {
       is_wa_notified: true,
       is_simulated: true,
     },
-  ]);
+    ]);
+  }
 };
