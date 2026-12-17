@@ -29,6 +29,7 @@ Backend REST API untuk platform digital dan manajemen operasional **Bilik Kucing
    - [8.13 Customer Feedbacks & Sentiment AI (`/api/v1/feedbacks`)](#813-customer-feedbacks--sentiment-ai-apiv1feedbacks)
    - [8.14 Chatbot AI RAG & Knowledge (`/api/v1/rag`)](#814-chatbot-ai-rag--knowledge-apiv1rag)
    - [8.15 Security Logs & IP Tracking (`/api/v1/security`)](#815-security-logs--ip-tracking-apiv1security)
+   - [8.16 Frequently Asked Questions (`/api/v1/faqs`)](#816-frequently-asked-questions-apiv1faqs)
 9. [Kontrak Integrasi Layanan AI & Webhook](#9-kontrak-integrasi-layanan-ai--webhook)
 10. [Pengujian & Panduan Postman](#10-pengujian--panduan-postman)
 
@@ -65,7 +66,7 @@ flowchart LR
 | **Media & Spreadsheet** | Cloudinary, Multer, SheetJS (`xlsx`) | Upload single/multi-gambar (WebP), parse/export `.xlsx`/`.xls`/`.csv` |
 | **Email & Queue** | Nodemailer, BullMQ | Email OTP (`otp-email.html`), email reservasi HTML + plain-text (`reservation-email.html`), & antrean async email/WA via BullMQ Redis |
 | **Keamanan & Tracing** | Helmet, CORS, `express-rate-limit` (In-Memory), `sanitize-html`, Winston, Morgan | Proteksi header HTTP, multi-origin CORS (`exposedHeaders: ['X-Request-Id']`), sanitasi HTML artikel, `X-Request-Id` tracing, & audit log (`logs/security.log`) |
-| **Testing** | Vitest + Supertest | **25 test suites / 220 unit & integration tests** |
+| **Testing** | Vitest + Supertest | **26 test suites / 230 unit & integration tests** |
 | **Containerization** | Docker & Docker Compose | Orchestration container App, PostgreSQL 16, dan Redis 7 |
 
 ---
@@ -102,7 +103,7 @@ flowchart LR
 
 ## 3. Skema Database
 
-Database PostgreSQL dikelola melalui **27 file migrasi** dan **6 seeder** di `database/`.
+Database PostgreSQL dikelola melalui **28 file migrasi** dan **7 seeder** di `database/`.
 
 | Tabel | Peran & Keterangan Utama |
 | :--- | :--- |
@@ -122,6 +123,7 @@ Database PostgreSQL dikelola melalui **27 file migrasi** dan **6 seeder** di `da
 | `articles` | Artikel edukasi dengan `slug` unik (terkunci setelah publish), status `Draft`/`Published`, `focus_keyword`, `tags` (`jsonb`), `is_noindex`, dan metadata SEO |
 | `site_settings` | Pengaturan situs singleton (nama kafe, `logo_url`, hero slider, alamat, Google Maps, jam buka, `whatsapp_number`, `adoption_whatsapp_number`, knowledge dasar chatbot) |
 | `chatbot_knowledge` | Dokumen pengetahuan tambahan untuk sinkronisasi RAG Chatbot AI (input teks atau `.txt`/`.md`) |
+| `faqs` | Daftar FAQ Bilik Kucing (`question`, `answer`, enum `category` terkunci, `display_order`, `is_active`; otomatis ditarik ke RAG Chatbot) |
 
 ---
 
@@ -130,28 +132,28 @@ Database PostgreSQL dikelola melalui **27 file migrasi** dan **6 seeder** di `da
 ```text
 BE/
 ├── database/
-│   ├── migrations/             # 27 file migrasi Knex (20261109.. hingga 20261217..)
-│   └── seeds/                  # 01_seed_users .. 06_seed_cats (UUID tetap untuk BK001-BK006)
+│   ├── migrations/             # 28 file migrasi Knex (20261109.. hingga 20261217..)
+│   └── seeds/                  # 01_seed_users .. 07_seed_faqs (UUID tetap untuk BK001-BK006)
 ├── postman/
-│   ├── collections/Bilik Kucing/   # 14 folder request YAML (Git-synced)
+│   ├── collections/Bilik Kucing/   # 15 folder request YAML (Git-synced)
 │   └── exports/                    # Bilik_Kucing.postman_collection.json (v2.1 ready import)
 ├── src/
 │   ├── assets/                 # Aset gambar statis (logo-white.png)
 │   ├── config/                 # env.js, database.js, redis.js, cloudinary.js
 │   ├── constants/              # httpStatus.js, errorCodes.js
-│   ├── controllers/            # 16 HTTP controllers (adoption, article, auth, cat, dashboard, feedback, health, menu, modelReview, promo, rag, reservation, security, shelter, siteSetting, user)
+│   ├── controllers/            # 17 HTTP controllers (adoption, article, auth, cat, dashboard, faq, feedback, health, menu, modelReview, promo, rag, reservation, security, shelter, siteSetting, user)
 │   ├── middlewares/            # auth, errorHandler, notFound, rateLimiter, requestId, securityMonitor, upload, validate
 │   ├── queues/                 # notification.queue.js (BullMQ email & WhatsApp queue + direct fallback)
-│   ├── repositories/           # 13 Knex repositories (termasuk dashboard & modelReview)
-│   ├── routes/                 # 15 route modules + index.js
-│   ├── services/               # 13 business logic & external AI integration services
+│   ├── repositories/           # 14 Knex repositories (termasuk dashboard, faq, & modelReview)
+│   ├── routes/                 # 16 route modules + index.js
+│   ├── services/               # 14 business logic & external AI integration services
 │   ├── templates/              # otp-email.html, otpEmail.template.js, reservation-email.html, reservationEmail.template.js
 │   ├── utils/                  # adoptionMatcher, apiResponse, appError, cookie, logger, mailer, securityLogger, spreadsheet
-│   ├── validations/            # 13 Zod validation schemas
+│   ├── validations/            # 14 Zod validation schemas
 │   ├── app.js                  # Setup Express, requestId, security middleware, routes, error handler
 │   └── server.js               # Bootstrap HTTP server & graceful shutdown
 ├── tests/
-│   ├── integration/            # 10 integration test suites (Supertest)
+│   ├── integration/            # 11 integration test suites (Supertest)
 │   └── unit/                   # 15 unit test suites (Vitest)
 ├── .env.example                # Template 48 variabel environment
 ├── Dockerfile                  # Multi-stage image build
@@ -643,7 +645,7 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/rag/documents` | **RAG Webhook Secret** | Header `x-rag-webhook-secret`; Query: `sources`, `updated_after` | Mengambil dokumen teks bersih teragregasi dari `site_settings`, `chatbot_knowledge` (`is_active = true`), `menus`, `promos`, `shelters`, dan `articles` untuk indexing Vector DB. |
+| `GET` | `/api/v1/rag/documents` | **RAG Webhook Secret** | Header `x-rag-webhook-secret`; Query: `sources`, `updated_after` | Mengambil dokumen teks bersih teragregasi dari `site_settings`, `chatbot_knowledge` (`is_active = true`), `menus`, `promos`, `shelters`, `articles`, dan **`faqs` (`is_active = true`)** untuk indexing Vector DB. |
 | `GET` | `/api/v1/rag/knowledge/:id` | **RAG Webhook Secret** | Header `x-rag-webhook-secret`; Param `id` (UUID) | Mengambil satu dokumen `chatbot_knowledge` aktif (*Redis Cache-Aside*). |
 | `GET` | `/api/v1/rag/knowledge` | **Admin Only** | Query: `page=1`, `limit=10`, `category` (`FAQ & Umum`, `Aturan Kafe`, `Panduan Adopsi`, `Event`, `Operasional`), `is_active`, `search` | Daftar entri knowledge base tambahan di Dashboard Admin. |
 | `POST` | `/api/v1/rag/knowledge` | **Admin Only** | JSON atau `form-data` (`.txt`/`.md` key `file` maks 2 MB): `title`, `category`, `content`, `tags`, `is_active` | Menambah knowledge baru dan memicu webhook `knowledge.created` ke `RAG_WEBHOOK_URL`. |
@@ -658,6 +660,20 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/security/logs` | **Admin Only** | Query: `limit=50` (maks 200), `event` (`RATE_LIMIT_EXCEEDED`, `AUTH_FAILED`, `ACCESS_FORBIDDEN`, `REFRESH_TOKEN_REUSE`, `SUSPICIOUS_PROBE`), `ip`, `level` (`warn`/`error`) | Membaca log insiden keamanan terbaru beserta `request_id` (buffer memori + file `logs/security.log`). |
 | `GET` | `/api/v1/security/summary` | **Admin Only** | — | Ringkasan total event, jumlah alert `SUSPECTED_BRUTE_FORCE_OR_ABUSE` (`strikes_15m >= 10`), distribusi event, dan Top 10 IP terbanyak. |
+
+---
+
+### 8.16 Frequently Asked Questions (`/api/v1/faqs`)
+
+Enum `category` dikunci ke: `Umum`, `Adopsi`, `Kafe & Reservasi`, `Catroom`. FAQ aktif (`is_active = true`) otomatis ikut ditarik pada sumber `faqs` di `GET /api/v1/rag/documents`.
+
+| Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/faqs` | Public / Optional JWT | Query: `page=1`, `limit=20`, `category`, `is_active` *(Admin only)*, `search` | Daftar FAQ urut `display_order ASC, created_at ASC`. Non-admin selalu difilter ke `is_active = true`. |
+| `GET` | `/api/v1/faqs/:id` | Public / Optional JWT | Param `id` (UUID) | Detail 1 FAQ (*Redis Cache-Aside*). Mengembalikan `404` bila `is_active = false` untuk non-admin. |
+| `POST` | `/api/v1/faqs` | **Admin Only** | `question` (`5`–`300`), `answer` (`5`–`5000`), opsional `category` (default `Umum`), `display_order` (int `>= 0`), `is_active` | Menambahkan item FAQ baru. |
+| `PUT` | `/api/v1/faqs/:id` | **Admin Only** | Param `id` (UUID); body opsional sama seperti `POST` | Memperbarui FAQ & menginvalidasi cache Redis. |
+| `DELETE` | `/api/v1/faqs/:id` | **Admin Only** | Param `id` (UUID) | Menghapus FAQ & menginvalidasi cache Redis. |
 
 ---
 
@@ -680,12 +696,12 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 npm test
 ```
 
-Seluruh **25 suite test (220 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
+Seluruh **26 suite test (230 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
 
 ### Import & Setup Koleksi Postman
 
 Koleksi siap pakai tersedia dalam dua bentuk:
-- **File Export v2.1 (Siap Import Langsung)**: [`postman/exports/Bilik_Kucing.postman_collection.json`](postman/exports/Bilik_Kucing.postman_collection.json) (**14 folder | 108 request | 200 example | 22 variable**).
+- **File Export v2.1 (Siap Import Langsung)**: [`postman/exports/Bilik_Kucing.postman_collection.json`](postman/exports/Bilik_Kucing.postman_collection.json) (**15 folder | 113 request | 202 example | 23 variable**).
 - **Koleksi Lokal YAML (Git-Synced)**: [`postman/collections/Bilik Kucing/`](postman/collections/Bilik%20Kucing/) *(buka folder repository di Postman Desktop untuk sinkronisasi langsung dengan Git)*.
 
 #### Variabel Environment Postman

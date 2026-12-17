@@ -155,6 +155,41 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
       expect(articleDoc.content).not.toContain('<p>');
       expect(articleDoc.content).toContain('Berikan makanan khusus kitten .');
     });
+
+    it('should include formatted faqs documents when sources=faqs is requested', async () => {
+      RagRepository.getRagSourcesData.mockResolvedValueOnce({
+        siteSettings: [],
+        knowledge: [],
+        menus: [],
+        promos: [],
+        shelters: [],
+        articles: [],
+        faqs: [
+          {
+            id: 'faq-uuid-1',
+            question: 'Apakah wajib reservasi sebelum datang?',
+            answer: 'Disarankan reservasi terutama saat akhir pekan.',
+            category: 'Kafe & Reservasi',
+            display_order: 1,
+            updated_at: '2026-12-17T10:00:00.000Z',
+          },
+        ],
+      });
+
+      const res = await request(app)
+        .get('/api/v1/rag/documents?sources=faqs')
+        .set('x-rag-webhook-secret', 'test-rag-webhook-secret');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.sources_included).toEqual(['faqs']);
+      expect(res.body.data.total_documents).toBe(1);
+      expect(res.body.data.documents[0]).toMatchObject({
+        doc_id: 'faqs:faq-uuid-1',
+        source: 'faqs',
+        title: 'FAQ (Kafe & Reservasi): Apakah wajib reservasi sebelum datang?',
+      });
+      expect(res.body.data.documents[0].content).toContain('Disarankan reservasi');
+    });
   });
 
   describe('POST /api/v1/rag/knowledge (Admin Only + Webhook)', () => {

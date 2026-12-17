@@ -1,0 +1,40 @@
+$kind: http-request
+description: |-
+  # Tambah FAQ Baru (`POST /api/v1/faqs`)
+
+  Menambahkan pertanyaan FAQ baru. FAQ yang aktif (`is_active: true`) otomatis ikut disinkronkan ke Chatbot AI melalui `GET /api/v1/rag/documents`.
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+  - **Enum `category` (Terkunci)**: `Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`
+url: "{{LOCAL_BILIK}}api/v1/faqs"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "question": "Apakah anak di bawah umur boleh masuk ke Catroom?",
+      "answer": "Anak di bawah usia 12 tahun diperbolehkan masuk ke Catroom dengan pendampingan penuh orang tua/wali demi kenyamanan kucing dan keamanan pengunjung.",
+      "category": "Catroom",
+      "display_order": 5,
+      "is_active": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          const id = res?.data?.id;
+          if (id) {
+              pm.collectionVariables.set("ID_FAQ", id);
+              pm.environment.set("ID_FAQ", id);
+          }
+      }
+    language: text/javascript
+order: 3000

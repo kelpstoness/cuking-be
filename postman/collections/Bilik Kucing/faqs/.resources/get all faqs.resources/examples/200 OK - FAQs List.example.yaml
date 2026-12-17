@@ -1,0 +1,35 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/faqs?page=1&limit=20"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "FAQs retrieved successfully",
+        "data": [
+          {
+            "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+            "question": "Di mana lokasi dan kapan jam operasional Bilik Kucing?",
+            "answer": "Bilik Kucing berlokasi di Depok, Jawa Barat. Jam operasional kami umumnya Selasa-Minggu pukul 10.00-21.00 WIB dan tutup setiap hari Senin.",
+            "category": "Umum",
+            "display_order": 1,
+            "is_active": true,
+            "created_at": "2026-12-17T10:00:00.000Z",
+            "updated_at": "2026-12-17T10:00:00.000Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 1,
+          "totalPages": 1
+        }
+      }
+order: 1000

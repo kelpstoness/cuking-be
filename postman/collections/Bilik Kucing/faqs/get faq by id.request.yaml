@@ -1,0 +1,10 @@
+$kind: http-request
+description: |-
+  # Detail FAQ (`GET /api/v1/faqs/:id`)
+
+  Mengambil satu item FAQ berdasarkan UUID (*Redis Cache-Aside*). Mengembalikan `404` bila FAQ nonaktif dan pemanggil bukan Admin.
+
+  - **Akses**: Publik / Optional JWT
+url: "{{LOCAL_BILIK}}api/v1/faqs/{{ID_FAQ}}"
+method: GET
+order: 2000

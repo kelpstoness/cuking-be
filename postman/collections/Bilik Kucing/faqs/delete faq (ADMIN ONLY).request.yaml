@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Hapus FAQ (`DELETE /api/v1/faqs/:id`)
+
+  Menghapus FAQ secara permanen dan menginvalidasi cache Redis.
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/faqs/{{ID_FAQ}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5000

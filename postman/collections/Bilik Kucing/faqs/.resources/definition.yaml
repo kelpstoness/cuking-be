@@ -1,0 +1,9 @@
+$kind: collection
+description: |-
+  # Frequently Asked Questions (`/api/v1/faqs`)
+
+  Mengelola daftar pertanyaan umum (FAQ) Bilik Kucing yang ditampilkan ke publik dan otomatis ikut ditarik oleh layanan Chatbot RAG melalui `GET /api/v1/rag/documents`.
+
+  - **Enum `category` (Terkunci)**: `Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`
+  - **Visibilitas**: FAQ dengan `is_active = false` disembunyikan dari publik dan hanya tampil untuk **Admin**.
+order: 15000

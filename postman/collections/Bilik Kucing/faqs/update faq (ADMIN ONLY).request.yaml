@@ -1,0 +1,26 @@
+$kind: http-request
+description: |-
+  # Update FAQ (`PUT /api/v1/faqs/:id`)
+
+  Memperbarui pertanyaan, jawaban, kategori (`Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`), `display_order`, atau `is_active`.
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/faqs/{{ID_FAQ}}"
+method: PUT
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "question": "Apakah anak di bawah 12 tahun boleh masuk ke area Catroom?",
+      "category": "Catroom",
+      "display_order": 5,
+      "is_active": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 4000

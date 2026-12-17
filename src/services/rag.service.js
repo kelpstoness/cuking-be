@@ -16,6 +16,7 @@ export const ALL_RAG_SOURCES = [
   'promos',
   'shelters',
   'articles',
+  'faqs',
 ];
 
 const SOURCE_ALIASES = {
@@ -27,6 +28,8 @@ const SOURCE_ALIASES = {
   promos: 'promos',
   shelters: 'shelters',
   articles: 'articles',
+  faq: 'faqs',
+  faqs: 'faqs',
 };
 
 export const stripHtml = (html) => {
@@ -257,6 +260,24 @@ export class RagService {
           slug: a.slug,
           published_at: a.published_at,
           updated_at: a.updated_at,
+        },
+      });
+    }
+
+    for (const f of raw.faqs || []) {
+      documents.push({
+        doc_id: `faqs:${f.id}`,
+        source: 'faqs',
+        title: `FAQ (${f.category}): ${f.question}`,
+        content: [
+          `Pertanyaan: ${f.question}`,
+          `Kategori: ${f.category}.`,
+          `Jawaban: ${f.answer}`,
+        ].join('\n'),
+        metadata: {
+          category: f.category,
+          display_order: f.display_order,
+          updated_at: f.updated_at,
         },
       });
     }
