@@ -107,6 +107,7 @@ export class RagRepository {
       promos: [],
       shelters: [],
       articles: [],
+      faqs: [],
     };
 
     const applyUpdatedAfter = (query, col = 'updated_at') => {
@@ -201,6 +202,20 @@ export class RagRepository {
           .orderBy('published_at', 'desc')
           .then((rows) => {
             result.articles = rows;
+          })
+      );
+    }
+
+    if (requested.has('faqs') || requested.has('faq')) {
+      tasks.push(
+        db('faqs')
+          .select('id', 'question', 'answer', 'category', 'display_order', 'updated_at')
+          .where({ is_active: true })
+          .modify((q) => applyUpdatedAfter(q, 'updated_at'))
+          .orderBy('display_order', 'asc')
+          .orderBy('created_at', 'asc')
+          .then((rows) => {
+            result.faqs = rows;
           })
       );
     }

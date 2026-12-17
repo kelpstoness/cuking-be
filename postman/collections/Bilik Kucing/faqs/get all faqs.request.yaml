@@ -1,0 +1,39 @@
+$kind: http-request
+description: |-
+  # Daftar FAQ Bilik Kucing (`GET /api/v1/faqs`)
+
+  Mengambil daftar FAQ terurut berdasarkan `display_order ASC, created_at ASC`.
+
+  - **Akses**: Publik / Optional JWT (`Bearer {{CUKING_ADMIN}}` untuk melihat FAQ nonaktif)
+  - **Enum `category`**: `Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`
+url: "{{LOCAL_BILIK}}api/v1/faqs?page=1&limit=20"
+method: GET
+queryParams:
+  - key: page
+    value: "1"
+  - key: limit
+    value: "20"
+  - key: category
+    value: "Adopsi"
+    disabled: true
+    description: "Pilihan: Umum | Adopsi | Kafe & Reservasi | Catroom"
+  - key: is_active
+    value: "true"
+    disabled: true
+    description: "Admin Only (non-admin selalu difilter ke is_active=true)"
+  - key: search
+    value: ""
+    disabled: true
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const res = pm.response.json();
+          const first = res?.data?.[0];
+          if (first?.id) {
+              pm.collectionVariables.set("ID_FAQ", first.id);
+              pm.environment.set("ID_FAQ", first.id);
+          }
+      }
+    language: text/javascript
+order: 1000

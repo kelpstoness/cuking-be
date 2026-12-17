@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a6bdb6bb-9e57-58d5-a62d-cf45d9feb3d1",
     "name": "Bilik Kucing",
-    "description": "# Bilik Kucing — Cat Cafe & Eatery (REST API)\n\nKoleksi dokumentasi & pengujian endpoint Backend REST API **Bilik Kucing — Cat Cafe & Eatery** (Express.js, PostgreSQL, Knex, Redis, Cloudinary, Nodemailer).\n\n## Variabel Environment / Collection\n- `{{LOCAL_BILIK}}`: Base URL API (contoh: `http://localhost:5000/`)\n- `{{CUKING_TOKEN}}`: Access Token JWT (`15m`) untuk role **`user`** (terisi otomatis saat login)\n- `{{CUKING_ADMIN}}`: Access Token JWT (`15m`) untuk role **`admin`** (terisi otomatis saat login admin)\n- `{{REFRESH_TOKEN}}`: Refresh Token (`7d`) dari `HttpOnly` cookie `refresh_token`\n- `{{ID_USER}}`: UUID user aktif untuk pengujian endpoint `/api/v1/users/:id`\n- `{{ID_SHELTER}}`: UUID shelter aktif untuk pengujian endpoint `/api/v1/shelters/:id`\n- `{{ID_MENU}}`: UUID menu aktif untuk pengujian endpoint `/api/v1/menus/:id`\n- `{{ID_PROMO}}`: UUID promo aktif untuk pengujian endpoint `/api/v1/promos/:id`\n- `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`\n- `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`\n- `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`\n- `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-A1B2C3D4`) untuk cek status publik\n- `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`\n- `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`\n- `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)\n- `{{AI_WEBHOOK_SECRET}}`: Secret header `x-ai-webhook-secret` untuk Model Rekomendasi AI (`/api/v1/cats/ai-feed` & `/api/v1/adoptions/training-pairs`)\n- `{{ID_CAT}}` / `{{CODE_CAT}}`: UUID / kode kucing aktif (`BK001`, dst.)\n- `{{ID_PREFERENCE}}` / `{{ID_RECOMMENDATION}}` / `{{ID_ADOPTION_TICKET}}` / `{{ID_MODEL_REVIEW}}`: UUID preferensi Step 1, rekomendasi AI, tiket adopsi, dan ulasan model aktif\n\n## Akun Seeder Default (`password123`)\n- **Admin**: `admin@catcafe.com` (`is_email_verified: true`)\n- **User (Verified)**: `john.doe@example.com` (`is_email_verified: true`)\n- **User (Unverified)**: `jane@example.com` (`is_email_verified: false`)\n\n## Korelasi Request & Kode Error\n- **Header `X-Request-Id`**: Setiap response membawa `X-Request-Id` (memakai header `X-Request-Id` yang valid dari client atau auto-generate 8-hex); error JSON turut menyertakan `request_id`.\n- **Field `code` (`ErrorCode`)**: Error bisnis terstruktur menyertakan `code` (mis. `EMAIL_HAS_PASSWORD`, `ACTIVE_TICKET_LIMIT`, `INVALID_TRANSITION`, `CAT_NOT_AVAILABLE`) agar frontend tidak bergantung pada pencocokan teks pesan.",
+    "description": "# Bilik Kucing — Cat Cafe & Eatery (REST API)\n\nKoleksi dokumentasi & pengujian endpoint Backend REST API **Bilik Kucing — Cat Cafe & Eatery** (Express.js, PostgreSQL, Knex, Redis, Cloudinary, Nodemailer).\n\n## Variabel Environment / Collection\n- `{{LOCAL_BILIK}}`: Base URL API (contoh: `http://localhost:5000/`)\n- `{{CUKING_TOKEN}}`: Access Token JWT (`15m`) untuk role **`user`** (terisi otomatis saat login)\n- `{{CUKING_ADMIN}}`: Access Token JWT (`15m`) untuk role **`admin`** (terisi otomatis saat login admin)\n- `{{REFRESH_TOKEN}}`: Refresh Token (`7d`) dari `HttpOnly` cookie `refresh_token`\n- `{{ID_USER}}`: UUID user aktif untuk pengujian endpoint `/api/v1/users/:id`\n- `{{ID_SHELTER}}`: UUID shelter aktif untuk pengujian endpoint `/api/v1/shelters/:id`\n- `{{ID_MENU}}`: UUID menu aktif untuk pengujian endpoint `/api/v1/menus/:id`\n- `{{ID_PROMO}}`: UUID promo aktif untuk pengujian endpoint `/api/v1/promos/:id`\n- `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`\n- `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`\n- `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`\n- `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-A1B2C3D4`) untuk cek status publik\n- `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`\n- `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`\n- `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)\n- `{{AI_WEBHOOK_SECRET}}`: Secret header `x-ai-webhook-secret` untuk Model Rekomendasi AI (`/api/v1/cats/ai-feed` & `/api/v1/adoptions/training-pairs`)\n- `{{ID_CAT}}` / `{{CODE_CAT}}`: UUID / kode kucing aktif (`BK001`, dst.)\n- `{{ID_PREFERENCE}}` / `{{ID_RECOMMENDATION}}` / `{{ID_ADOPTION_TICKET}}` / `{{ID_MODEL_REVIEW}}` / `{{ID_FAQ}}`: UUID preferensi Step 1, rekomendasi AI, tiket adopsi, ulasan model, dan FAQ aktif\n\n## Akun Seeder Default (`password123`)\n- **Admin**: `admin@catcafe.com` (`is_email_verified: true`)\n- **User (Verified)**: `john.doe@example.com` (`is_email_verified: true`)\n- **User (Unverified)**: `jane@example.com` (`is_email_verified: false`)\n\n## Korelasi Request & Kode Error\n- **Header `X-Request-Id`**: Setiap response membawa `X-Request-Id` (memakai header `X-Request-Id` yang valid dari client atau auto-generate 8-hex); error JSON turut menyertakan `request_id`.\n- **Field `code` (`ErrorCode`)**: Error bisnis terstruktur menyertakan `code` (mis. `EMAIL_HAS_PASSWORD`, `ACTIVE_TICKET_LIMIT`, `INVALID_TRANSITION`, `CAT_NOT_AVAILABLE`) agar frontend tidak bergantung pada pencocokan teks pesan.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -14224,6 +14224,320 @@
       "description": "# Security Logs & Attacker IP Monitoring (`/api/v1/security`)\n\nEndpoint monitoring keamanan untuk **Admin** guna melacak IP penyerang (*brute force*, *rate limit*, scanning `/.env` / `/wp-admin`, `401`/`403`, dan reuse refresh token) tanpa perlu SSH langsung ke server.\n\n- **Log File Produksi**: Tersimpan dalam format JSON lines di `logs/security.log` (rotasi 5MB x 5 file).\n- **Eskalasi Alert**: IP dengan `>= 10` pelanggaran dalam 15 menit otomatis ditandai `alert: \"SUSPECTED_BRUTE_FORCE_OR_ABUSE\"`."
     },
     {
+      "name": "faqs",
+      "item": [
+        {
+          "name": "get all faqs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/faqs?page=1&limit=20",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "faqs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "category",
+                  "value": "Adopsi",
+                  "description": "Pilihan: Umum | Adopsi | Kafe & Reservasi | Catroom",
+                  "disabled": true
+                },
+                {
+                  "key": "is_active",
+                  "value": "true",
+                  "description": "Admin Only (non-admin selalu difilter ke is_active=true)",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "# Daftar FAQ Bilik Kucing (`GET /api/v1/faqs`)\n\nMengambil daftar FAQ terurut berdasarkan `display_order ASC, created_at ASC`.\n\n- **Akses**: Publik / Optional JWT (`Bearer {{CUKING_ADMIN}}` untuk melihat FAQ nonaktif)\n- **Enum `category`**: `Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`"
+          },
+          "response": [
+            {
+              "name": "200 OK - FAQs List",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/faqs?page=1&limit=20",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "faqs"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"FAQs retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"question\": \"Di mana lokasi dan kapan jam operasional Bilik Kucing?\",\n      \"answer\": \"Bilik Kucing berlokasi di Depok, Jawa Barat. Jam operasional kami umumnya Selasa-Minggu pukul 10.00-21.00 WIB dan tutup setiap hari Senin.\",\n      \"category\": \"Umum\",\n      \"display_order\": 1,\n      \"is_active\": true,\n      \"created_at\": \"2026-12-17T10:00:00.000Z\",\n      \"updated_at\": \"2026-12-17T10:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    const first = res?.data?.[0];",
+                  "    if (first?.id) {",
+                  "        pm.collectionVariables.set(\"ID_FAQ\", first.id);",
+                  "        pm.environment.set(\"ID_FAQ\", first.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "get faq by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/faqs/{{ID_FAQ}}",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "faqs",
+                "{{ID_FAQ}}"
+              ]
+            },
+            "description": "# Detail FAQ (`GET /api/v1/faqs/:id`)\n\nMengambil satu item FAQ berdasarkan UUID (*Redis Cache-Aside*). Mengembalikan `404` bila FAQ nonaktif dan pemanggil bukan Admin.\n\n- **Akses**: Publik / Optional JWT"
+          },
+          "response": []
+        },
+        {
+          "name": "add faq (ADMIN ONLY)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/faqs",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "faqs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Apakah anak di bawah umur boleh masuk ke Catroom?\",\n  \"answer\": \"Anak di bawah usia 12 tahun diperbolehkan masuk ke Catroom dengan pendampingan penuh orang tua/wali demi kenyamanan kucing dan keamanan pengunjung.\",\n  \"category\": \"Catroom\",\n  \"display_order\": 5,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "# Tambah FAQ Baru (`POST /api/v1/faqs`)\n\nMenambahkan pertanyaan FAQ baru. FAQ yang aktif (`is_active: true`) otomatis ikut disinkronkan ke Chatbot AI melalui `GET /api/v1/rag/documents`.\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)\n- **Enum `category` (Terkunci)**: `Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`"
+          },
+          "response": [
+            {
+              "name": "201 Created - FAQ Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/faqs",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "faqs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"question\": \"Apakah anak di bawah umur boleh masuk ke Catroom?\",\n  \"answer\": \"Anak di bawah usia 12 tahun diperbolehkan masuk ke Catroom dengan pendampingan penuh orang tua/wali demi kenyamanan kucing dan keamanan pengunjung.\",\n  \"category\": \"Catroom\",\n  \"display_order\": 5,\n  \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"FAQ created successfully\",\n  \"data\": {\n    \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"question\": \"Apakah anak di bawah umur boleh masuk ke Catroom?\",\n    \"answer\": \"Anak di bawah usia 12 tahun diperbolehkan masuk ke Catroom dengan pendampingan penuh orang tua/wali demi kenyamanan kucing dan keamanan pengunjung.\",\n    \"category\": \"Catroom\",\n    \"display_order\": 5,\n    \"is_active\": true,\n    \"created_at\": \"2026-12-17T10:00:00.000Z\",\n    \"updated_at\": \"2026-12-17T10:00:00.000Z\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    const id = res?.data?.id;",
+                  "    if (id) {",
+                  "        pm.collectionVariables.set(\"ID_FAQ\", id);",
+                  "        pm.environment.set(\"ID_FAQ\", id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "update faq (ADMIN ONLY)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/faqs/{{ID_FAQ}}",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "faqs",
+                "{{ID_FAQ}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Apakah anak di bawah 12 tahun boleh masuk ke area Catroom?\",\n  \"category\": \"Catroom\",\n  \"display_order\": 5,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "# Update FAQ (`PUT /api/v1/faqs/:id`)\n\nMemperbarui pertanyaan, jawaban, kategori (`Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`), `display_order`, atau `is_active`.\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": []
+        },
+        {
+          "name": "delete faq (ADMIN ONLY)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/faqs/{{ID_FAQ}}",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "faqs",
+                "{{ID_FAQ}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Hapus FAQ (`DELETE /api/v1/faqs/:id`)\n\nMenghapus FAQ secara permanen dan menginvalidasi cache Redis.\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": []
+        }
+      ],
+      "description": "# Frequently Asked Questions (`/api/v1/faqs`)\n\nMengelola daftar pertanyaan umum (FAQ) Bilik Kucing yang ditampilkan ke publik dan otomatis ikut ditarik oleh layanan Chatbot RAG melalui `GET /api/v1/rag/documents`.\n\n- **Enum `category` (Terkunci)**: `Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`\n- **Visibilitas**: FAQ dengan `is_active = false` disembunyikan dari publik dan hanya tampil untuk **Admin**."
+    },
+    {
       "name": "dashboard",
       "item": [
         {
@@ -14368,6 +14682,11 @@
     },
     {
       "key": "ID_MODEL_REVIEW",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ID_FAQ",
       "value": "",
       "type": "string"
     }
