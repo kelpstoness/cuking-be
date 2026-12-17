@@ -3,7 +3,7 @@
  * @returns { Promise<void> }
  */
 export const seed = async (knex) => {
-  await knex('shelters').del();
+  if (await knex('shelters').select('id').first()) return;
 
   await knex('shelters').insert([
     {

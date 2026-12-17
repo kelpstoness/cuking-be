@@ -3,12 +3,8 @@
  * @returns { Promise<void> }
  */
 export const seed = async (knex) => {
-  await knex('menus').del();
-  await knex('promos').del();
-  await knex('articles').del();
-  await knex('site_settings').del();
-
-  await knex('menus').insert([
+  if (!(await knex('menus').select('id').first())) {
+    await knex('menus').insert([
     {
       name: 'Catpuccino Latte',
       category: 'Minuman',
@@ -49,9 +45,11 @@ export const seed = async (knex) => {
       price: 55000,
       is_available: true,
     },
-  ]);
+    ]);
+  }
 
-  await knex('promos').insert([
+  if (!(await knex('promos').select('id').first())) {
+    await knex('promos').insert([
     {
       title: 'Diskon 20% Weekday Catroom Pass',
       description:
@@ -63,9 +61,11 @@ export const seed = async (knex) => {
       end_date: '2026-12-31',
       is_active: true,
     },
-  ]);
+    ]);
+  }
 
-  await knex('articles').insert([
+  if (!(await knex('articles').select('id').first())) {
+    await knex('articles').insert([
     {
       title: 'Panduan Persiapan Rumah Sebelum Mengadopsi Kucing Pertama',
       slug: 'panduan-persiapan-rumah-sebelum-mengadopsi-kucing-pertama',
@@ -86,9 +86,11 @@ export const seed = async (knex) => {
       is_noindex: false,
       published_at: knex.fn.now(),
     },
-  ]);
+    ]);
+  }
 
-  await knex('site_settings').insert([
+  if (!(await knex('site_settings').select('id').first())) {
+    await knex('site_settings').insert([
     {
       cafe_name: 'Bilik Kucing — Cat Cafe & Eatery',
       tagline: 'Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu',
@@ -107,5 +109,6 @@ export const seed = async (knex) => {
       default_meta_description:
         'Kunjungi Bilik Kucing Cat Cafe & Eatery untuk bersantai bersama kucing-kucing lucu atau temukan kucing adopsi yang paling cocok dengan gaya hidupmu.',
     },
-  ]);
+    ]);
+  }
 };

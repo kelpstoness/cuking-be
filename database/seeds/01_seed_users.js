@@ -5,8 +5,7 @@ import bcrypt from 'bcryptjs';
  * @returns { Promise<void> }
  */
 export const seed = async (knex) => {
-  // Deletes ALL existing entries
-  await knex('users').del();
+  if (await knex('users').select('id').first()) return;
 
   const defaultPasswordHash = await bcrypt.hash('password123', 10);
 

@@ -3,7 +3,7 @@
  * @returns { Promise<void> }
  */
 export const seed = async (knex) => {
-  await knex('chatbot_knowledge').del();
+  if (await knex('chatbot_knowledge').select('id').first()) return;
 
   await knex('chatbot_knowledge').insert([
     {
