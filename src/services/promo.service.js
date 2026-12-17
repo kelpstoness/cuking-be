@@ -11,6 +11,7 @@ import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
+import { RagService } from './rag.service.js';
 
 const CACHE_KEY_PREFIX = 'promo:detail:';
 const CACHE_TTL = 300; // 5 minutes
@@ -100,10 +101,21 @@ export class PromoService {
       imageUrls = uploaded.map((u) => u.url);
     }
 
-    return PromoRepository.create({
+    const created = await PromoRepository.create({
       ...promoData,
       image_urls: JSON.stringify(imageUrls),
     });
+
+    if (created.is_active !== false) {
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.created',
+        source: 'promos',
+        knowledgeId: created.id,
+        updatedAt: created.updated_at,
+      });
+    }
+
+    return created;
   }
 
   /**
@@ -142,6 +154,13 @@ export class PromoService {
 
     await this.invalidateCache(id);
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: updated.is_active === false ? 'knowledge.deleted' : 'knowledge.updated',
+      source: 'promos',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return updated;
   }
 
@@ -177,6 +196,13 @@ export class PromoService {
 
     await this.invalidateCache(id);
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: updated.is_active === false ? 'knowledge.deleted' : 'knowledge.updated',
+      source: 'promos',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return updated;
   }
 
@@ -197,6 +223,12 @@ export class PromoService {
     }
 
     await this.invalidateCache(id);
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.deleted',
+      source: 'promos',
+      knowledgeId: id,
+    });
 
     return true;
   }
@@ -248,6 +280,16 @@ export class PromoService {
     }
 
     const inserted = await PromoRepository.bulkCreate(validPayloads);
+
+    if (inserted.length > 0) {
+      // shortcut: single trigger for bulk import to avoid flooding /events
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.created',
+        source: 'promos',
+        knowledgeId: inserted[0].id,
+        updatedAt: inserted[0].updated_at,
+      });
+    }
 
     return {
       imported_count: inserted.length,

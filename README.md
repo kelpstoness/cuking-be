@@ -66,7 +66,7 @@ flowchart LR
 | **Media & Spreadsheet** | Cloudinary, Multer, SheetJS (`xlsx`) | Upload single/multi-gambar (WebP), parse/export `.xlsx`/`.xls`/`.csv` |
 | **Email & Queue** | Nodemailer, BullMQ | Email OTP (`otp-email.html`), email reservasi HTML + plain-text (`reservation-email.html`), & antrean async email/WA via BullMQ Redis |
 | **Keamanan & Tracing** | Helmet, CORS, `express-rate-limit` (In-Memory), `sanitize-html`, Winston, Morgan | Proteksi header HTTP, multi-origin CORS (`exposedHeaders: ['X-Request-Id']`), sanitasi HTML artikel, `X-Request-Id` tracing, & audit log (`logs/security.log`) |
-| **Testing** | Vitest + Supertest | **26 test suites / 230 unit & integration tests** |
+| **Testing** | Vitest + Supertest | **27 test suites / 235 unit & integration tests** |
 | **Containerization** | Docker & Docker Compose | Orchestration container App, PostgreSQL 16, dan Redis 7 |
 
 ---
@@ -154,7 +154,7 @@ BE/
 │   └── server.js               # Bootstrap HTTP server & graceful shutdown
 ├── tests/
 │   ├── integration/            # 11 integration test suites (Supertest)
-│   └── unit/                   # 15 unit test suites (Vitest)
+│   └── unit/                   # 16 unit test suites (Vitest)
 ├── .env.example                # Template 48 variabel environment
 ├── Dockerfile                  # Multi-stage image build
 ├── docker-compose.yml          # Container app, postgres (16), redis (7)
@@ -645,7 +645,7 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/rag/documents` | **RAG Webhook Secret** | Header `x-rag-webhook-secret`; Query: `sources`, `updated_after` | Mengambil dokumen teks bersih teragregasi dari `site_settings`, `chatbot_knowledge` (`is_active = true`), `menus`, `promos`, `shelters`, `articles`, dan **`faqs` (`is_active = true`)** untuk indexing Vector DB. |
+| `GET` | `/api/v1/rag/documents` | **RAG Webhook Secret** | Header `x-rag-webhook-secret`; Query: `sources`, `updated_after` | Mengambil dokumen teks bersih teragregasi dari `site_settings`, `chatbot_knowledge` (`is_active = true`), `menus`, `promos`, `shelters`, `articles`, **`faqs` (`is_active = true`)**, dan **`cats` (non-almarhum)** untuk indexing Vector DB. |
 | `GET` | `/api/v1/rag/knowledge/:id` | **RAG Webhook Secret** | Header `x-rag-webhook-secret`; Param `id` (UUID) | Mengambil satu dokumen `chatbot_knowledge` aktif (*Redis Cache-Aside*). |
 | `GET` | `/api/v1/rag/knowledge` | **Admin Only** | Query: `page=1`, `limit=10`, `category` (`FAQ & Umum`, `Aturan Kafe`, `Panduan Adopsi`, `Event`, `Operasional`), `is_active`, `search` | Daftar entri knowledge base tambahan di Dashboard Admin. |
 | `POST` | `/api/v1/rag/knowledge` | **Admin Only** | JSON atau `form-data` (`.txt`/`.md` key `file` maks 2 MB): `title`, `category`, `content`, `tags`, `is_active` | Menambah knowledge baru dan memicu webhook `knowledge.created` ke `RAG_WEBHOOK_URL`. |
@@ -684,7 +684,7 @@ Enum `category` dikunci ke: `Umum`, `Adopsi`, `Kafe & Reservasi`, `Catroom`. FAQ
 | **Cat Recommendation AI** | BE ➔ `POST ${AI_RECOMMENDATION_URL}` | `Authorization: Bearer <AI_MODEL_INBOUND_TOKEN>`, `x-ai-webhook-secret` | Mengirim `{ adopter: { adopter_id, pref_ramah, pref_energi, jam_ditinggal, pref_gender, pref_umur, ada_anak, jml_kucing, pengalaman, tipe_hunian, lokasi_pemeliharaan } }`. Fallback otomatis ke scorer lokal `Pencocokan` jika offline/timeout atau `cat_id` tidak cocok DB. |
 | **Cat Profile Sync Webhook** | BE ➔ `POST ${AI_CAT_WEBHOOK_URL}` | `Authorization: Bearer <AI_MODEL_INBOUND_TOKEN>`, `x-ai-webhook-secret` | Event `cat.created`, `cat.updated`, `cat.status_changed`, `cat.deleted` (`{ event_id, event, cat_id, cat_code, status, updated_at }`). Non-fatal jika gagal; AI dapat menarik ulang lewat `GET /api/v1/cats/ai-feed`. |
 | **Sentiment Analysis AI (Kafe & Ulasan Model)** | BE ➔ `POST ${SENTIMENT_BASE_URL}/predict` (kafe) / `${MODEL_REVIEW_SENTIMENT_BASE_URL}/predict` (ulasan model) | `X-Sentiment-Key: <API_KEY>` | Mengirim `{ "text": "<comment>" }`; memetakan `sentiment_label` (`negative`/`neutral`/`positive` ➔ `Negatif`/`Netral`/`Positif`), `confidence`, `sentiment_score`, `sentiment_score_0_100`, `needs_review`, & `model_version`. Fallback berbasis rating (`<=2` Negatif, `3` Netral, `>=4` Positif). |
-| **RAG Chatbot Knowledge** | BE ➔ `POST ${RAG_WEBHOOK_URL}` | `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`, `x-rag-webhook-secret` | Event `knowledge.created`, `knowledge.updated`, `knowledge.deleted`. AI dapat menarik seluruh sumber teks bersih melalui `GET /api/v1/rag/documents`. |
+| **RAG Chatbot Knowledge** | BE ➔ `POST ${RAG_WEBHOOK_URL}` | `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`, `x-rag-webhook-secret` | Timeout 15s; memicu webhook instan (`knowledge.created`, `knowledge.updated`, `knowledge.deleted`) beserta `source` & `doc_id` (`<source>:<id>`) untuk seluruh 8 sumber (`chatbot_knowledge`, `site_settings`, `menus`, `promos`, `shelters`, `articles`, `faqs`, `cats`). AI menarik dokumen bersih melalui `GET /api/v1/rag/documents`. |
 
 ---
 
@@ -696,7 +696,7 @@ Enum `category` dikunci ke: `Umum`, `Adopsi`, `Kafe & Reservasi`, `Catroom`. FAQ
 npm test
 ```
 
-Seluruh **26 suite test (230 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
+Seluruh **27 suite test (235 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
 
 ### Import & Setup Koleksi Postman
 

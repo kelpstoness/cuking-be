@@ -108,6 +108,7 @@ export class RagRepository {
       shelters: [],
       articles: [],
       faqs: [],
+      cats: [],
     };
 
     const applyUpdatedAfter = (query, col = 'updated_at') => {
@@ -216,6 +217,43 @@ export class RagRepository {
           .orderBy('created_at', 'asc')
           .then((rows) => {
             result.faqs = rows;
+          })
+      );
+    }
+
+    if (requested.has('cats') || requested.has('cat')) {
+      tasks.push(
+        db('cats')
+          .leftJoin('shelters', 'cats.shelter_id', 'shelters.id')
+          .select(
+            'cats.id',
+            'cats.cat_code',
+            'cats.name',
+            'cats.birth_year',
+            'cats.age_category',
+            'cats.gender',
+            'cats.weight_kg',
+            'cats.story',
+            'cats.care_needs',
+            'cats.status',
+            'cats.req_housing',
+            'cats.req_care_area',
+            'cats.compatible_with_cats',
+            'cats.requires_cat_companion',
+            'cats.compatible_with_kids',
+            'cats.req_experience',
+            'cats.friendliness_score',
+            'cats.energy_level',
+            'cats.needs_regular_play',
+            'cats.is_in_cafe',
+            'cats.updated_at',
+            'shelters.name as shelter_name'
+          )
+          .whereNull('cats.deceased_date')
+          .modify((q) => applyUpdatedAfter(q, 'cats.updated_at'))
+          .orderBy('cats.cat_code', 'asc')
+          .then((rows) => {
+            result.cats = rows;
           })
       );
     }

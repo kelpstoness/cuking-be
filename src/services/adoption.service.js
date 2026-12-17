@@ -3,6 +3,7 @@ import { AdoptionRepository } from '../repositories/adoption.repository.js';
 import { CatRepository } from '../repositories/cat.repository.js';
 import { SiteSettingRepository } from '../repositories/siteSetting.repository.js';
 import { CatService } from './cat.service.js';
+import { RagService } from './rag.service.js';
 import { env } from '../config/env.js';
 import {
   encodeAdopterVector,
@@ -526,6 +527,12 @@ export class AdoptionService {
     await CatService.dispatchCatModelEvent({
       event: 'cat.status_changed',
       cat: updatedCat,
+    });
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.updated',
+      source: 'cats',
+      knowledgeId: updatedCat.id,
+      updatedAt: updatedCat.updated_at,
     });
     return updatedCat;
   }

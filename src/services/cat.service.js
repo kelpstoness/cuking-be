@@ -7,6 +7,7 @@ import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
+import { RagService } from './rag.service.js';
 
 const CACHE_KEY_PREFIX = 'cat:detail:';
 const CACHE_TTL = 300; // 5 minutes
@@ -242,6 +243,13 @@ export class CatService {
       cat: created,
     });
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.created',
+      source: 'cats',
+      knowledgeId: created.id,
+      updatedAt: created.updated_at,
+    });
+
     return {
       ...created,
       sync_event: syncResult.payload,
@@ -323,6 +331,13 @@ export class CatService {
       cat: updated,
     });
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: updated.deceased_date ? 'knowledge.deleted' : 'knowledge.updated',
+      source: 'cats',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return {
       ...updated,
       sync_event: syncResult.payload,
@@ -361,6 +376,13 @@ export class CatService {
     const syncResult = await this.dispatchCatModelEvent({
       event: 'cat.status_changed',
       cat: updated,
+    });
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: updated.deceased_date ? 'knowledge.deleted' : 'knowledge.updated',
+      source: 'cats',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
     });
 
     return {
@@ -423,6 +445,12 @@ export class CatService {
     await this.dispatchCatModelEvent({
       event: 'cat.deleted',
       cat: existing,
+    });
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.deleted',
+      source: 'cats',
+      knowledgeId: id,
     });
 
     return true;

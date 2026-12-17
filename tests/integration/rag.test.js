@@ -190,6 +190,64 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
       });
       expect(res.body.data.documents[0].content).toContain('Disarankan reservasi');
     });
+
+    it('should include formatted cats documents when sources=cats is requested', async () => {
+      RagRepository.getRagSourcesData.mockResolvedValueOnce({
+        siteSettings: [],
+        knowledge: [],
+        menus: [],
+        promos: [],
+        shelters: [],
+        articles: [],
+        faqs: [],
+        cats: [
+          {
+            id: 'cat-uuid-1',
+            cat_code: 'BK001',
+            name: 'Petsy',
+            birth_year: 2023,
+            age_category: 'Dewasa',
+            gender: 'Betina',
+            weight_kg: 3.5,
+            story: 'Petsy sangat ramah dan suka bermain.',
+            care_needs: 'Vaksin rutin',
+            status: 'Tersedia',
+            req_housing: 'Rumah tapak; Apartemen',
+            req_care_area: 'Indoor',
+            compatible_with_cats: 'Ya',
+            requires_cat_companion: 'Tidak',
+            compatible_with_kids: 'Ya',
+            req_experience: 'Berpengalaman',
+            friendliness_score: 4,
+            energy_level: 'Tinggi',
+            needs_regular_play: 'Ya',
+            is_in_cafe: 'Ya',
+            shelter_name: 'Rumah Singgah Kucing Bandung',
+            updated_at: '2026-12-17T10:00:00.000Z',
+          },
+        ],
+      });
+
+      const res = await request(app)
+        .get('/api/v1/rag/documents?sources=cats')
+        .set('x-rag-webhook-secret', 'test-rag-webhook-secret');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.sources_included).toEqual(['cats']);
+      expect(res.body.data.total_documents).toBe(1);
+      expect(res.body.data.documents[0]).toMatchObject({
+        doc_id: 'cats:cat-uuid-1',
+        source: 'cats',
+        title: 'Kucing Bilik Kucing: Petsy (BK001)',
+        metadata: expect.objectContaining({
+          cat_code: 'BK001',
+          status: 'Tersedia',
+          is_in_cafe: 'Ya',
+        }),
+      });
+      expect(res.body.data.documents[0].content).toContain('Status Adopsi: Tersedia.');
+      expect(res.body.data.documents[0].content).toContain('Rumah Singgah Kucing Bandung');
+    });
   });
 
   describe('POST /api/v1/rag/knowledge (Admin Only + Webhook)', () => {

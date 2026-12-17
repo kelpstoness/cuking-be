@@ -10,6 +10,7 @@ import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
+import { RagService } from './rag.service.js';
 
 const CACHE_KEY_PREFIX = 'shelter:detail:';
 const CACHE_TTL = 300; // 5 minutes
@@ -106,11 +107,22 @@ export class ShelterService {
 
     const primaryPhoto = photoUrls[0] || null;
 
-    return ShelterRepository.create({
+    const created = await ShelterRepository.create({
       ...shelterData,
       photo_url: primaryPhoto,
       photo_urls: JSON.stringify(photoUrls),
     });
+
+    if (created.is_active !== false) {
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.created',
+        source: 'shelters',
+        knowledgeId: created.id,
+        updatedAt: created.updated_at,
+      });
+    }
+
+    return created;
   }
 
   /**
@@ -163,6 +175,13 @@ export class ShelterService {
 
     await this.invalidateCache(id);
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: updated.is_active === false ? 'knowledge.deleted' : 'knowledge.updated',
+      source: 'shelters',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return updated;
   }
 
@@ -205,6 +224,13 @@ export class ShelterService {
 
     await this.invalidateCache(id);
 
+    void RagService.dispatchKnowledgeWebhook({
+      event: updated.is_active === false ? 'knowledge.deleted' : 'knowledge.updated',
+      source: 'shelters',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
     return updated;
   }
 
@@ -231,6 +257,12 @@ export class ShelterService {
     }
 
     await this.invalidateCache(id);
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.deleted',
+      source: 'shelters',
+      knowledgeId: id,
+    });
 
     return true;
   }
@@ -287,6 +319,16 @@ export class ShelterService {
     }
 
     const inserted = await ShelterRepository.bulkCreate(validPayloads);
+
+    if (inserted.length > 0) {
+      // shortcut: single trigger for bulk import to avoid flooding /events
+      void RagService.dispatchKnowledgeWebhook({
+        event: 'knowledge.created',
+        source: 'shelters',
+        knowledgeId: inserted[0].id,
+        updatedAt: inserted[0].updated_at,
+      });
+    }
 
     return {
       imported_count: inserted.length,

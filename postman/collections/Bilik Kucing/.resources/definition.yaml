@@ -54,5 +54,4 @@ variables:
   ID_PREFERENCE: ""
   ID_RECOMMENDATION: ""
   ID_ADOPTION_TICKET: ""
-  ID_MODEL_REVIEW: ""
   ID_FAQ: ""
