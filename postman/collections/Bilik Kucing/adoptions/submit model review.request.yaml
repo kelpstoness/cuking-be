@@ -1,0 +1,39 @@
+$kind: http-request
+description: |-
+  # Kirim Ulasan Model Rekomendasi (`POST /api/v1/adoptions/reviews`)
+
+  Mengirim ulasan pengguna setelah melihat hasil rekomendasi kucing AI (Step 1). Otomatis menganalisis sentimen komentar melalui layanan Sentiment AI (`MODEL_REVIEW_SENTIMENT_BASE_URL/predict`) dengan fallback berbasis rating bila layanan AI belum dikonfigurasi/offline.
+
+  - **Akses**: Authenticated User (`Bearer {{CUKING_TOKEN}}`)
+  - **`preference_id`**: Opsional (otomatis memakai preferensi aktif terakhir user jika dikosongkan)
+  - **Duplikasi**: 1 user maksimal 1 ulasan per `preference_id` (`409 DUPLICATE_MODEL_REVIEW`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/reviews"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "preference_id": "{{ID_PREFERENCE}}",
+      "rating": 5,
+      "comment": "Rekomendasinya cocok dan membantu saya memilih kucing."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_TOKEN}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const res = pm.response.json();
+          const id = res?.data?.id;
+          if (id) {
+              pm.collectionVariables.set("ID_MODEL_REVIEW", id);
+              pm.environment.set("ID_MODEL_REVIEW", id);
+          }
+      }
+    language: text/javascript
+order: 11000

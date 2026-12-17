@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a6bdb6bb-9e57-58d5-a62d-cf45d9feb3d1",
     "name": "Bilik Kucing",
-    "description": "# Bilik Kucing — Cat Cafe & Eatery (REST API)\n\nKoleksi dokumentasi & pengujian endpoint Backend REST API **Bilik Kucing — Cat Cafe & Eatery** (Express.js, PostgreSQL, Knex, Redis, Cloudinary, Nodemailer).\n\n## Variabel Environment / Collection\n- `{{LOCAL_BILIK}}`: Base URL API (contoh: `http://localhost:5000/`)\n- `{{CUKING_TOKEN}}`: Access Token JWT (`15m`) untuk role **`user`** (terisi otomatis saat login)\n- `{{CUKING_ADMIN}}`: Access Token JWT (`15m`) untuk role **`admin`** (terisi otomatis saat login admin)\n- `{{REFRESH_TOKEN}}`: Refresh Token (`7d`) dari `HttpOnly` cookie `refresh_token`\n- `{{ID_USER}}`: UUID user aktif untuk pengujian endpoint `/api/v1/users/:id`\n- `{{ID_SHELTER}}`: UUID shelter aktif untuk pengujian endpoint `/api/v1/shelters/:id`\n- `{{ID_MENU}}`: UUID menu aktif untuk pengujian endpoint `/api/v1/menus/:id`\n- `{{ID_PROMO}}`: UUID promo aktif untuk pengujian endpoint `/api/v1/promos/:id`\n- `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`\n- `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`\n- `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`\n- `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-A1B2C3D4`) untuk cek status publik\n- `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`\n- `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`\n- `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)\n- `{{AI_WEBHOOK_SECRET}}`: Secret header `x-ai-webhook-secret` untuk Model Rekomendasi AI (`/api/v1/cats/ai-feed` & `/api/v1/adoptions/training-pairs`)\n- `{{ID_CAT}}` / `{{CODE_CAT}}`: UUID / kode kucing aktif (`BK001`, dst.)\n- `{{ID_PREFERENCE}}` / `{{ID_RECOMMENDATION}}` / `{{ID_ADOPTION_TICKET}}`: UUID preferensi Step 1, rekomendasi AI, dan tiket adopsi aktif\n\n## Akun Seeder Default (`password123`)\n- **Admin**: `admin@catcafe.com` (`is_email_verified: true`)\n- **User (Verified)**: `john.doe@example.com` (`is_email_verified: true`)\n- **User (Unverified)**: `jane@example.com` (`is_email_verified: false`)\n\n## Korelasi Request & Kode Error\n- **Header `X-Request-Id`**: Setiap response membawa `X-Request-Id` (memakai header `X-Request-Id` yang valid dari client atau auto-generate 8-hex); error JSON turut menyertakan `request_id`.\n- **Field `code` (`ErrorCode`)**: Error bisnis terstruktur menyertakan `code` (mis. `EMAIL_HAS_PASSWORD`, `ACTIVE_TICKET_LIMIT`, `INVALID_TRANSITION`, `CAT_NOT_AVAILABLE`) agar frontend tidak bergantung pada pencocokan teks pesan.",
+    "description": "# Bilik Kucing — Cat Cafe & Eatery (REST API)\n\nKoleksi dokumentasi & pengujian endpoint Backend REST API **Bilik Kucing — Cat Cafe & Eatery** (Express.js, PostgreSQL, Knex, Redis, Cloudinary, Nodemailer).\n\n## Variabel Environment / Collection\n- `{{LOCAL_BILIK}}`: Base URL API (contoh: `http://localhost:5000/`)\n- `{{CUKING_TOKEN}}`: Access Token JWT (`15m`) untuk role **`user`** (terisi otomatis saat login)\n- `{{CUKING_ADMIN}}`: Access Token JWT (`15m`) untuk role **`admin`** (terisi otomatis saat login admin)\n- `{{REFRESH_TOKEN}}`: Refresh Token (`7d`) dari `HttpOnly` cookie `refresh_token`\n- `{{ID_USER}}`: UUID user aktif untuk pengujian endpoint `/api/v1/users/:id`\n- `{{ID_SHELTER}}`: UUID shelter aktif untuk pengujian endpoint `/api/v1/shelters/:id`\n- `{{ID_MENU}}`: UUID menu aktif untuk pengujian endpoint `/api/v1/menus/:id`\n- `{{ID_PROMO}}`: UUID promo aktif untuk pengujian endpoint `/api/v1/promos/:id`\n- `{{ID_ARTICLE}}`: UUID artikel aktif untuk pengujian endpoint `/api/v1/articles/:id`\n- `{{SLUG_ARTICLE}}`: Slug SEO artikel aktif untuk pengujian endpoint `/api/v1/articles/:idOrSlug`\n- `{{ID_RESERVATION}}`: UUID reservasi meja aktif untuk pengujian endpoint `/api/v1/reservations/:id`\n- `{{CODE_RESERVATION}}`: Kode booking meja aktif (mis. `RSV-2026-A1B2C3D4`) untuk cek status publik\n- `{{ID_FEEDBACK}}`: UUID ulasan pelanggan aktif untuk pengujian endpoint `/api/v1/feedbacks/:id`\n- `{{ID_KNOWLEDGE}}`: UUID knowledge tambahan chatbot aktif untuk pengujian endpoint `/api/v1/rag/knowledge/:id`\n- `{{RAG_WEBHOOK_SECRET}}`: Secret header `x-rag-webhook-secret` untuk mengakses AI Feed (`/api/v1/rag/documents` & `/api/v1/rag/knowledge/:id`)\n- `{{AI_WEBHOOK_SECRET}}`: Secret header `x-ai-webhook-secret` untuk Model Rekomendasi AI (`/api/v1/cats/ai-feed` & `/api/v1/adoptions/training-pairs`)\n- `{{ID_CAT}}` / `{{CODE_CAT}}`: UUID / kode kucing aktif (`BK001`, dst.)\n- `{{ID_PREFERENCE}}` / `{{ID_RECOMMENDATION}}` / `{{ID_ADOPTION_TICKET}}` / `{{ID_MODEL_REVIEW}}`: UUID preferensi Step 1, rekomendasi AI, tiket adopsi, dan ulasan model aktif\n\n## Akun Seeder Default (`password123`)\n- **Admin**: `admin@catcafe.com` (`is_email_verified: true`)\n- **User (Verified)**: `john.doe@example.com` (`is_email_verified: true`)\n- **User (Unverified)**: `jane@example.com` (`is_email_verified: false`)\n\n## Korelasi Request & Kode Error\n- **Header `X-Request-Id`**: Setiap response membawa `X-Request-Id` (memakai header `X-Request-Id` yang valid dari client atau auto-generate 8-hex); error JSON turut menyertakan `request_id`.\n- **Field `code` (`ErrorCode`)**: Error bisnis terstruktur menyertakan `code` (mis. `EMAIL_HAS_PASSWORD`, `ACTIVE_TICKET_LIMIT`, `INVALID_TRANSITION`, `CAT_NOT_AVAILABLE`) agar frontend tidak bergantung pada pencocokan teks pesan.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -6962,6 +6962,419 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"AI training pairs retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\n      \"preference_id\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\n      \"cat_id\": \"8ce599f6-50a4-4d60-83fc-7aab98cd20c3\",\n      \"target_kecocokan\": 0.9428,\n      \"labeling_source\": \"cosine_penalty\",\n      \"feature_snapshot\": {\n        \"adopter_id\": \"U001\",\n        \"kucing_id\": \"BK002\",\n        \"tipe_hunian\": \"Rumah tapak\",\n        \"lokasi_pemeliharaan\": \"Indoor; Semi-Outdoor\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 50,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "submit model review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adoptions",
+                "reviews"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preference_id\": \"{{ID_PREFERENCE}}\",\n  \"rating\": 5,\n  \"comment\": \"Rekomendasinya cocok dan membantu saya memilih kucing.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "# Kirim Ulasan Model Rekomendasi (`POST /api/v1/adoptions/reviews`)\n\nMengirim ulasan pengguna setelah melihat hasil rekomendasi kucing AI (Step 1). Otomatis menganalisis sentimen komentar melalui layanan Sentiment AI (`MODEL_REVIEW_SENTIMENT_BASE_URL/predict`) dengan fallback berbasis rating bila layanan AI belum dikonfigurasi/offline.\n\n- **Akses**: Authenticated User (`Bearer {{CUKING_TOKEN}}`)\n- **`preference_id`**: Opsional (otomatis memakai preferensi aktif terakhir user jika dikosongkan)\n- **Duplikasi**: 1 user maksimal 1 ulasan per `preference_id` (`409 DUPLICATE_MODEL_REVIEW`)"
+          },
+          "response": [
+            {
+              "name": "201 Created - Model Review Submitted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "adoptions",
+                    "reviews"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"preference_id\": \"{{ID_PREFERENCE}}\",\n  \"rating\": 5,\n  \"comment\": \"Rekomendasinya cocok dan membantu saya memilih kucing.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Recommendation model review submitted successfully\",\n  \"data\": {\n    \"id\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\n    \"user_id\": \"11111111-1111-4111-8111-111111111111\",\n    \"preference_id\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\n    \"reviewer_name\": \"Nadia Adopter\",\n    \"rating\": 5,\n    \"comment\": \"Rekomendasinya cocok dan membantu saya memilih kucing.\",\n    \"sentiment_label\": \"Positif\",\n    \"sentiment_confidence\": 0.9998,\n    \"sentiment_score\": 0.9997,\n    \"sentiment_score_0_100\": 99.985,\n    \"needs_review\": false,\n    \"model_version\": \"ArtixZ20/Bilik-Kucing@358c7e49cb4e6989d30ba16aa9c6cb2fd3f8b998\",\n    \"analysis_source\": \"ai_service\",\n    \"created_at\": \"2026-12-17T08:00:00.000Z\",\n    \"sentiment_analysis\": {\n      \"source\": \"ai_service\",\n      \"sentiment_score\": 0.9997,\n      \"sentiment_score_0_100\": 99.985,\n      \"needs_review\": false,\n      \"truncated\": false,\n      \"model_version\": \"ArtixZ20/Bilik-Kucing@358c7e49cb4e6989d30ba16aa9c6cb2fd3f8b998\"\n    }\n  }\n}"
+            },
+            {
+              "name": "409 Conflict - Duplicate Model Review",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "adoptions",
+                    "reviews"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"preference_id\": \"{{ID_PREFERENCE}}\",\n  \"rating\": 5,\n  \"comment\": \"Rekomendasinya cocok dan membantu saya memilih kucing.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "3f1c9a2e"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"You have already submitted a review for this recommendation session\",\n  \"code\": \"DUPLICATE_MODEL_REVIEW\",\n  \"request_id\": \"3f1c9a2e\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    const id = res?.data?.id;",
+                  "    if (id) {",
+                  "        pm.collectionVariables.set(\"ID_MODEL_REVIEW\", id);",
+                  "        pm.environment.set(\"ID_MODEL_REVIEW\", id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "get my model reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews/me?page=1&limit=10",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adoptions",
+                "reviews",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "preference_id",
+                  "value": "{{ID_PREFERENCE}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Riwayat Ulasan Model Saya (`GET /api/v1/adoptions/reviews/me`)\n\nMengambil daftar ulasan model rekomendasi milik user yang sedang login.\n\n- **Akses**: Authenticated User (`Bearer {{CUKING_TOKEN}}`)"
+          },
+          "response": []
+        },
+        {
+          "name": "get all model reviews (ADMIN ONLY)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews?page=1&limit=10",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adoptions",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "rating",
+                  "value": "5",
+                  "disabled": true
+                },
+                {
+                  "key": "sentiment_label",
+                  "value": "Positif",
+                  "description": "Pilihan: Positif | Netral | Negatif",
+                  "disabled": true
+                },
+                {
+                  "key": "needs_review",
+                  "value": "false",
+                  "description": "true | false",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Daftar Semua Ulasan Model (`GET /api/v1/adoptions/reviews`)\n\nMengambil seluruh ulasan model rekomendasi kucing untuk monitoring kualitas rekomendasi & analisis sentimen di Dashboard Admin.\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    const first = res?.data?.[0];",
+                  "    if (first?.id) {",
+                  "        pm.collectionVariables.set(\"ID_MODEL_REVIEW\", first.id);",
+                  "        pm.environment.set(\"ID_MODEL_REVIEW\", first.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "get model review summary (ADMIN ONLY)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews/summary",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adoptions",
+                "reviews",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Ringkasan Statistik Ulasan Model (`GET /api/v1/adoptions/reviews/summary`)\n\nMengambil ringkasan `total_reviews`, `average_rating`, `average_sentiment_score_0_100`, distribusi sentimen, dan jumlah `needs_review_count`.\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": [
+            {
+              "name": "200 OK - Model Review Summary",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews/summary",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "adoptions",
+                    "reviews",
+                    "summary"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Model review summary retrieved successfully\",\n  \"data\": {\n    \"total_reviews\": 12,\n    \"average_rating\": 4.67,\n    \"average_sentiment_score_0_100\": 88.45,\n    \"positive_count\": 10,\n    \"neutral_count\": 1,\n    \"negative_count\": 1,\n    \"needs_review_count\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "reanalyze model review sentiment (ADMIN ONLY)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews/{{ID_MODEL_REVIEW}}/analyze",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adoptions",
+                "reviews",
+                "{{ID_MODEL_REVIEW}}",
+                "analyze"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Analisis Ulang Sentimen Ulasan Model (`POST /api/v1/adoptions/reviews/:id/analyze`)\n\nMemicu analisis ulang komentar ulasan model menggunakan layanan Sentiment AI (`MODEL_REVIEW_SENTIMENT_BASE_URL/predict`).\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": []
+        },
+        {
+          "name": "delete model review (ADMIN ONLY)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/adoptions/reviews/{{ID_MODEL_REVIEW}}",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adoptions",
+                "reviews",
+                "{{ID_MODEL_REVIEW}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Hapus Ulasan Model (`DELETE /api/v1/adoptions/reviews/:id`)\n\nMenghapus ulasan model rekomendasi kucing berdasarkan UUID.\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": []
         }
       ],
       "description": "# Adoption Flow & AI Matchmaking (`/api/v1/adoptions`)\n\nAlur adopsi kucing **Bilik Kucing** (Wajib melewati Rekomendasi AI — anti-bypass `recommendation_id NOT NULL`):\n\n1. **Step 1 (`POST /preferences`)**: Calon adopter mengisi 10 fitur gaya hidup -> sistem meng-encode vektor 15-bit & memanggil AI Recommendation Service (atau fallback lokal rumus `Pencocokan`) -> menyimpan ranking ke `ai_recommendations` (`{{ID_RECOMMENDATION}}`).\n2. **Step 2 (`POST /tickets`)**: Calon adopter memilih kucing dari hasil rekomendasi (`match_score > 0`) dan mengisi 5 pertanyaan Hard Filter + jadwal wawancara -> sistem mengevaluasi `has_red_flag` & `risk_level` (`Aman`, `Perlu Konfirmasi`, `Red Flag`), menerbitkan `ticket_code` (`ADP-YYYY-XXXX`), dan mengembalikan link WhatsApp konfirmasi.\n3. **Step 3 (`PATCH /tickets/:id`)**: Admin / Kak Meydi meninjau skor AI + flag, menetapkan jadwal wawancara fiks (`cats.status` otomatis jadi `Dalam proses`), dan menyetujui/menolak adopsi (`Disetujui (Diadopsi)` -> `cats.status = Diadopsi`, `is_in_cafe = Tidak`, plus mencatat outcome ke `ai_training_pairs`)."
@@ -13950,6 +14363,11 @@
     },
     {
       "key": "ID_ADOPTION_TICKET",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ID_MODEL_REVIEW",
       "value": "",
       "type": "string"
     }

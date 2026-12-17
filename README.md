@@ -78,7 +78,7 @@ flowchart LR
    - Access Token (`15m`) dikirim di JSON `data.token`; Refresh Token (`7d`) disimpan di `HttpOnly` cookie (`path: '/api/v1/auth'`) dengan rotasi di Redis (`rt:<userId>:<jti>`). Jika token lama dipakai ulang (*Reuse Detection*), seluruh sesi user langsung dicabut.
    - Middleware `authenticate` memverifikasi user langsung ke PostgreSQL agar akun yang dihapus/di-reseed tidak memicu error relasi database, dan mengunci endpoint `/users/:id` hanya untuk `admin` (mencegah celah IDOR).
 2. **Alur Adopsi Kucing 3 Tahap & Rekomendasi AI**
-   - **Step 1 (`POST /adoptions/preferences`)**: Menyimpan 10 fitur gaya hidup calon adopter, meng-encode vektor biner 15-bit, memanggil layanan **Cat Recommendation AI** (format `AdopterProfile`) dengan fallback lokal engine `Pencocokan` (Cosine 15-bit dikurangi 8 aturan penalti). Mengembalikan `recommendation_source`, `recommendation_source_note`, dan `score_source` per kucing.
+   - **Step 1 (`POST /adoptions/preferences`)**: Menyimpan 10 fitur gaya hidup calon adopter, meng-encode vektor biner 15-bit, memanggil layanan **Cat Recommendation AI** (format `AdopterProfile`) dengan fallback lokal engine `Pencocokan` (Cosine 15-bit dikurangi 8 aturan penalti). Mengembalikan `recommendation_source`, `recommendation_source_note`, dan `score_source` per kucing. Setelah menerima rekomendasi, pengguna dapat mengirim ulasan model melalui `POST /adoptions/reviews` (dianalisis sentimennya oleh layanan `MODEL_REVIEW_SENTIMENT_BASE_URL`).
    - **Step 2 (`POST /adoptions/tickets`)**: Calon adopter dapat mengajukan tiket baik dari **hasil rekomendasi (`recommendation_id`)** maupun **langsung memilih kucing berstatus `Tersedia` (`cat_id`)** (pilihan form dapat diambil dari `GET /adoptions/form-options`). Saat tiket dibuat:
      - Kode tiket 8-hex (`ADP-YYYY-XXXXXXXX`, loop retry hingga 5×) dibuat bersama validasi, **pembatasan maksimal 1 tiket aktif per akun (`409 ACTIVE_TICKET_LIMIT`)**, dan pengecekan transaksi atomik (`forUpdate()` pada kucing) sehingga mencegah *race condition* atau duplikasi pengajuan (`409 DUPLICATE_TICKET`).
      - Usulan tanggal & jam wawancara (`proposed_interview_date`, `proposed_interview_time` `HH:mm`) bersifat **opsional**; kucing tetap berstatus `Tersedia` hingga Admin menyepakati jadwal wawancara.
@@ -89,7 +89,7 @@ flowchart LR
    - Katalog kucing sinkron 23 kolom Data Dictionary tim Data Science (tanpa `maks_ditinggal`) dengan filter usia, gender, energi, shelter, status kafe, sorting (`sort_by` = `cat_code` | `name` | `created_at`, `sort_order` = `asc` | `desc`), serta protected AI feed `/cats/ai-feed`.
    - Artikel mendukung upload gambar konten inline (`POST /articles/content-images` mengembalikan `url`, `public_id`, `width`, `height`), sanitasi HTML otomatis (`sanitize-html`, mengizinkan atribut `class` saja dan `<img>` khusus `https://res.cloudinary.com/`), kolom SEO (`focus_keyword`, `tags`, `is_noindex`), penguncian `slug` setelah `Published`, serta penghapusan gambar inline Cloudinary saat artikel dihapus. Artikel `Draft` otomatis disembunyikan dari publik/user biasa (`GET /articles` hanya menampilkan `Published`; `GET /articles/:idOrSlug` mengembalikan `404` untuk non-admin).
    - Reservasi meja mendukung **Guest (`user_id: null`)** maupun **User Login** dengan kode 8-hex (`RSV-YYYY-XXXXXXXX`), pembatalan mandiri (`PATCH /reservations/:id/cancel`), validasi jam `HH:mm`, tautan konfirmasi WhatsApp kontekstual, **cek status publik tersaring tanpa PII (`GET /reservations/code/:code`, dibatasi 20 req/15m)**, dan **email notifikasi *visit pass*** otomatis saat `created`, `confirmed` (beserta alamat, Google Maps, & Google Calendar), dan `cancelled` (terpisah antara pembatalan Admin vs mandiri).
-   - Ulasan pelanggan otomatis diprediksi sentimennya via **Sentiment AI** (`/predict`) dengan fallback berbasis rating bila layanan AI tidak tersedia; endpoint publik `GET /feedbacks` & `GET /feedbacks/:id` menyembunyikan `user_id`.
+   - Ulasan kafe (`/api/v1/feedbacks`) maupun ulasan model rekomendasi (`/api/v1/adoptions/reviews`) otomatis memprediksi sentimen via **Sentiment AI** (`/predict`, memakai `SENTIMENT_BASE_URL` untuk ulasan kafe bila diisi, dan `MODEL_REVIEW_SENTIMENT_BASE_URL` untuk ulasan model rekomendasi) dengan fallback berbasis rating bila layanan AI tidak tersedia/kosong; endpoint publik `GET /feedbacks` & `GET /feedbacks/:id` menyembunyikan `user_id`.
    - `GET /api/v1/dashboard/summary` merangkum seluruh metrik KPI kucing, adopsi, reservasi, feedback, dan user dalam satu kali panggilan API.
 4. **Rate Limiting Ramah Jaringan Bersama, Mapping Error DB, & Pelacakan Penyerang**
    - `globalLimiter`: user login diidentifikasi berdasarkan `user:<id>` dari JWT terverifikasi sehingga tidak saling berebut kuota pada Wi-Fi kafe yang sama; token tidak valid/guest dihitung per IP ternormalisasi (`ipKeyGenerator`).
@@ -102,7 +102,7 @@ flowchart LR
 
 ## 3. Skema Database
 
-Database PostgreSQL dikelola melalui **26 file migrasi** dan **6 seeder** di `database/`.
+Database PostgreSQL dikelola melalui **27 file migrasi** dan **6 seeder** di `database/`.
 
 | Tabel | Peran & Keterangan Utama |
 | :--- | :--- |
@@ -114,6 +114,7 @@ Database PostgreSQL dikelola melalui **26 file migrasi** dan **6 seeder** di `da
 | `ai_recommendations` | Hasil peringkat rekomendasi AI (`rank_order`, `match_score`, `match_reasons` `jsonb`) |
 | `adoption_tickets` | Tiket adopsi Step 2 (`ticket_code` `ADP-YYYY-XXXXXXXX`, `cat_id`, `user_id`/`preference_id`/`recommendation_id` `ON DELETE SET NULL`, 5 hard filter, risk flag, jadwal wawancara, status review) |
 | `ai_training_pairs` | Snapshot fitur & label (`ai_service`, `cosine_penalty`, `adoption_outcome`, `admin_feedback`) untuk retraining ML |
+| `recommendation_reviews` | Ulasan pengguna terhadap hasil rekomendasi AI (`preference_id`, `rating` 1–5, `sentiment_label`, `sentiment_confidence`, `sentiment_score`, `sentiment_score_0_100`, `needs_review`, `model_version`) |
 | `reservations` | Reservasi meja kafe (`reservation_code` `RSV-YYYY-XXXXXXXX`, `user_id` nullable untuk Guest, slot `HH:mm`, alokasi `table_number`) |
 | `menus` | Katalog makanan, minuman, snack, dan paket Catroom (`image_urls` `jsonb`, harga IDR) |
 | `promos` | Promo & banner kafe dengan rentang `start_date`–`end_date` |
@@ -129,7 +130,7 @@ Database PostgreSQL dikelola melalui **26 file migrasi** dan **6 seeder** di `da
 ```text
 BE/
 ├── database/
-│   ├── migrations/             # 26 file migrasi Knex (20261109.. hingga 20261214..)
+│   ├── migrations/             # 27 file migrasi Knex (20261109.. hingga 20261217..)
 │   └── seeds/                  # 01_seed_users .. 06_seed_cats (UUID tetap untuk BK001-BK006)
 ├── postman/
 │   ├── collections/Bilik Kucing/   # 14 folder request YAML (Git-synced)
@@ -138,21 +139,21 @@ BE/
 │   ├── assets/                 # Aset gambar statis (logo-white.png)
 │   ├── config/                 # env.js, database.js, redis.js, cloudinary.js
 │   ├── constants/              # httpStatus.js, errorCodes.js
-│   ├── controllers/            # 15 HTTP controllers (adoption, article, auth, cat, dashboard, feedback, health, menu, promo, rag, reservation, security, shelter, siteSetting, user)
+│   ├── controllers/            # 16 HTTP controllers (adoption, article, auth, cat, dashboard, feedback, health, menu, modelReview, promo, rag, reservation, security, shelter, siteSetting, user)
 │   ├── middlewares/            # auth, errorHandler, notFound, rateLimiter, requestId, securityMonitor, upload, validate
 │   ├── queues/                 # notification.queue.js (BullMQ email & WhatsApp queue + direct fallback)
-│   ├── repositories/           # 12 Knex repositories (termasuk dashboard.repository.js)
+│   ├── repositories/           # 13 Knex repositories (termasuk dashboard & modelReview)
 │   ├── routes/                 # 15 route modules + index.js
-│   ├── services/               # 12 business logic & external AI integration services
+│   ├── services/               # 13 business logic & external AI integration services
 │   ├── templates/              # otp-email.html, otpEmail.template.js, reservation-email.html, reservationEmail.template.js
 │   ├── utils/                  # adoptionMatcher, apiResponse, appError, cookie, logger, mailer, securityLogger, spreadsheet
-│   ├── validations/            # 12 Zod validation schemas
+│   ├── validations/            # 13 Zod validation schemas
 │   ├── app.js                  # Setup Express, requestId, security middleware, routes, error handler
 │   └── server.js               # Bootstrap HTTP server & graceful shutdown
 ├── tests/
 │   ├── integration/            # 10 integration test suites (Supertest)
 │   └── unit/                   # 15 unit test suites (Vitest)
-├── .env.example                # Template 45 variabel environment
+├── .env.example                # Template 48 variabel environment
 ├── Dockerfile                  # Multi-stage image build
 ├── docker-compose.yml          # Container app, postgres (16), redis (7)
 ├── knexfile.js                 # Konfigurasi koneksi DB per environment
@@ -169,7 +170,7 @@ Salin template environment sebelum menjalankan aplikasi:
 cp .env.example .env
 ```
 
-Seluruh **45 variabel** pada `.env.example`:
+Seluruh **48 variabel** pada `.env.example`:
 
 | Grup | Variabel | Default / Contoh | Keterangan |
 | :--- | :--- | :--- | :--- |
@@ -183,7 +184,8 @@ Seluruh **45 variabel** pada `.env.example`:
 | **Rate Limit** | `RATE_LIMIT_GLOBAL_WINDOW_MINUTES`, `RATE_LIMIT_GLOBAL_MAX`, `RATE_LIMIT_AUTH_WINDOW_MINUTES`, `RATE_LIMIT_AUTH_MAX` | `15`, `300`, `15`, `10` | Batas permintaan global (300/15m) & autentikasi gagal (10/15m per IP+email) |
 | **RAG Chatbot** | `RAG_WEBHOOK_URL`, `RAG_WEBHOOK_SECRET`, `CHATBOT_INBOUND_TOKEN` | *(kosong)* | Endpoint webhook knowledge RAG, secret `x-rag-webhook-secret`, & Bearer token chatbot |
 | **AI Rekomendasi** | `AI_CAT_WEBHOOK_URL`, `AI_RECOMMENDATION_URL`, `AI_WEBHOOK_SECRET`, `AI_MODEL_INBOUND_TOKEN`, `AI_MODEL_TIMEOUT_MS` | *(kosong)*, `10000` | Endpoint `/events` & `/recommendations`, secret `/cats/ai-feed`, Bearer token, timeout ms |
-| **AI Sentimen** | `SENTIMENT_BASE_URL`, `SENTIMENT_API_KEY`, `SENTIMENT_TIMEOUT_MS` | *(kosong)*, `10000` | Base URL model sentimen (`/predict`), header `X-Sentiment-Key`, timeout ms |
+| **AI Sentimen (Ulasan Kafe)** | `SENTIMENT_BASE_URL`, `SENTIMENT_API_KEY`, `SENTIMENT_TIMEOUT_MS` | *(kosong)*, `10000` | Base URL model sentimen ulasan kafe (`/predict`), header `X-Sentiment-Key`, timeout ms |
+| **AI Sentimen (Ulasan Model)** | `MODEL_REVIEW_SENTIMENT_BASE_URL`, `MODEL_REVIEW_SENTIMENT_API_KEY`, `MODEL_REVIEW_SENTIMENT_TIMEOUT_MS` | *(kosong)*, `10000` | Base URL model sentimen ulasan rekomendasi AI (`/predict`), header `X-Sentiment-Key`, timeout ms |
 | **WhatsApp Webhook** | `WA_WEBHOOK_URL`, `WA_WEBHOOK_SECRET`, `WA_WEBHOOK_TIMEOUT_MS` | *(kosong)*, `8000` | URL service `WA-Service`, shared secret `x-wa-webhook-secret`, & timeout ms |
 
 ---
@@ -336,6 +338,7 @@ Frontend dapat memeriksa field `code` (bersifat opsional, hanya muncul pada erro
 | `INVALID_TRANSITION` | `400` | Pembatalan atau transisi status tiket adopsi tidak diizinkan oleh state machine |
 | `WRONG_CURRENT_PASSWORD` | `400` | Kata sandi lama salah saat memanggil `PUT /auth/change-password` |
 | `EMAIL_TAKEN` | `409` | Email sudah terdaftar saat registrasi atau pembuatan/pembaruan user oleh Admin |
+| `DUPLICATE_MODEL_REVIEW` | `409` | User sudah pernah mengirim ulasan model untuk sesi `preference_id` yang sama |
 
 > *Catatan*: `POST /api/v1/auth/google/link` tetap mengizinkan penautan akun Google yang berbeda email dengan akun lokal (selama belum dipakai user lain), sedangkan `GOOGLE_ACCOUNT_MISMATCH` dikirim oleh `POST /api/v1/auth/google` ketika `google_id` bentrok.
 
@@ -486,6 +489,12 @@ Menyimpan 23 kolom Data Dictionary tim Data Science (`cat_code` otomatis `BK001`
 | `GET` | `/api/v1/adoptions/tickets/:id` | Owner atau **Admin** | Param `id` (UUID) | Detail lengkap tiket: kontak pemohon, objek `cat`, `preference_summary` (atau `null`), `recommendation_summary` (atau `null`), `red_flag_reasons`, dan jadwal wawancara. |
 | `PATCH` | `/api/v1/adoptions/tickets/:id` | **Admin Only** (Step 3) | Opsional: `status`, `scheduled_interview_date`, `scheduled_interview_time` (`HH:mm` / `null`), `admin_notes`, `return_reason` (wajib jika `Dikembalikan`) | Mengelola state machine tiket (`Jadwal Wawancara Disepakati` mengunci kucing ke `Dalam proses`), sinkronisasi `cats.status` + webhook AI, serta mencatat outcome (`1.0`/`0.0`) ke `ai_training_pairs`. |
 | `GET` | `/api/v1/adoptions/training-pairs` | **Admin** atau **AI Model Secret** | Query: `page=1`, `limit=50` (maks 200), `labeling_source` | Mengambil dataset pasangan training (`feature_snapshot` 20 fitur + `target_kecocokan`) untuk retraining model AI. |
+| `POST` | `/api/v1/adoptions/reviews` | Authenticated User | `rating` (`1`–`5`), `comment` (`3`–`2000`), opsional `preference_id` (default preferensi aktif terakhir) | Mengirim ulasan model rekomendasi AI (maks 1 ulasan per `preference_id` -> `409 DUPLICATE_MODEL_REVIEW`) dan menganalisis sentimen via `MODEL_REVIEW_SENTIMENT_BASE_URL/predict` (fallback rating bila kosong/offline). |
+| `GET` | `/api/v1/adoptions/reviews/me` | Authenticated User | Query: `page=1`, `limit=10`, `preference_id` | Mengambil riwayat ulasan model rekomendasi milik user yang sedang login. |
+| `GET` | `/api/v1/adoptions/reviews` | **Admin Only** | Query: `page=1`, `limit=10`, `rating`, `sentiment_label`, `needs_review` (`true`/`false`), `search` | Daftar seluruh ulasan model rekomendasi kucing beserta skor sentimen dan flag `needs_review`. |
+| `GET` | `/api/v1/adoptions/reviews/summary` | **Admin Only** | — | Ringkasan `total_reviews`, `average_rating`, `average_sentiment_score_0_100`, distribusi sentimen, & `needs_review_count`. |
+| `POST` | `/api/v1/adoptions/reviews/:id/analyze` | **Admin Only** | Param `id` (UUID) | Memicu analisis ulang sentimen ulasan model melalui `MODEL_REVIEW_SENTIMENT_BASE_URL/predict`. |
+| `DELETE` | `/api/v1/adoptions/reviews/:id` | **Admin Only** | Param `id` (UUID) | Menghapus ulasan model rekomendasi. |
 
 **Enum & Aturan Evaluasi Flag Adopsi:**
 - **Step 1 (`createPreferenceSchema`)**:
@@ -616,7 +625,7 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 
 ---
 
-### 8.13 Customer Feedbacks & Sentiment AI (`/api/v1/feedbacks`)
+### 8.13 Customer Feedbacks & Sentiment AI — Ulasan Kafe (`/api/v1/feedbacks`)
 
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
@@ -658,7 +667,7 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 | :--- | :--- | :--- | :--- |
 | **Cat Recommendation AI** | BE ➔ `POST ${AI_RECOMMENDATION_URL}` | `Authorization: Bearer <AI_MODEL_INBOUND_TOKEN>`, `x-ai-webhook-secret` | Mengirim `{ adopter: { adopter_id, pref_ramah, pref_energi, jam_ditinggal, pref_gender, pref_umur, ada_anak, jml_kucing, pengalaman, tipe_hunian, lokasi_pemeliharaan } }`. Fallback otomatis ke scorer lokal `Pencocokan` jika offline/timeout atau `cat_id` tidak cocok DB. |
 | **Cat Profile Sync Webhook** | BE ➔ `POST ${AI_CAT_WEBHOOK_URL}` | `Authorization: Bearer <AI_MODEL_INBOUND_TOKEN>`, `x-ai-webhook-secret` | Event `cat.created`, `cat.updated`, `cat.status_changed`, `cat.deleted` (`{ event_id, event, cat_id, cat_code, status, updated_at }`). Non-fatal jika gagal; AI dapat menarik ulang lewat `GET /api/v1/cats/ai-feed`. |
-| **Sentiment Analysis AI** | BE ➔ `POST ${SENTIMENT_BASE_URL}/predict` | `X-Sentiment-Key: <SENTIMENT_API_KEY>` | Mengirim `{ "text": "<comment>" }`; memetakan `sentiment_label` (`negative`/`neutral`/`positive` ➔ `Negatif`/`Netral`/`Positif`) dan `confidence`. Fallback berbasis rating (`<=2` Negatif, `3` Netral, `>=4` Positif). |
+| **Sentiment Analysis AI (Kafe & Ulasan Model)** | BE ➔ `POST ${SENTIMENT_BASE_URL}/predict` (kafe) / `${MODEL_REVIEW_SENTIMENT_BASE_URL}/predict` (ulasan model) | `X-Sentiment-Key: <API_KEY>` | Mengirim `{ "text": "<comment>" }`; memetakan `sentiment_label` (`negative`/`neutral`/`positive` ➔ `Negatif`/`Netral`/`Positif`), `confidence`, `sentiment_score`, `sentiment_score_0_100`, `needs_review`, & `model_version`. Fallback berbasis rating (`<=2` Negatif, `3` Netral, `>=4` Positif). |
 | **RAG Chatbot Knowledge** | BE ➔ `POST ${RAG_WEBHOOK_URL}` | `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`, `x-rag-webhook-secret` | Event `knowledge.created`, `knowledge.updated`, `knowledge.deleted`. AI dapat menarik seluruh sumber teks bersih melalui `GET /api/v1/rag/documents`. |
 
 ---
@@ -676,7 +685,7 @@ Seluruh **25 suite test (220 tests)** berjalan terisolasi tanpa ketergantungan j
 ### Import & Setup Koleksi Postman
 
 Koleksi siap pakai tersedia dalam dua bentuk:
-- **File Export v2.1 (Siap Import Langsung)**: [`postman/exports/Bilik_Kucing.postman_collection.json`](postman/exports/Bilik_Kucing.postman_collection.json) (**14 folder | 102 request | 197 example | 21 variable**).
+- **File Export v2.1 (Siap Import Langsung)**: [`postman/exports/Bilik_Kucing.postman_collection.json`](postman/exports/Bilik_Kucing.postman_collection.json) (**14 folder | 108 request | 200 example | 22 variable**).
 - **Koleksi Lokal YAML (Git-Synced)**: [`postman/collections/Bilik Kucing/`](postman/collections/Bilik%20Kucing/) *(buka folder repository di Postman Desktop untuk sinkronisasi langsung dengan Git)*.
 
 #### Variabel Environment Postman

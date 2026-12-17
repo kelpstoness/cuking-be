@@ -1,0 +1,41 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/reviews"
+  method: POST
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Recommendation model review submitted successfully",
+        "data": {
+          "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          "user_id": "11111111-1111-4111-8111-111111111111",
+          "preference_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "reviewer_name": "Nadia Adopter",
+          "rating": 5,
+          "comment": "Rekomendasinya cocok dan membantu saya memilih kucing.",
+          "sentiment_label": "Positif",
+          "sentiment_confidence": 0.9998,
+          "sentiment_score": 0.9997,
+          "sentiment_score_0_100": 99.985,
+          "needs_review": false,
+          "model_version": "ArtixZ20/Bilik-Kucing@358c7e49cb4e6989d30ba16aa9c6cb2fd3f8b998",
+          "analysis_source": "ai_service",
+          "created_at": "2026-12-17T08:00:00.000Z",
+          "sentiment_analysis": {
+            "source": "ai_service",
+            "sentiment_score": 0.9997,
+            "sentiment_score_0_100": 99.985,
+            "needs_review": false,
+            "truncated": false,
+            "model_version": "ArtixZ20/Bilik-Kucing@358c7e49cb4e6989d30ba16aa9c6cb2fd3f8b998"
+          }
+        }
+      }
+order: 1000

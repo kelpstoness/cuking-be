@@ -29,6 +29,7 @@ describe('HTTP Endpoints Integration Tests', () => {
   const originalCatWebhookUrl = env.AI_MODEL.CAT_WEBHOOK_URL;
   const originalRagUrl = env.RAG.WEBHOOK_URL;
   const originalSentimentUrl = env.SENTIMENT.BASE_URL;
+  const originalModelReviewSentimentUrl = env.MODEL_REVIEW_SENTIMENT.BASE_URL;
 
   beforeEach(() => {
     env.WA_WEBHOOK.URL = '';
@@ -36,6 +37,7 @@ describe('HTTP Endpoints Integration Tests', () => {
     env.AI_MODEL.CAT_WEBHOOK_URL = '';
     env.RAG.WEBHOOK_URL = '';
     env.SENTIMENT.BASE_URL = '';
+    env.MODEL_REVIEW_SENTIMENT.BASE_URL = '';
   });
 
   afterEach(() => {
@@ -44,6 +46,7 @@ describe('HTTP Endpoints Integration Tests', () => {
     env.AI_MODEL.CAT_WEBHOOK_URL = originalCatWebhookUrl;
     env.RAG.WEBHOOK_URL = originalRagUrl;
     env.SENTIMENT.BASE_URL = originalSentimentUrl;
+    env.MODEL_REVIEW_SENTIMENT.BASE_URL = originalModelReviewSentimentUrl;
     vi.restoreAllMocks();
   });
 

@@ -1,0 +1,20 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/adoptions/reviews"
+  method: POST
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json; charset=utf-8
+    X-Request-Id: 3f1c9a2e
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "You have already submitted a review for this recommendation session",
+        "code": "DUPLICATE_MODEL_REVIEW",
+        "request_id": "3f1c9a2e"
+      }
+order: 2000

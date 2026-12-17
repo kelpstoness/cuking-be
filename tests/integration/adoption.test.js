@@ -27,12 +27,14 @@ vi.mock('../../src/config/redis.js', () => ({
 vi.mock('../../src/repositories/user.repository.js');
 vi.mock('../../src/repositories/cat.repository.js');
 vi.mock('../../src/repositories/adoption.repository.js');
+vi.mock('../../src/repositories/modelReview.repository.js');
 vi.mock('../../src/repositories/siteSetting.repository.js');
 
 import { env } from '../../src/config/env.js';
 import { UserRepository } from '../../src/repositories/user.repository.js';
 import { CatRepository } from '../../src/repositories/cat.repository.js';
 import { AdoptionRepository } from '../../src/repositories/adoption.repository.js';
+import { ModelReviewRepository } from '../../src/repositories/modelReview.repository.js';
 import { SiteSettingRepository } from '../../src/repositories/siteSetting.repository.js';
 import { AuthService } from '../../src/services/auth.service.js';
 import app from '../../src/app.js';
@@ -109,6 +111,8 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
   let originalRecUrl;
   let originalInboundToken;
   let originalCatWebhookUrl;
+  let originalModelReviewSentimentUrl;
+  let originalModelReviewSentimentKey;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -116,10 +120,14 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
     originalRecUrl = env.AI_MODEL.RECOMMENDATION_URL;
     originalInboundToken = env.AI_MODEL.INBOUND_TOKEN;
     originalCatWebhookUrl = env.AI_MODEL.CAT_WEBHOOK_URL;
+    originalModelReviewSentimentUrl = env.MODEL_REVIEW_SENTIMENT.BASE_URL;
+    originalModelReviewSentimentKey = env.MODEL_REVIEW_SENTIMENT.API_KEY;
     env.AI_MODEL.WEBHOOK_SECRET = 'test-ai-secret';
     env.AI_MODEL.RECOMMENDATION_URL = '';
     env.AI_MODEL.INBOUND_TOKEN = '';
     env.AI_MODEL.CAT_WEBHOOK_URL = '';
+    env.MODEL_REVIEW_SENTIMENT.BASE_URL = '';
+    env.MODEL_REVIEW_SENTIMENT.API_KEY = '';
   });
 
   afterEach(() => {
@@ -127,6 +135,8 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
     env.AI_MODEL.RECOMMENDATION_URL = originalRecUrl;
     env.AI_MODEL.INBOUND_TOKEN = originalInboundToken;
     env.AI_MODEL.CAT_WEBHOOK_URL = originalCatWebhookUrl;
+    env.MODEL_REVIEW_SENTIMENT.BASE_URL = originalModelReviewSentimentUrl;
+    env.MODEL_REVIEW_SENTIMENT.API_KEY = originalModelReviewSentimentKey;
     vi.restoreAllMocks();
   });
 
@@ -972,6 +982,246 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
 
       expect(limitRes.status).toBe(409);
       expect(limitRes.body.code).toBe('ACTIVE_TICKET_LIMIT');
+    });
+  });
+
+  describe('Recommendation Model Reviews (/api/v1/adoptions/reviews)', () => {
+    const reviewId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+
+    it('POST /api/v1/adoptions/reviews should analyze sentiment via MODEL_REVIEW_SENTIMENT and persist result (201)', async () => {
+      env.MODEL_REVIEW_SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
+      env.MODEL_REVIEW_SENTIMENT.API_KEY = 'model-review-key';
+
+      mockUserAuth();
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
+        id: prefId,
+        user_id: userId,
+        adopter_code: 'U001',
+      });
+      ModelReviewRepository.findByUserAndPreference.mockResolvedValueOnce(null);
+
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          status: 'predicted',
+          sentiment_label: 'positive',
+          sentiment_score: 0.9999996,
+          sentiment_score_0_100: 99.99996,
+          confidence: 0.9999997,
+          needs_review: false,
+          truncated: false,
+          model_version: 'ArtixZ20/Bilik-Kucing@358c7e49',
+        }),
+      });
+
+      ModelReviewRepository.create.mockImplementationOnce(async (payload) => ({
+        id: reviewId,
+        ...payload,
+        created_at: '2026-12-17T08:00:00.000Z',
+      }));
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/reviews')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          rating: 5,
+          comment: 'Rekomendasinya cocok dan membantu saya memilih kucing.',
+        });
+
+      expect(res.status).toBe(201);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'https://artixz20-fundtest.hf.space/predict',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            'Content-Type': 'application/json',
+            'X-Sentiment-Key': 'model-review-key',
+          }),
+          body: JSON.stringify({
+            text: 'Rekomendasinya cocok dan membantu saya memilih kucing.',
+          }),
+        })
+      );
+      expect(res.body.data).toMatchObject({
+        id: reviewId,
+        user_id: userId,
+        preference_id: prefId,
+        reviewer_name: 'Nadia Adopter',
+        rating: 5,
+        sentiment_label: 'Positif',
+        sentiment_confidence: 1,
+        sentiment_score: 1,
+        sentiment_score_0_100: 100,
+        needs_review: false,
+        model_version: 'ArtixZ20/Bilik-Kucing@358c7e49',
+        analysis_source: 'ai_service',
+      });
+      expect(res.body.data.sentiment_analysis.source).toBe('ai_service');
+    });
+
+    it('POST /api/v1/adoptions/reviews should fall back to rating baseline when Sentiment AI is unconfigured or unreachable', async () => {
+      mockUserAuth();
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
+        id: prefId,
+        user_id: userId,
+      });
+      ModelReviewRepository.findByUserAndPreference.mockResolvedValueOnce(null);
+      ModelReviewRepository.create.mockImplementationOnce(async (payload) => ({
+        id: reviewId,
+        ...payload,
+      }));
+
+      const unconfiguredRes = await request(app)
+        .post('/api/v1/adoptions/reviews')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          rating: 2,
+          comment: 'Kucing yang disarankan kurang sesuai dengan rumah saya.',
+        });
+
+      expect(unconfiguredRes.status).toBe(201);
+      expect(unconfiguredRes.body.data.sentiment_label).toBe('Negatif');
+      expect(unconfiguredRes.body.data.analysis_source).toBe('rating_fallback');
+      expect(unconfiguredRes.body.data.sentiment_analysis.source).toBe('rating_fallback');
+    });
+
+    it('POST /api/v1/adoptions/reviews should return 400 when user has no active preference and 409 DUPLICATE_MODEL_REVIEW on duplicate', async () => {
+      mockUserAuth();
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce(null);
+
+      const noPrefRes = await request(app)
+        .post('/api/v1/adoptions/reviews')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ rating: 5, comment: 'Bagus sekali rekomendasinya.' });
+
+      expect(noPrefRes.status).toBe(400);
+
+      mockUserAuth();
+      AdoptionRepository.findPreferenceById.mockResolvedValueOnce({
+        id: prefId,
+        user_id: userId,
+      });
+      ModelReviewRepository.findByUserAndPreference.mockResolvedValueOnce({
+        id: reviewId,
+        user_id: userId,
+        preference_id: prefId,
+      });
+
+      const dupRes = await request(app)
+        .post('/api/v1/adoptions/reviews')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          preference_id: prefId,
+          rating: 5,
+          comment: 'Review ulang sesi rekomendasi yang sama.',
+        });
+
+      expect(dupRes.status).toBe(409);
+      expect(dupRes.body.code).toBe('DUPLICATE_MODEL_REVIEW');
+    });
+
+    it('GET /api/v1/adoptions/reviews/me should return reviews owned by authenticated user', async () => {
+      mockUserAuth();
+      ModelReviewRepository.findAll.mockResolvedValueOnce({
+        reviews: [
+          {
+            id: reviewId,
+            user_id: userId,
+            preference_id: prefId,
+            rating: 5,
+            sentiment_label: 'Positif',
+          },
+        ],
+        total: 1,
+      });
+
+      const res = await request(app)
+        .get('/api/v1/adoptions/reviews/me?page=1&limit=10')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(ModelReviewRepository.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ userId })
+      );
+      expect(res.body.data).toHaveLength(1);
+    });
+
+    it('Admin review endpoints should enforce Admin RBAC (403) and support list, summary, re-analyze, and delete (200)', async () => {
+      mockUserAuth();
+      const forbiddenRes = await request(app)
+        .get('/api/v1/adoptions/reviews')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(forbiddenRes.status).toBe(403);
+
+      mockAdminAuth();
+      ModelReviewRepository.findAll.mockResolvedValueOnce({
+        reviews: [{ id: reviewId, rating: 5, sentiment_label: 'Positif' }],
+        total: 1,
+      });
+      const listRes = await request(app)
+        .get('/api/v1/adoptions/reviews?needs_review=false')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(listRes.status).toBe(200);
+      expect(ModelReviewRepository.findAll).toHaveBeenLastCalledWith(
+        expect.objectContaining({ needsReview: false })
+      );
+
+      mockAdminAuth();
+      ModelReviewRepository.getSummary.mockResolvedValueOnce({
+        total_reviews: 1,
+        average_rating: 5,
+        average_sentiment_score_0_100: 99.9,
+        positive_count: 1,
+        neutral_count: 0,
+        negative_count: 0,
+        needs_review_count: 0,
+      });
+      const summaryRes = await request(app)
+        .get('/api/v1/adoptions/reviews/summary')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(summaryRes.status).toBe(200);
+      expect(summaryRes.body.data.total_reviews).toBe(1);
+
+      env.MODEL_REVIEW_SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
+      mockAdminAuth();
+      ModelReviewRepository.findById.mockResolvedValueOnce({
+        id: reviewId,
+        comment: 'Rekomendasi masih kurang tepat.',
+        sentiment_label: 'Netral',
+      });
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          status: 'predicted',
+          sentiment_label: 'negative',
+          sentiment_score: -0.95,
+          sentiment_score_0_100: 2.5,
+          confidence: 0.96,
+          needs_review: true,
+          truncated: false,
+          model_version: 'ArtixZ20/Bilik-Kucing@358c7e49',
+        }),
+      });
+      ModelReviewRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: reviewId,
+        ...payload,
+      }));
+      const analyzeRes = await request(app)
+        .post(`/api/v1/adoptions/reviews/${reviewId}/analyze`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(analyzeRes.status).toBe(200);
+      expect(analyzeRes.body.data.sentiment_label).toBe('Negatif');
+      expect(analyzeRes.body.data.needs_review).toBe(true);
+
+      mockAdminAuth();
+      ModelReviewRepository.findById.mockResolvedValueOnce({ id: reviewId });
+      ModelReviewRepository.delete.mockResolvedValueOnce(1);
+      const delRes = await request(app)
+        .delete(`/api/v1/adoptions/reviews/${reviewId}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(delRes.status).toBe(200);
     });
   });
 });

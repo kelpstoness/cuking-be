@@ -78,6 +78,12 @@ export const env = {
     TIMEOUT_MS: Number(process.env.SENTIMENT_TIMEOUT_MS) || 10000,
   },
 
+  MODEL_REVIEW_SENTIMENT: {
+    BASE_URL: (process.env.MODEL_REVIEW_SENTIMENT_BASE_URL || '').replace(/\/+$/, ''),
+    API_KEY: process.env.MODEL_REVIEW_SENTIMENT_API_KEY || '',
+    TIMEOUT_MS: Number(process.env.MODEL_REVIEW_SENTIMENT_TIMEOUT_MS) || 10000,
+  },
+
   WA_WEBHOOK: {
     URL:
       process.env.NODE_ENV === 'test'

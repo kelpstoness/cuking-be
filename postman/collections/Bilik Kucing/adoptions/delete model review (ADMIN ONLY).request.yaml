@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Hapus Ulasan Model (`DELETE /api/v1/adoptions/reviews/:id`)
+
+  Menghapus ulasan model rekomendasi kucing berdasarkan UUID.
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/adoptions/reviews/{{ID_MODEL_REVIEW}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 16000
