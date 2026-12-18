@@ -4,6 +4,7 @@ import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { ErrorCode } from '../constants/errorCodes.js';
 import { logger } from '../utils/logger.js';
 import { RagService } from './rag.service.js';
 
@@ -300,7 +301,9 @@ export class ArticleService {
       if (updateData.slug && generateSlug(updateData.slug) !== existing.slug) {
         throw new AppError(
           'Article slug cannot be changed after the article has been published to preserve SEO links',
-          HttpStatus.BAD_REQUEST
+          HttpStatus.BAD_REQUEST,
+          null,
+          ErrorCode.SLUG_LOCKED
         );
       }
       delete payload.slug;

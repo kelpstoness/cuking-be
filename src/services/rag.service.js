@@ -303,7 +303,9 @@ export class RagService {
         `Status Adopsi: ${c.status}.`,
         `Berada di Kafe: ${c.is_in_cafe}.`,
         c.shelter_name ? `Asal Mitra Shelter: ${c.shelter_name}.` : null,
-        `Jenis Kelamin: ${c.gender}, Usia: ${c.age_category} (Tahun Lahir ${c.birth_year}), Berat: ${c.weight_kg} kg.`,
+        `Jenis Kelamin: ${c.gender}, Usia: ${c.age_category} (Tahun Lahir ${c.birth_year})${
+          c.weight_kg !== null && c.weight_kg !== undefined ? `, Berat: ${c.weight_kg} kg` : ''
+        }.`,
         `Keramahan: ${c.friendliness_score}/5, Energi: ${c.energy_level}, Perlu Diajak Main Rutin: ${c.needs_regular_play}.`,
         `Cocok dengan Anak: ${c.compatible_with_kids}, Cocok dengan Kucing Lain: ${c.compatible_with_cats}, Butuh Teman Kucing: ${c.requires_cat_companion}.`,
         `Syarat Hunian: ${c.req_housing}, Area Perawatan: ${c.req_care_area}, Pengalaman Adopter: ${c.req_experience}.`,

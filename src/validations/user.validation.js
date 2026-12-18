@@ -7,6 +7,8 @@ export const createUserSchema = z.object({
     .max(150),
   email: z
     .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
     .email('Invalid email address')
     .max(150),
   password: z
@@ -20,7 +22,7 @@ export const createUserSchema = z.object({
 
 export const updateUserSchema = z.object({
   full_name: z.string().min(2).max(150).optional(),
-  email: z.string().email('Invalid email address').max(150).optional(),
+  email: z.string().trim().toLowerCase().email('Invalid email address').max(150).optional(),
   role: z.enum(['user', 'admin']).optional(),
   whatsapp_number: z.string().max(30).optional(),
   city_or_address: z.string().optional(),

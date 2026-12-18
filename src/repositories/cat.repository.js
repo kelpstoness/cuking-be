@@ -166,6 +166,7 @@ export class CatRepository {
     const { shelter_name, shelter_contact_info, ...catFields } = row;
     return {
       ...catFields,
+      shelter_name: shelter_name || null,
       weight_kg:
         catFields.weight_kg !== null && catFields.weight_kg !== undefined
           ? Number(catFields.weight_kg)

@@ -247,6 +247,49 @@ describe('RAG & Chatbot Knowledge Integration Tests (/api/v1/rag)', () => {
       });
       expect(res.body.data.documents[0].content).toContain('Status Adopsi: Tersedia.');
       expect(res.body.data.documents[0].content).toContain('Rumah Singgah Kucing Bandung');
+
+      RagRepository.getRagSourcesData.mockResolvedValueOnce({
+        siteSettings: [],
+        knowledge: [],
+        menus: [],
+        promos: [],
+        shelters: [],
+        articles: [],
+        faqs: [],
+        cats: [
+          {
+            id: 'cat-uuid-2',
+            cat_code: 'BK002',
+            name: 'Milo',
+            birth_year: 2024,
+            age_category: 'Remaja',
+            gender: 'Jantan',
+            weight_kg: null,
+            story: 'Milo kucing tenang.',
+            care_needs: 'Vaksin',
+            status: 'Tersedia',
+            req_housing: 'Rumah tapak',
+            req_care_area: 'Indoor',
+            compatible_with_cats: 'Ya',
+            requires_cat_companion: 'Tidak',
+            compatible_with_kids: 'Ya',
+            req_experience: 'Pemula',
+            friendliness_score: 4,
+            energy_level: 'Rendah',
+            needs_regular_play: 'Tidak',
+            is_in_cafe: 'Ya',
+            shelter_name: null,
+            updated_at: '2026-12-17T10:00:00.000Z',
+          },
+        ],
+      });
+
+      const nullWeightRes = await request(app)
+        .get('/api/v1/rag/documents?sources=cats')
+        .set('x-rag-webhook-secret', 'test-rag-webhook-secret');
+
+      expect(nullWeightRes.status).toBe(200);
+      expect(nullWeightRes.body.data.documents[0].content).not.toContain('Berat: null');
     });
   });
 

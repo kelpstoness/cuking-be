@@ -55,6 +55,26 @@ const numberField = (min, max, label) =>
       .max(max, `${label} must be at most ${max}`)
   );
 
+const nullableNumberField = (min, max, label) =>
+  z.preprocess(
+    (val) => {
+      if (val === undefined) return undefined;
+      if (val === null || val === '') return null;
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (!trimmed) return null;
+        return Number(trimmed.replace(',', '.'));
+      }
+      return val;
+    },
+    z
+      .number({ invalid_type_error: `${label} must be a number` })
+      .gt(min, `${label} must be greater than ${min}`)
+      .max(max, `${label} must be at most ${max}`)
+      .nullable()
+      .optional()
+  );
+
 const urlArrayField = z.preprocess((val) => {
   if (typeof val === 'string') {
     const trimmed = val.trim();
@@ -155,7 +175,7 @@ export const createCatSchema = z
     birth_year: intField(2000, currentYear + 1, 'birth_year'),
     age_category: z.enum(CAT_AGE_CATEGORIES).optional(),
     gender: z.enum(CAT_GENDERS, { required_error: 'gender must be Jantan or Betina' }),
-    weight_kg: numberField(0, 30, 'weight_kg'),
+    weight_kg: nullableNumberField(0, 30, 'weight_kg').default(null),
     scratching_score: intField(0, 5, 'scratching_score').optional().default(0),
     story: z
       .string({ required_error: 'story is required' })
@@ -201,7 +221,7 @@ export const updateCatSchema = z
     birth_year: intField(2000, currentYear + 1, 'birth_year').optional(),
     age_category: z.enum(CAT_AGE_CATEGORIES).optional(),
     gender: z.enum(CAT_GENDERS).optional(),
-    weight_kg: numberField(0, 30, 'weight_kg').optional(),
+    weight_kg: nullableNumberField(0, 30, 'weight_kg'),
     scratching_score: intField(0, 5, 'scratching_score').optional(),
     story: z.string().trim().min(10, 'story must be at least 10 characters').optional(),
     care_needs: z.string().trim().min(3, 'care_needs must be at least 3 characters').optional(),

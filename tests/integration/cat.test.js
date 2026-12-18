@@ -242,6 +242,78 @@ describe('Cat Catalog & AI Prototype Feed Integration Tests (/api/v1/cats)', () 
       expect(res.status).toBe(422);
     });
 
+    it('should create cat without weight_kg (nullable) and keep omitted weight_kg untouched on PUT while allowing explicit null clear', async () => {
+      mockAdminAuth();
+      CatRepository.getNextCatCode.mockResolvedValueOnce('BK008');
+      CatRepository.create.mockImplementationOnce(async (payload, photoUrls) => ({
+        id: sampleCatId,
+        ...payload,
+        photos: photoUrls.map((url, idx) => ({ photo_url: url, is_primary: idx === 0 })),
+      }));
+
+      const createRes = await request(app)
+        .post('/api/v1/cats')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Milo',
+          birth_year: 2024,
+          gender: 'Jantan',
+          story: 'Milo adalah kucing tenang yang senang berjemur pagi hari.',
+          care_needs: 'Vaksin tahunan',
+          photo_url: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5',
+        });
+
+      expect(createRes.status).toBe(201);
+      expect(createRes.body.data.weight_kg).toBeNull();
+
+      mockAdminAuth();
+      CatRepository.findById.mockResolvedValueOnce({
+        id: sampleCatId,
+        cat_code: 'BK008',
+        birth_year: 2024,
+        weight_kg: 3.2,
+        status: 'Tersedia',
+        photos: [],
+      });
+      CatRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleCatId,
+        cat_code: 'BK008',
+        weight_kg: 3.2,
+        ...payload,
+      }));
+
+      const partialPutRes = await request(app)
+        .put(`/api/v1/cats/${sampleCatId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Milo Updated' });
+
+      expect(partialPutRes.status).toBe(200);
+      expect(CatRepository.update.mock.calls[0][1].weight_kg).toBeUndefined();
+
+      mockAdminAuth();
+      CatRepository.findById.mockResolvedValueOnce({
+        id: sampleCatId,
+        cat_code: 'BK008',
+        birth_year: 2024,
+        weight_kg: 3.2,
+        status: 'Tersedia',
+        photos: [],
+      });
+      CatRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleCatId,
+        cat_code: 'BK008',
+        ...payload,
+      }));
+
+      const clearPutRes = await request(app)
+        .put(`/api/v1/cats/${sampleCatId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ weight_kg: '' });
+
+      expect(clearPutRes.status).toBe(200);
+      expect(CatRepository.update.mock.calls[1][1].weight_kg).toBeNull();
+    });
+
     it('should update cat status via PATCH /api/v1/cats/:id/status', async () => {
       mockAdminAuth();
       CatRepository.findById.mockResolvedValueOnce({
