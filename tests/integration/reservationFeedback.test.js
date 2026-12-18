@@ -477,6 +477,46 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.body.data.sentiment_analysis.source).toBe('rating_fallback');
     });
 
+    it('POST /api/v1/feedbacks should allow empty or omitted comment and skip AI call; analyze should return 400 if empty', async () => {
+      env.SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+      FeedbackRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const createRes = await request(app).post('/api/v1/feedbacks').send({
+        customer_name: 'Tamu Cepat',
+        rating: 5,
+      });
+
+      expect(createRes.status).toBe(201);
+      expect(createRes.body.data.comment).toBe('');
+      expect(createRes.body.data.sentiment_label).toBe('Positif');
+      expect(createRes.body.data.sentiment_analysis.source).toBe('rating_fallback');
+      expect(fetchSpy).not.toHaveBeenCalled();
+
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'admin-uuid-1',
+        email: 'admin@catcafe.com',
+        role: 'admin',
+      });
+      FeedbackRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        rating: 5,
+        comment: '',
+        sentiment_label: 'Positif',
+      });
+
+      const analyzeRes = await request(app)
+        .post(`/api/v1/feedbacks/${sampleId}/analyze`)
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(analyzeRes.status).toBe(400);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
     it('POST /api/v1/feedbacks should call Sentiment AI /predict with X-Sentiment-Key and persist predicted label & confidence', async () => {
       env.SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
       env.SENTIMENT.API_KEY = 'test-sentiment-key';

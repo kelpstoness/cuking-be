@@ -185,7 +185,7 @@ describe('CMS Services Unit Tests (Menus, Promos, Articles, SiteSettings)', () =
 
       await expect(
         ArticleService.updateArticle('art-pub-1', { slug: 'slug-baru-lain' })
-      ).rejects.toMatchObject({ statusCode: 400 });
+      ).rejects.toMatchObject({ statusCode: 400, code: 'SLUG_LOCKED' });
     });
 
     it('should sanitize dangerous HTML, restrict img to https://res.cloudinary.com/, and keep class only', () => {

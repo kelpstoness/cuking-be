@@ -139,6 +139,34 @@ describe('Auth Endpoints Integration Tests', () => {
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
     });
+
+    it('should normalize mixed-case email on login and forgot-password', async () => {
+      const hashedPassword = await bcrypt.hash('secretPass123', 10);
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce({
+        id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
+        full_name: 'Adopter Login',
+        email: 'login@example.com',
+        password_hash: hashedPassword,
+        role: 'user',
+        is_email_verified: true,
+      });
+
+      const loginRes = await request(app).post('/api/v1/auth/login').send({
+        email: '  Login@Example.COM  ',
+        password: 'secretPass123',
+      });
+
+      expect(loginRes.status).toBe(200);
+      expect(UserRepository.findByEmailWithPassword).toHaveBeenCalledWith('login@example.com');
+
+      UserRepository.findByEmailWithPassword.mockResolvedValueOnce(null);
+      const forgotRes = await request(app).post('/api/v1/auth/forgot-password').send({
+        email: '  User@Example.COM ',
+      });
+
+      expect(forgotRes.status).toBe(200);
+      expect(UserRepository.findByEmailWithPassword).toHaveBeenLastCalledWith('user@example.com');
+    });
   });
 
   describe('POST /api/v1/auth/google', () => {

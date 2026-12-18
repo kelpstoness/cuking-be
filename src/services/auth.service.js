@@ -144,7 +144,8 @@ export class AuthService {
    * @param {object} userData
    */
   static async register(userData) {
-    const existing = await UserRepository.findByEmail(userData.email);
+    const normalizedEmail = String(userData.email || '').trim().toLowerCase();
+    const existing = await UserRepository.findByEmail(normalizedEmail);
     if (existing) {
       throw new AppError(
         'Email is already registered',
@@ -160,6 +161,7 @@ export class AuthService {
 
     const user = await UserRepository.create({
       ...rest,
+      email: normalizedEmail,
       password_hash,
       is_email_verified: isEmailVerified,
       is_simulated: false,
@@ -189,7 +191,8 @@ export class AuthService {
    * @param {string} password
    */
   static async login(email, password) {
-    const user = await UserRepository.findByEmailWithPassword(email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const user = await UserRepository.findByEmailWithPassword(normalizedEmail);
     if (!user) {
       throw new AppError('Invalid email or password', HttpStatus.UNAUTHORIZED);
     }
@@ -482,7 +485,8 @@ export class AuthService {
    * @param {string} otp
    */
   static async verifyEmail(email, otp) {
-    const user = await UserRepository.findByEmail(email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const user = await UserRepository.findByEmail(normalizedEmail);
     if (!user) {
       throw new AppError('User not found', HttpStatus.NOT_FOUND);
     }
@@ -491,7 +495,7 @@ export class AuthService {
       throw new AppError('Email is already verified', HttpStatus.BAD_REQUEST);
     }
 
-    await this.verifyOtpCode('verify', email, otp);
+    await this.verifyOtpCode('verify', normalizedEmail, otp);
 
     const updatedUser = await UserRepository.update(user.id, { is_email_verified: true });
 
@@ -507,7 +511,8 @@ export class AuthService {
    * @param {string} email
    */
   static async resendVerificationOtp(email) {
-    const user = await UserRepository.findByEmail(email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const user = await UserRepository.findByEmail(normalizedEmail);
     if (!user) {
       throw new AppError('User not found', HttpStatus.NOT_FOUND);
     }
@@ -516,13 +521,13 @@ export class AuthService {
       throw new AppError('Email is already verified', HttpStatus.BAD_REQUEST);
     }
 
-    await this.enforceOtpCooldown('verify', email);
+    await this.enforceOtpCooldown('verify', normalizedEmail);
 
     const otp = this.generateOtp();
     if (redis.status === 'ready') {
-      await redis.set(`${OTP_VERIFY_PREFIX}${email}`, otp, 'EX', OTP_TTL_SECONDS);
-      await redis.del(`${OTP_ATTEMPTS_PREFIX}verify:${email}`);
-      await this.setOtpCooldown('verify', email);
+      await redis.set(`${OTP_VERIFY_PREFIX}${normalizedEmail}`, otp, 'EX', OTP_TTL_SECONDS);
+      await redis.del(`${OTP_ATTEMPTS_PREFIX}verify:${normalizedEmail}`);
+      await this.setOtpCooldown('verify', normalizedEmail);
     }
 
     await enqueueOtpEmail({
@@ -541,7 +546,8 @@ export class AuthService {
    * @param {string} email
    */
   static async forgotPassword(email) {
-    const user = await UserRepository.findByEmailWithPassword(email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const user = await UserRepository.findByEmailWithPassword(normalizedEmail);
 
     // Prevent email enumeration: silently succeed if email does not exist
     if (!user) {
@@ -564,13 +570,13 @@ export class AuthService {
       );
     }
 
-    await this.enforceOtpCooldown('reset', email);
+    await this.enforceOtpCooldown('reset', normalizedEmail);
 
     const otp = this.generateOtp();
     if (redis.status === 'ready') {
-      await redis.set(`${OTP_RESET_PREFIX}${email}`, otp, 'EX', OTP_TTL_SECONDS);
-      await redis.del(`${OTP_ATTEMPTS_PREFIX}reset:${email}`);
-      await this.setOtpCooldown('reset', email);
+      await redis.set(`${OTP_RESET_PREFIX}${normalizedEmail}`, otp, 'EX', OTP_TTL_SECONDS);
+      await redis.del(`${OTP_ATTEMPTS_PREFIX}reset:${normalizedEmail}`);
+      await this.setOtpCooldown('reset', normalizedEmail);
     }
 
     await enqueueOtpEmail({
@@ -590,12 +596,13 @@ export class AuthService {
    * @param {string} newPassword
    */
   static async resetPassword(email, otp, newPassword) {
-    const user = await UserRepository.findByEmailWithPassword(email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const user = await UserRepository.findByEmailWithPassword(normalizedEmail);
     if (!user) {
       throw new AppError('Invalid or expired OTP code', HttpStatus.BAD_REQUEST);
     }
 
-    await this.verifyOtpCode('reset', email, otp);
+    await this.verifyOtpCode('reset', normalizedEmail, otp);
 
     const newPasswordHash = await bcrypt.hash(newPassword, 10);
     await UserRepository.updatePassword(user.id, newPasswordHash);

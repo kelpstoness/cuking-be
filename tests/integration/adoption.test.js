@@ -531,6 +531,30 @@ describe('Adoption Flow & AI Matchmaking Integration Tests (/api/v1/adoptions)',
       expect(res.status).toBe(403);
     });
 
+    it('should return 400 with SCREENING_OUTDATED if recommendation belongs to an old preference session', async () => {
+      mockUserAuth();
+      AdoptionRepository.findRecommendationById.mockResolvedValueOnce({
+        id: recId,
+        user_id: userId,
+        preference_id: '00000000-0000-4000-8000-000000000099',
+        cat_id: catId,
+        match_score: '0.8000',
+      });
+      AdoptionRepository.findActivePreferenceByUserId.mockResolvedValueOnce({
+        id: prefId,
+        user_id: userId,
+        is_active: true,
+      });
+
+      const res = await request(app)
+        .post('/api/v1/adoptions/tickets')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(validStep2Body);
+
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('SCREENING_OUTDATED');
+    });
+
     it('should create adoption ticket with Red Flag badge & WA link (Policy 2A)', async () => {
       mockUserAuth();
       AdoptionRepository.findRecommendationById.mockResolvedValueOnce({

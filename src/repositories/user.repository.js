@@ -61,9 +61,10 @@ export class UserRepository {
    * @param {string} email
    */
   static async findByEmail(email) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
     return db(this.tableName)
       .select(this.defaultSelect)
-      .where({ email })
+      .whereRaw('LOWER(email) = ?', [normalizedEmail])
       .first();
   }
 
@@ -83,9 +84,10 @@ export class UserRepository {
    * @param {string} email
    */
   static async findByEmailWithPassword(email) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
     return db(this.tableName)
       .select([...this.defaultSelect, 'password_hash', 'google_id'])
-      .where({ email })
+      .whereRaw('LOWER(email) = ?', [normalizedEmail])
       .first();
   }
 

@@ -7,6 +7,8 @@ export const registerSchema = z.object({
     .max(150, 'Full name must be at most 150 characters'),
   email: z
     .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
     .email('Invalid email address')
     .max(150, 'Email must be at most 150 characters'),
   password: z
@@ -22,6 +24,8 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: z
     .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
     .email('Invalid email address'),
   password: z
     .string({ required_error: 'Password is required' })
@@ -48,18 +52,30 @@ export const setPasswordSchema = z.object({
 });
 
 export const verifyEmailSchema = z.object({
-  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .email('Invalid email address'),
   otp: z
     .string({ required_error: 'OTP is required' })
     .regex(/^\d{6}$/, 'OTP must be a 6-digit number'),
 });
 
 export const emailOnlySchema = z.object({
-  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .email('Invalid email address'),
 });
 
 export const resetPasswordSchema = z.object({
-  email: z.string({ required_error: 'Email is required' }).email('Invalid email address'),
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .email('Invalid email address'),
   otp: z
     .string({ required_error: 'OTP is required' })
     .regex(/^\d{6}$/, 'OTP must be a 6-digit number'),

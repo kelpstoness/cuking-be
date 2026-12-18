@@ -15,11 +15,10 @@ export const createFeedbackSchema = z.object({
     .min(2, 'Customer name must be at least 2 characters')
     .max(100, 'Customer name must be at most 100 characters'),
   rating: ratingField,
-  comment: z
-    .string({ required_error: 'Comment is required' })
-    .trim()
-    .min(3, 'Comment must be at least 3 characters')
-    .max(2000, 'Comment must be at most 2000 characters'),
+  comment: z.preprocess(
+    (val) => (val === undefined || val === null ? '' : val),
+    z.string().trim().max(2000, 'Comment must be at most 2000 characters')
+  ),
 });
 
 export const updateFeedbackSentimentSchema = z.object({

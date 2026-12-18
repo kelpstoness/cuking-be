@@ -90,13 +90,14 @@ export class FeedbackService {
     if (feedbackData.rating >= 4) fallbackSentiment = 'Positif';
     else if (feedbackData.rating <= 2) fallbackSentiment = 'Negatif';
 
-    const aiResult = await this.analyzeCommentSentiment(feedbackData.comment);
+    const cleanComment = typeof feedbackData.comment === 'string' ? feedbackData.comment.trim() : '';
+    const aiResult = cleanComment ? await this.analyzeCommentSentiment(cleanComment) : null;
 
     const created = await FeedbackRepository.create({
       user_id: currentUser?.id || null,
       customer_name: feedbackData.customer_name || currentUser?.full_name,
       rating: feedbackData.rating,
-      comment: feedbackData.comment,
+      comment: cleanComment,
       sentiment_label: aiResult ? aiResult.sentiment_label : fallbackSentiment,
       sentiment_confidence: aiResult ? aiResult.sentiment_confidence : null,
       is_wa_notified: false,
@@ -195,6 +196,10 @@ export class FeedbackService {
     const existing = await FeedbackRepository.findById(id);
     if (!existing) {
       throw new AppError('Feedback not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (!existing.comment || !existing.comment.trim()) {
+      throw new AppError('Feedback has no comment text to analyze', HttpStatus.BAD_REQUEST);
     }
 
     if (!env.SENTIMENT?.BASE_URL) {

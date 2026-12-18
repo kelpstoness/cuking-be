@@ -319,7 +319,9 @@ export class AdoptionService {
       if (!activePreference || recommendation.preference_id !== activePreference.id) {
         throw new AppError(
           'Recommendation is outdated. Please submit an adoption ticket using your latest active preferences.',
-          HttpStatus.BAD_REQUEST
+          HttpStatus.BAD_REQUEST,
+          null,
+          ErrorCode.SCREENING_OUTDATED
         );
       }
       if (targetCatId && targetCatId !== recommendation.cat_id) {
