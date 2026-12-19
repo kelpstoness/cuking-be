@@ -159,7 +159,16 @@ export class RagRepository {
     if (requested.has('menus')) {
       tasks.push(
         db('menus')
-          .select('id', 'name', 'category', 'description', 'price', 'is_available', 'updated_at')
+          .select(
+            'id',
+            'name',
+            'category',
+            'description',
+            'price',
+            'is_available',
+            'is_best_seller',
+            'updated_at'
+          )
           .modify((q) => applyUpdatedAfter(q, 'updated_at'))
           .orderBy('category', 'asc')
           .then((rows) => {

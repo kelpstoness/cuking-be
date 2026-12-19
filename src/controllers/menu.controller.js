@@ -19,11 +19,16 @@ export class MenuController {
       if (req.query.is_available === 'true') isAvailable = true;
       else if (req.query.is_available === 'false') isAvailable = false;
 
+      let isBestSeller;
+      if (req.query.is_best_seller === 'true') isBestSeller = true;
+      else if (req.query.is_best_seller === 'false') isBestSeller = false;
+
       const result = await MenuService.getMenus({
         page,
         limit,
         category,
         isAvailable,
+        isBestSeller,
         search,
       });
 
@@ -124,6 +129,7 @@ export class MenuController {
             description: 'Espresso lembut dengan latte art wajah kucing',
             price: 28000,
             is_available: true,
+            is_best_seller: true,
             image_urls: 'https://images.unsplash.com/photo-1534778101976-62847782c213',
           },
           {
@@ -132,6 +138,7 @@ export class MenuController {
             description: 'Croissant butter hangat isi tuna mayo dan mozzarella',
             price: 35000,
             is_available: true,
+            is_best_seller: false,
             image_urls:
               'https://images.unsplash.com/photo-1555507036-ab1f4038808a;https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba',
           },
@@ -164,6 +171,26 @@ export class MenuController {
         `${result.imported_count} menu(s) imported successfully`,
         result,
         HttpStatus.CREATED
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * PATCH /api/v1/menus/:id/best-seller (Admin only)
+   */
+  static async toggleBestSeller(req, res, next) {
+    try {
+      const updatedMenu = await MenuService.toggleBestSeller(
+        req.params.id,
+        req.body?.is_best_seller
+      );
+      return ApiResponse.success(
+        res,
+        'Menu best seller status updated successfully',
+        updatedMenu,
+        HttpStatus.OK
       );
     } catch (error) {
       next(error);

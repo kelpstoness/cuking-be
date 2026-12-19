@@ -24,15 +24,16 @@ const normalizeBuffers = (fileOrBuffers) => {
 
 export class MenuService {
   /**
-   * Get paginated menus with optional category, is_available & search filters
+   * Get paginated menus with optional category, is_available, is_best_seller & search filters
    */
-  static async getMenus({ page = 1, limit = 10, category, isAvailable, search } = {}) {
+  static async getMenus({ page = 1, limit = 10, category, isAvailable, isBestSeller, search } = {}) {
     const offset = (page - 1) * limit;
     const { menus, total } = await MenuRepository.findAll({
       limit,
       offset,
       category,
       isAvailable,
+      isBestSeller,
       search,
     });
 
@@ -204,6 +205,31 @@ export class MenuService {
   }
 
   /**
+   * Toggle or explicitly set best seller status on a menu item
+   */
+  static async toggleBestSeller(id, isBestSeller) {
+    const existing = await MenuRepository.findById(id);
+    if (!existing) {
+      throw new AppError('Menu not found', HttpStatus.NOT_FOUND);
+    }
+
+    const nextValue =
+      typeof isBestSeller === 'boolean' ? isBestSeller : !existing.is_best_seller;
+    const updated = await MenuRepository.update(id, { is_best_seller: nextValue });
+
+    await this.invalidateCache(id);
+
+    void RagService.dispatchKnowledgeWebhook({
+      event: 'knowledge.updated',
+      source: 'menus',
+      knowledgeId: updated.id,
+      updatedAt: updated.updated_at,
+    });
+
+    return updated;
+  }
+
+  /**
    * Delete menu and remove all associated Cloudinary images
    */
   static async deleteMenu(id) {
@@ -251,6 +277,7 @@ export class MenuService {
             : null,
         price: row.price ?? row.harga,
         is_available: parseBooleanCell(row.is_available ?? row.tersedia, true),
+        is_best_seller: parseBooleanCell(row.is_best_seller ?? row.best_seller, false),
         image_urls: parseUrlListCell(row.image_urls ?? row.image_url ?? row.foto_url),
       };
 

@@ -190,6 +190,7 @@ export class RagService {
         `Kategori: ${m.category}.`,
         `Harga: ${formatRupiah(m.price)}.`,
         `Status Ketersediaan: ${availability}.`,
+        m.is_best_seller ? 'Menu Best Seller / Favorit Pelanggan: Ya.' : null,
         m.description ? `Deskripsi: ${m.description}` : null,
       ]
         .filter(Boolean)
@@ -204,6 +205,7 @@ export class RagService {
           category: m.category,
           price: m.price,
           is_available: m.is_available,
+          is_best_seller: Boolean(m.is_best_seller),
           updated_at: m.updated_at,
         },
       });

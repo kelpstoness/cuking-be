@@ -125,6 +125,134 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(res.body.data.name).toBe('Croissant Tuna Melt');
       expect(Array.isArray(res.body.data.image_urls)).toBe(true);
     });
+
+    it('GET /api/v1/menus?is_best_seller=true should pass isBestSeller filter to repository', async () => {
+      MenuRepository.findAll.mockResolvedValueOnce({
+        menus: [
+          {
+            id: sampleId,
+            name: 'Catpuccino',
+            category: 'Minuman',
+            price: 28000,
+            is_available: true,
+            is_best_seller: true,
+          },
+        ],
+        total: 1,
+      });
+
+      const res = await request(app).get('/api/v1/menus?is_best_seller=true');
+
+      expect(res.status).toBe(200);
+      expect(MenuRepository.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ isBestSeller: true })
+      );
+      expect(res.body.data[0].is_best_seller).toBe(true);
+    });
+
+    it('POST /api/v1/menus should default is_best_seller to false and accept explicit true', async () => {
+      mockAdminAuth();
+      MenuRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+        image_urls: JSON.parse(payload.image_urls),
+      }));
+
+      const defaultRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Americano',
+          category: 'Minuman',
+          price: 20000,
+        });
+
+      expect(defaultRes.status).toBe(201);
+      expect(defaultRes.body.data.is_best_seller).toBe(false);
+
+      mockAdminAuth();
+      MenuRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+        image_urls: JSON.parse(payload.image_urls),
+      }));
+
+      const explicitRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Matcha Latte',
+          category: 'Minuman',
+          price: 30000,
+          is_best_seller: true,
+        });
+
+      expect(explicitRes.status).toBe(201);
+      expect(explicitRes.body.data.is_best_seller).toBe(true);
+    });
+
+    it('PATCH /api/v1/menus/:id/best-seller should enforce Admin RBAC, toggle when omitted, accept explicit value, and return 404 if missing', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+      const forbiddenRes = await request(app)
+        .patch(`/api/v1/menus/${sampleId}/best-seller`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(forbiddenRes.status).toBe(403);
+
+      // Toggle false -> true when body omitted
+      mockAdminAuth();
+      MenuRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Catpuccino',
+        is_best_seller: false,
+      });
+      MenuRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Catpuccino',
+        is_best_seller: true,
+        updated_at: '2026-12-19T10:00:00.000Z',
+      });
+
+      const toggleRes = await request(app)
+        .patch(`/api/v1/menus/${sampleId}/best-seller`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(toggleRes.status).toBe(200);
+      expect(MenuRepository.update).toHaveBeenCalledWith(sampleId, { is_best_seller: true });
+      expect(toggleRes.body.data.is_best_seller).toBe(true);
+
+      // Explicit false override
+      mockAdminAuth();
+      MenuRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Catpuccino',
+        is_best_seller: true,
+      });
+      MenuRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Catpuccino',
+        is_best_seller: false,
+        updated_at: '2026-12-19T10:01:00.000Z',
+      });
+
+      const explicitRes = await request(app)
+        .patch(`/api/v1/menus/${sampleId}/best-seller`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ is_best_seller: false });
+      expect(explicitRes.status).toBe(200);
+      expect(MenuRepository.update).toHaveBeenLastCalledWith(sampleId, { is_best_seller: false });
+      expect(explicitRes.body.data.is_best_seller).toBe(false);
+
+      // Missing menu -> 404
+      mockAdminAuth();
+      MenuRepository.findById.mockResolvedValueOnce(null);
+      const notFoundRes = await request(app)
+        .patch(`/api/v1/menus/${sampleId}/best-seller`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(notFoundRes.status).toBe(404);
+    });
   });
 
   describe('Promos (/api/v1/promos)', () => {
@@ -466,7 +594,9 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toContain('text/csv');
       expect(res.headers['content-disposition']).toContain('template_import_menus_bilik_kucing.csv');
-      expect(res.text).toContain('name,category,description,price,is_available,image_urls');
+      expect(res.text).toContain(
+        'name,category,description,price,is_available,is_best_seller,image_urls'
+      );
     });
 
     it('GET /api/v1/promos/import/template?format=xlsx should download XLSX template for Admin', async () => {
