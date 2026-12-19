@@ -2,7 +2,7 @@ $kind: http-request
 description: |-
   # Ambil Pengaturan Situs (`GET /api/v1/site-settings`)
 
-  Mengambil konfigurasi singleton kafe (jam buka, alamat, Google Maps, nomor WA Admin, email kontak, slider Hero, dan Knowledge Base Chatbot).
+  Mengambil konfigurasi singleton kafe (jam buka, alamat, Google Maps, nomor WA Admin, HTM Cat Area, paket promo HTM terhubung menu, catatan HTM, batas maksimal tamu Cat Area, email kontak, slider Hero, dan Knowledge Base Chatbot).
 
   - **Akses**: Publik
 url: "{{LOCAL_BILIK}}api/v1/site-settings"

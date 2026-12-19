@@ -2,8 +2,9 @@ $kind: http-request
 description: |-
   # Update Pengaturan Situs (`PUT /api/v1/site-settings`)
 
-  Memperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), Google Maps URL, email kontak, dan Knowledge Base Chatbot.
+  Memperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), pengaturan reservasi Cat Area (`cat_area_htm`, `cat_area_htm_promos`, `cat_area_htm_note`, `cat_area_max_guests`), Google Maps URL, email kontak, dan Knowledge Base Chatbot.
 
+  - `cat_area_htm_promos`: JSON array (atau string JSON di `form-data`), maks 20 paket, format `[{ title, htm_quantity, price, note, items: [{ menu_id, quantity }] }]`. BE otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan), dan `savings`.
   - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/site-settings"
 method: PUT
@@ -55,6 +56,26 @@ body:
     - type: text
       key: chatbot_knowledge_base
       value: Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter.
+      disabled: true
+    - type: text
+      key: cat_area_htm
+      value: "30000"
+      description: "Opsional: tarif HTM normal Cat Area per orang dalam Rupiah (0 - 10000000)"
+      disabled: true
+    - type: text
+      key: cat_area_htm_promos
+      value: '[{"title":"Paket Berdua Hemat","htm_quantity":2,"price":120000,"note":"Untuk 2 orang, durasi 1 jam","items":[{"menu_id":"{{ID_MENU}}","quantity":2}]}]'
+      description: "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket."
+      disabled: true
+    - type: text
+      key: cat_area_htm_note
+      value: "Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday."
+      description: "Opsional: catatan umum HTM Cat Area (maks 1000 karakter)"
+      disabled: true
+    - type: text
+      key: cat_area_max_guests
+      value: "6"
+      description: "Opsional: batas maksimal tamu per reservasi Catroom Area (1 - 30)"
       disabled: true
     - type: file
       key: images

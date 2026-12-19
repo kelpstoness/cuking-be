@@ -41,6 +41,7 @@ Backend REST API untuk platform digital dan manajemen operasional **Bilik Kucing
    - [8.14 Chatbot AI RAG & Knowledge (`/api/v1/rag`)](#814-chatbot-ai-rag--knowledge-apiv1rag)
    - [8.15 Security Logs & IP Tracking (`/api/v1/security`)](#815-security-logs--ip-tracking-apiv1security)
    - [8.16 Frequently Asked Questions (`/api/v1/faqs`)](#816-frequently-asked-questions-apiv1faqs)
+   - [8.17 WhatsApp Admin Control (`/api/v1/whatsapp`)](#817-whatsapp-admin-control-apiv1whatsapp)
 9. [Kontrak Integrasi Layanan AI & Webhook](#9-kontrak-integrasi-layanan-ai--webhook)
 10. [Pengujian & Panduan Postman](#10-pengujian--panduan-postman)
 
@@ -77,7 +78,7 @@ flowchart LR
 | **Media & Spreadsheet** | Cloudinary, Multer, SheetJS (`xlsx`) | Upload single/multi-gambar (WebP), parse/export `.xlsx`/`.xls`/`.csv` |
 | **Email & Queue** | Nodemailer, BullMQ | Email OTP (`otp-email.html`), email reservasi HTML + plain-text (`reservation-email.html`), & antrean async email/WA via BullMQ Redis |
 | **Keamanan & Tracing** | Helmet, CORS, `express-rate-limit` (In-Memory), `sanitize-html`, Winston, Morgan | Proteksi header HTTP, multi-origin CORS (`exposedHeaders: ['X-Request-Id']`), sanitasi HTML artikel, `X-Request-Id` tracing, & audit log (`logs/security.log`) |
-| **Testing** | Vitest + Supertest | **27 test suites / 235 unit & integration tests** |
+| **Testing** | Vitest + Supertest | **29 test suites / 253 unit & integration tests** |
 | **Containerization** | Docker & Docker Compose | Orchestration container App, PostgreSQL 16, dan Redis 7 |
 
 ---
@@ -98,10 +99,14 @@ flowchart LR
      - Mengembalikan tautan WhatsApp pre-filled (`whatsapp_confirmation_url`, memakai `adoption_whatsapp_number` / fallback `whatsapp_number`, atau `null` jika belum diisi) serta alert WA ke admin via antrean.
    - **Step 3 (`PATCH /adoptions/tickets/:id`)**: Admin memfilter & mengurutkan antrean (`sort_by=priority` berdasarkan `readiness_level`), mengelola jadwal wawancara fiks dan status state-machine (`Jadwal Wawancara Disepakati` mengunci `cats.status = Dalam proses`, `Disetujui (Diadopsi)` mengubah kucing menjadi `Diadopsi` & `is_in_cafe = Tidak`; pembatalan/penolakan/pengembalian otomatis mengembalikan kucing ke `Tersedia` bila tidak ada tiket aktif lain), mengirim webhook AI, dan mencatat outcome ke `ai_training_pairs`. Riwayat tiket tetap terjaga (`ON DELETE SET NULL`) bila user dihapus.
 3. **Katalog, CMS, Dashboard KPI, & Operasional Kafe**
-   - Katalog kucing sinkron 23 kolom Data Dictionary tim Data Science (tanpa `maks_ditinggal`) dengan filter usia, gender, energi, shelter, status kafe, sorting (`sort_by` = `cat_code` | `name` | `created_at`, `sort_order` = `asc` | `desc`), serta protected AI feed `/cats/ai-feed`.
+   - Katalog kucing sinkron 23 kolom Data Dictionary tim Data Science (tanpa `maks_ditinggal`, `weight_kg` opsional/nullable, dan menyertakan `shelter_name` di level atas respons) dengan filter usia, gender, energi, shelter, status kafe, sorting (`sort_by` = `cat_code` | `name` | `created_at`, `sort_order` = `asc` | `desc`), serta protected AI feed `/cats/ai-feed`.
+   - Mitra shelter (`/api/v1/shelters`) mendukung informasi lokasi (`address`, `google_maps_url`) dan daftar rekening bank/e-wallet donasi (`donation_accounts`: `[{ bank_name, account_number, account_name }]`).
+   - Menu kafe (`/api/v1/menus`) mendukung penanda `is_best_seller`, filter `?is_best_seller=true|false`, dan endpoint cepat `PATCH /api/v1/menus/:id/best-seller`. Setiap perubahan atau penghapusan menu otomatis menginvalidasi cache `site_settings` agar harga/status menu pada paket promo HTM tetap sinkron.
+   - Pengaturan situs (`/api/v1/site-settings`) menyimpan informasi dinamis reservasi Cat Area: `cat_area_htm`, `cat_area_htm_promos` (paket promo HTM terhubung ke beberapa menu beserta `quantity` dan `htm_quantity`, dengan kalkulasi otomatis `htm_total`, `items_total`, `normal_price`, `price`, dan `savings`), `cat_area_htm_note`, serta `cat_area_max_guests` (divalidasi pada reservasi `Catroom Area` dengan error `422 CAT_AREA_MAX_GUESTS_EXCEEDED`).
+   - Kontrol sesi WhatsApp admin (`/api/v1/whatsapp`) memungkinkan Admin mengecek status koneksi & QR code Base64 dari `cuking-wa`, mereset sesi QR, serta mengirim pesan tes langsung dari dashboard.
    - Artikel mendukung upload gambar konten inline (`POST /articles/content-images` mengembalikan `url`, `public_id`, `width`, `height`), sanitasi HTML otomatis (`sanitize-html`, mengizinkan atribut `class` saja dan `<img>` khusus `https://res.cloudinary.com/`), kolom SEO (`focus_keyword`, `tags`, `is_noindex`), penguncian `slug` setelah `Published`, serta penghapusan gambar inline Cloudinary saat artikel dihapus. Artikel `Draft` otomatis disembunyikan dari publik/user biasa (`GET /articles` hanya menampilkan `Published`; `GET /articles/:idOrSlug` mengembalikan `404` untuk non-admin).
-   - Reservasi meja mendukung **Guest (`user_id: null`)** maupun **User Login** dengan kode 8-hex (`RSV-YYYY-XXXXXXXX`), pembatalan mandiri (`PATCH /reservations/:id/cancel`), validasi jam `HH:mm`, tautan konfirmasi WhatsApp kontekstual, **cek status publik tersaring tanpa PII (`GET /reservations/code/:code`, dibatasi 20 req/15m)**, dan **email notifikasi *visit pass*** otomatis saat `created`, `confirmed` (beserta alamat, Google Maps, & Google Calendar), dan `cancelled` (terpisah antara pembatalan Admin vs mandiri).
-   - Ulasan kafe (`/api/v1/feedbacks`) maupun ulasan model rekomendasi (`/api/v1/adoptions/reviews`) otomatis memprediksi sentimen via **Sentiment AI** (`/predict`, memakai `SENTIMENT_BASE_URL` untuk ulasan kafe bila diisi, dan `MODEL_REVIEW_SENTIMENT_BASE_URL` untuk ulasan model rekomendasi) dengan fallback berbasis rating bila layanan AI tidak tersedia/kosong; endpoint publik `GET /feedbacks` & `GET /feedbacks/:id` menyembunyikan `user_id`.
+   - Reservasi meja mendukung **Guest (`user_id: null`)** maupun **User Login** dengan kode 8-hex (`RSV-YYYY-XXXXXXXX`), pembatalan mandiri (`PATCH /reservations/:id/cancel`), validasi jam `HH:mm`, batas tamu dinamis `cat_area_max_guests` khusus `Catroom Area`, tautan konfirmasi WhatsApp kontekstual, **cek status publik tersaring tanpa PII (`GET /reservations/code/:code`, dibatasi 20 req/15m)**, dan **email notifikasi *visit pass*** otomatis saat `created`, `confirmed` (beserta alamat, Google Maps, & Google Calendar), dan `cancelled` (terpisah antara pembatalan Admin vs mandiri).
+   - Ulasan kafe (`/api/v1/feedbacks`, `comment` bersifat opsional) maupun ulasan model rekomendasi (`/api/v1/adoptions/reviews`) otomatis memprediksi sentimen via **Sentiment AI** (`/predict`, memakai `SENTIMENT_BASE_URL` + `SENTIMENT_API_KEY_HEADER` default `X-API-Key` untuk ulasan kafe, dan `MODEL_REVIEW_SENTIMENT_BASE_URL` + `MODEL_REVIEW_SENTIMENT_API_KEY_HEADER` default `X-Sentiment-Key` untuk ulasan model rekomendasi) dengan fallback berbasis rating bila layanan AI tidak tersedia/kosong; endpoint publik `GET /feedbacks` & `GET /feedbacks/:id` menyembunyikan `user_id`.
    - `GET /api/v1/dashboard/summary` merangkum seluruh metrik KPI kucing, adopsi, reservasi, feedback, dan user dalam satu kali panggilan API.
 4. **Rate Limiting Ramah Jaringan Bersama, Mapping Error DB, & Pelacakan Penyerang**
    - `globalLimiter`: user login diidentifikasi berdasarkan `user:<id>` dari JWT terverifikasi sehingga tidak saling berebut kuota pada Wi-Fi kafe yang sama; token tidak valid/guest dihitung per IP ternormalisasi (`ipKeyGenerator`).
@@ -114,12 +119,12 @@ flowchart LR
 
 ## 3. Skema Database
 
-Database PostgreSQL dikelola melalui **28 file migrasi** dan **7 seeder** di `database/`.
+Database PostgreSQL dikelola melalui **32 file migrasi** dan **7 seeder** di `database/`.
 
 | Tabel | Peran & Keterangan Utama |
 | :--- | :--- |
 | `users` | Akun pelanggan (`user`) dan pengelola (`admin`), status verifikasi email, `google_id`/`google_email`, profil kontak auto-fill |
-| `shelters` | Mitra shelter asal kucing beserta cerita kerja sama dan array `photo_urls` (`jsonb`) |
+| `shelters` | Mitra shelter asal kucing beserta cerita kerja sama, `address`, `google_maps_url`, rekening donasi `donation_accounts` (`jsonb`), dan array `photo_urls` (`jsonb`) |
 | `cats` | Katalog kucing 23 kolom Data Dictionary (`cat_code` `BK001`, status `Tersedia`/`Dalam proses`/`Diadopsi`/`Tidak Tersedia`, atribut perilaku & requirement adopsi) |
 | `cat_photos` | Galeri multi-foto kucing (`ON DELETE CASCADE` terhadap `cats`) |
 | `user_preferences` | Preferensi gaya hidup Step 1 (`adopter_code` `U001`, 10 fitur inti, `encoded_features` 15-bit) |
@@ -128,11 +133,11 @@ Database PostgreSQL dikelola melalui **28 file migrasi** dan **7 seeder** di `da
 | `ai_training_pairs` | Snapshot fitur & label (`ai_service`, `cosine_penalty`, `adoption_outcome`, `admin_feedback`) untuk retraining ML |
 | `recommendation_reviews` | Ulasan pengguna terhadap hasil rekomendasi AI (`preference_id`, `rating` 1–5, `sentiment_label`, `sentiment_confidence`, `sentiment_score`, `sentiment_score_0_100`, `needs_review`, `model_version`) |
 | `reservations` | Reservasi meja kafe (`reservation_code` `RSV-YYYY-XXXXXXXX`, `user_id` nullable untuk Guest, slot `HH:mm`, alokasi `table_number`) |
-| `menus` | Katalog makanan, minuman, snack, dan paket Catroom (`image_urls` `jsonb`, harga IDR) |
+| `menus` | Katalog makanan, minuman, snack, dan paket Catroom (`image_urls` `jsonb`, harga IDR, `is_best_seller`) |
 | `promos` | Promo & banner kafe dengan rentang `start_date`–`end_date` |
 | `feedbacks` | Ulasan pelanggan (`rating` 1–5) beserta `sentiment_label`, `sentiment_confidence`, dan `is_wa_notified` |
 | `articles` | Artikel edukasi dengan `slug` unik (terkunci setelah publish), status `Draft`/`Published`, `focus_keyword`, `tags` (`jsonb`), `is_noindex`, dan metadata SEO |
-| `site_settings` | Pengaturan situs singleton (nama kafe, `logo_url`, hero slider, alamat, Google Maps, jam buka, `whatsapp_number`, `adoption_whatsapp_number`, knowledge dasar chatbot) |
+| `site_settings` | Pengaturan situs singleton (nama kafe, `logo_url`, hero slider, alamat, Google Maps, jam buka, `whatsapp_number`, `adoption_whatsapp_number`, `cat_area_htm`, `cat_area_htm_promos` `jsonb`, `cat_area_htm_note`, `cat_area_max_guests`, knowledge dasar chatbot) |
 | `chatbot_knowledge` | Dokumen pengetahuan tambahan untuk sinkronisasi RAG Chatbot AI (input teks atau `.txt`/`.md`) |
 | `faqs` | Daftar FAQ Bilik Kucing (`question`, `answer`, enum `category` terkunci, `display_order`, `is_active`; otomatis ditarik ke RAG Chatbot) |
 
@@ -143,30 +148,30 @@ Database PostgreSQL dikelola melalui **28 file migrasi** dan **7 seeder** di `da
 ```text
 BE/
 ├── database/
-│   ├── migrations/             # 28 file migrasi Knex (20261109.. hingga 20261217..)
+│   ├── migrations/             # 32 file migrasi Knex (20261109.. hingga 20261219..)
 │   └── seeds/                  # 01_seed_users .. 07_seed_faqs (UUID tetap untuk BK001-BK006)
 ├── postman/
-│   ├── collections/Bilik Kucing/   # 15 folder request YAML (Git-synced)
+│   ├── collections/Bilik Kucing/   # 16 folder request YAML (Git-synced)
 │   └── exports/                    # Bilik_Kucing.postman_collection.json (v2.1 ready import)
 ├── src/
 │   ├── assets/                 # Aset gambar statis (logo-white.png)
 │   ├── config/                 # env.js, database.js, redis.js, cloudinary.js
 │   ├── constants/              # httpStatus.js, errorCodes.js
-│   ├── controllers/            # 17 HTTP controllers (adoption, article, auth, cat, dashboard, faq, feedback, health, menu, modelReview, promo, rag, reservation, security, shelter, siteSetting, user)
+│   ├── controllers/            # 18 HTTP controllers (termasuk whatsapp, dashboard, faq, modelReview)
 │   ├── middlewares/            # auth, errorHandler, notFound, rateLimiter, requestId, securityMonitor, upload, validate
 │   ├── queues/                 # notification.queue.js (BullMQ email & WhatsApp queue + direct fallback)
 │   ├── repositories/           # 14 Knex repositories (termasuk dashboard, faq, & modelReview)
-│   ├── routes/                 # 16 route modules + index.js
+│   ├── routes/                 # 17 route modules + index.js
 │   ├── services/               # 14 business logic & external AI integration services
 │   ├── templates/              # otp-email.html, otpEmail.template.js, reservation-email.html, reservationEmail.template.js
-│   ├── utils/                  # adoptionMatcher, apiResponse, appError, cookie, logger, mailer, securityLogger, spreadsheet
-│   ├── validations/            # 14 Zod validation schemas
+│   ├── utils/                  # adoptionMatcher, aiHealth, apiResponse, appError, cookie, logger, mailer, securityLogger, spreadsheet, waWebhook
+│   ├── validations/            # 15 Zod validation schemas
 │   ├── app.js                  # Setup Express, requestId, security middleware, routes, error handler
 │   └── server.js               # Bootstrap HTTP server & graceful shutdown
 ├── tests/
-│   ├── integration/            # 11 integration test suites (Supertest)
-│   └── unit/                   # 16 unit test suites (Vitest)
-├── .env.example                # Template 48 variabel environment
+│   ├── integration/            # 12 integration test suites (Supertest)
+│   └── unit/                   # 17 unit test suites (Vitest)
+├── .env.example                # Template 50 variabel environment
 ├── Dockerfile                  # Multi-stage image build
 ├── docker-compose.yml          # Container app, postgres (16), redis (7)
 ├── knexfile.js                 # Konfigurasi koneksi DB per environment
@@ -183,7 +188,7 @@ Salin template environment sebelum menjalankan aplikasi:
 cp .env.example .env
 ```
 
-Seluruh **48 variabel** pada `.env.example`:
+Seluruh **50 variabel** pada `.env.example`:
 
 | Grup | Variabel | Default / Contoh | Keterangan |
 | :--- | :--- | :--- | :--- |
@@ -197,8 +202,8 @@ Seluruh **48 variabel** pada `.env.example`:
 | **Rate Limit** | `RATE_LIMIT_GLOBAL_WINDOW_MINUTES`, `RATE_LIMIT_GLOBAL_MAX`, `RATE_LIMIT_AUTH_WINDOW_MINUTES`, `RATE_LIMIT_AUTH_MAX` | `15`, `300`, `15`, `10` | Batas permintaan global (300/15m) & autentikasi gagal (10/15m per IP+email) |
 | **RAG Chatbot** | `RAG_WEBHOOK_URL`, `RAG_WEBHOOK_SECRET`, `CHATBOT_INBOUND_TOKEN` | *(kosong)* | Endpoint webhook knowledge RAG, secret `x-rag-webhook-secret`, & Bearer token chatbot |
 | **AI Rekomendasi** | `AI_CAT_WEBHOOK_URL`, `AI_RECOMMENDATION_URL`, `AI_WEBHOOK_SECRET`, `AI_MODEL_INBOUND_TOKEN`, `AI_MODEL_TIMEOUT_MS` | *(kosong)*, `10000` | Endpoint `/events` & `/recommendations`, secret `/cats/ai-feed`, Bearer token, timeout ms |
-| **AI Sentimen (Ulasan Kafe)** | `SENTIMENT_BASE_URL`, `SENTIMENT_API_KEY`, `SENTIMENT_TIMEOUT_MS` | *(kosong)*, `10000` | Base URL model sentimen ulasan kafe (`/predict`), header `X-Sentiment-Key`, timeout ms |
-| **AI Sentimen (Ulasan Model)** | `MODEL_REVIEW_SENTIMENT_BASE_URL`, `MODEL_REVIEW_SENTIMENT_API_KEY`, `MODEL_REVIEW_SENTIMENT_TIMEOUT_MS` | *(kosong)*, `10000` | Base URL model sentimen ulasan rekomendasi AI (`/predict`), header `X-Sentiment-Key`, timeout ms |
+| **AI Sentimen (Ulasan Kafe)** | `SENTIMENT_BASE_URL`, `SENTIMENT_API_KEY`, `SENTIMENT_API_KEY_HEADER`, `SENTIMENT_TIMEOUT_MS` | *(kosong)*, `X-API-Key`, `10000` | Base URL model sentimen ulasan kafe (`/predict`), API key & nama header (default `X-API-Key`), timeout ms |
+| **AI Sentimen (Ulasan Model)** | `MODEL_REVIEW_SENTIMENT_BASE_URL`, `MODEL_REVIEW_SENTIMENT_API_KEY`, `MODEL_REVIEW_SENTIMENT_API_KEY_HEADER`, `MODEL_REVIEW_SENTIMENT_TIMEOUT_MS` | *(kosong)*, `X-Sentiment-Key`, `10000` | Base URL model sentimen ulasan rekomendasi AI (`/predict`), API key & nama header (default `X-Sentiment-Key`), timeout ms |
 | **WhatsApp Webhook** | `WA_WEBHOOK_URL`, `WA_WEBHOOK_SECRET`, `WA_WEBHOOK_TIMEOUT_MS` | *(kosong)*, `8000` | URL service `WA-Service`, shared secret `x-wa-webhook-secret`, & timeout ms |
 
 ---
@@ -352,6 +357,9 @@ Frontend dapat memeriksa field `code` (bersifat opsional, hanya muncul pada erro
 | `WRONG_CURRENT_PASSWORD` | `400` | Kata sandi lama salah saat memanggil `PUT /auth/change-password` |
 | `EMAIL_TAKEN` | `409` | Email sudah terdaftar saat registrasi atau pembuatan/pembaruan user oleh Admin |
 | `DUPLICATE_MODEL_REVIEW` | `409` | User sudah pernah mengirim ulasan model untuk sesi `preference_id` yang sama |
+| `SLUG_LOCKED` | `400` | Admin mencoba mengubah `slug` artikel yang sudah pernah berstatus `Published` |
+| `SCREENING_OUTDATED` | `400` | Tiket adopsi yang diajukan tidak lagi sesuai aturan screening terbaru |
+| `CAT_AREA_MAX_GUESTS_EXCEEDED` | `422` | Jumlah tamu reservasi `Catroom Area` melebihi batas dinamis `site_settings.cat_area_max_guests` |
 
 > *Catatan*: `POST /api/v1/auth/google/link` tetap mengizinkan penautan akun Google yang berbeda email dengan akun lokal (selama belum dipakai user lain), sedangkan `GOOGLE_ACCOUNT_MISMATCH` dikirim oleh `POST /api/v1/auth/google` ketika `google_id` bentrok.
 
@@ -378,7 +386,7 @@ Frontend dapat memeriksa field `code` (bersifat opsional, hanya muncul pada erro
 
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | Public | — | Memeriksa status Express, PostgreSQL (`SELECT 1`), Redis (`PING`), serta probe `whatsapp_webhook`, `ai_recommendation`, `ai_chatbot`, dan `ai_sentiment`. |
+| `GET` | `/api/v1/health` | Public | - | Memeriksa status Express, PostgreSQL (`SELECT 1`), Redis (`PING`), serta probe `whatsapp_webhook`, `ai_recommendation`, `ai_chatbot`, `ai_sentiment`, dan `ai_model_review_sentiment`. |
 
 ---
 
@@ -461,9 +469,9 @@ Seluruh route wajib menyertakan Bearer JWT. Route `/me` dipakai pengguna biasa u
 | `GET` | `/api/v1/shelters` | Public | Query: `page=1`, `limit=10`, `is_active` (`true`/`false`), `search` | Mengambil daftar mitra shelter berhalaman. |
 | `GET` | `/api/v1/shelters/import/template` | **Admin Only** | Query: `format` (`xlsx` atau `csv`) | Mengunduh file template siap isi untuk bulk import shelter. |
 | `GET` | `/api/v1/shelters/:id` | Public | Param `id` (UUID) | Detail shelter beserta list `photo_urls` (*Redis Cache-Aside*). |
-| `POST` | `/api/v1/shelters/import` | **Admin Only** | `form-data` key `file` (`.xlsx`/`.xls`/`.csv`, maks 5 MB) | Bulk import shelter (kolom: `name`, `story`, `contact_info`, `is_active`, `photo_urls`). |
-| `POST` | `/api/v1/shelters` | **Admin Only** | JSON atau `form-data` (`photos`/`photo`, maks 5 x 3 MB): `name`, `story`, `contact_info`, `is_active`, `photo_urls` | Menambahkan mitra shelter baru beserta foto ke Cloudinary (`photo_url` sinkron dengan index `0`). |
-| `PUT` | `/api/v1/shelters/:id` | **Admin Only** | Param `id` (UUID); JSON atau `form-data` | Memperbarui data shelter dan mengganti foto lama jika file baru diunggah. |
+| `POST` | `/api/v1/shelters/import` | **Admin Only** | `form-data` key `file` (`.xlsx`/`.xls`/`.csv`, maks 5 MB) | Bulk import shelter (kolom: `name`, `story`, `contact_info`, `address`/`alamat`, `google_maps_url`/`maps_url`/`google_maps`, `donation_accounts`, `is_active`, `photo_urls`). |
+| `POST` | `/api/v1/shelters` | **Admin Only** | JSON atau `form-data` (`photos`/`photo`, maks 5 x 3 MB): `name`, `story`, opsional `contact_info`, `address`, `google_maps_url`, `donation_accounts` (maks 10 `[{ bank_name, account_number, account_name }]`), `is_active`, `photo_urls` | Menambahkan mitra shelter baru beserta lokasi, rekening/e-wallet donasi, dan foto ke Cloudinary (`photo_url` sinkron dengan index `0`). |
+| `PUT` | `/api/v1/shelters/:id` | **Admin Only** | Param `id` (UUID); JSON atau `form-data` | Memperbarui data shelter (termasuk `address`, `google_maps_url`, `donation_accounts`; kirim `""`/`null` untuk mengosongkan) dan mengganti foto lama jika file baru diunggah. |
 | `PUT` | `/api/v1/shelters/:id/photo` | **Admin Only** | `form-data` key `photos`/`photo` (maks 5 x 3 MB) | Mengganti seluruh daftar foto shelter di Cloudinary. |
 | `DELETE` | `/api/v1/shelters/:id` | **Admin Only** | Param `id` (UUID) | Menghapus shelter, menghapus aset Cloudinary, dan menginvalidasi cache. |
 
@@ -477,7 +485,7 @@ Menyimpan 23 kolom Data Dictionary tim Data Science (`cat_code` otomatis `BK001`
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/cats` | Public | Query: `page=1`, `limit=12`, `status`, `age_category`, `gender`, `is_in_cafe` (`Ya`/`Tidak`), `energy_level` (`Rendah`/`Tinggi`), `shelter_id`, `include_deceased` (`true`/`false`), `search`, `sort_by`/`sort` (`cat_code`/`name`/`created_at`), `sort_order`/`order` (`asc`/`desc`) | Daftar katalog kucing lengkap dengan array relasi `photos` & `shelter`. |
 | `GET` | `/api/v1/cats/:idOrCode` | Public / Optional JWT | Param `idOrCode` (UUID atau `BK001`) | Detail profil kucing (*Redis Cache-Aside*). Jika user login dan memiliki hasil rekomendasi aktif, mengembalikan field tambahan `my_recommendation`. |
-| `POST` | `/api/v1/cats` | **Admin Only** | JSON atau `form-data` (`photos`/`photo` maks 5 x 5 MB) | Tambah kucing baru (wajib `name`, `birth_year`, `gender`, `weight_kg`, `story`, `care_needs`) + picu webhook `cat.created`. |
+| `POST` | `/api/v1/cats` | **Admin Only** | JSON atau `form-data` (`photos`/`photo` maks 5 x 5 MB) | Tambah kucing baru (wajib `name`, `birth_year`, `gender`, `story`, `care_needs`; `weight_kg` opsional/nullable) + picu webhook `cat.created`. |
 | `PUT` | `/api/v1/cats/:id` | **Admin Only** | Param `id` (UUID); JSON atau `form-data` | Update profil kucing; memicu webhook `cat.status_changed` jika status berubah atau `cat.updated`. |
 | `PATCH` | `/api/v1/cats/:id/status` | **Admin Only** | `status` (`Tersedia`/`Dalam proses`/`Diadopsi`/`Tidak Tersedia`), opsional `is_in_cafe`, `deceased_date` | Ubah status adopsi / ketersediaan di kafe / tanggal meninggal + picu webhook `cat.status_changed`. |
 | `PUT` | `/api/v1/cats/:id/photos` | **Admin Only** | `form-data` key `photos`/`photo` (maks 5 x 5 MB) | Ganti seluruh galeri foto `cat_photos` dan foto utama `photo_url`. |
@@ -570,14 +578,15 @@ Menyimpan 23 kolom Data Dictionary tim Data Science (`cat_code` otomatis `BK001`
 
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/menus` | Public | Query: `page=1`, `limit=10`, `category`, `is_available`, `search` | Daftar menu makanan, minuman, snack, dan paket Catroom. |
-| `GET` | `/api/v1/menus/import/template` | **Admin Only** | Query: `format` (`xlsx` atau `csv`) | Download template bulk import menu. |
+| `GET` | `/api/v1/menus` | Public | Query: `page=1`, `limit=10`, `category`, `is_available`, `is_best_seller`, `search` | Daftar menu makanan, minuman, snack, dan paket Catroom. |
+| `GET` | `/api/v1/menus/import/template` | **Admin Only** | Query: `format` (`xlsx` atau `csv`) | Download template bulk import menu (termasuk kolom `is_best_seller`). |
 | `GET` | `/api/v1/menus/:id` | Public | Param `id` (UUID) | Detail menu berdasarkan UUID (*Redis Cache-Aside*). |
-| `POST` | `/api/v1/menus/import` | **Admin Only** | `form-data` key `file` (`.xlsx`/`.xls`/`.csv`, maks 5 MB) | Bulk import daftar menu kafe. |
-| `POST` | `/api/v1/menus` | **Admin Only** | JSON atau `form-data` (`images`/`image` maks 5 x 3 MB): `name`, `category`, `price` (int >= 0), opsional `description`, `is_available`, `image_urls` | Tambah item menu baru beserta foto Cloudinary. |
-| `PUT` | `/api/v1/menus/:id` | **Admin Only** | Param `id` (UUID); JSON atau `form-data` | Memperbarui data/harga/stok menu. |
+| `POST` | `/api/v1/menus/import` | **Admin Only** | `form-data` key `file` (`.xlsx`/`.xls`/`.csv`, maks 5 MB) | Bulk import daftar menu kafe (mendukung `is_best_seller`/`best_seller`). |
+| `POST` | `/api/v1/menus` | **Admin Only** | JSON atau `form-data` (`images`/`image` maks 5 x 3 MB): `name`, `category`, `price` (int >= 0), opsional `description`, `is_available`, `is_best_seller` (default `false`), `image_urls` | Tambah item menu baru beserta foto Cloudinary. |
+| `PUT` | `/api/v1/menus/:id` | **Admin Only** | Param `id` (UUID); JSON atau `form-data` | Memperbarui data/harga/stok/`is_best_seller` menu & menginvalidasi cache menu + `site_settings`. |
+| `PATCH` | `/api/v1/menus/:id/best-seller` | **Admin Only** | Param `id` (UUID); opsional JSON `{ "is_best_seller": true | false }` | Set nilai eksplisit atau auto-toggle `is_best_seller` bila body dikosongkan. |
 | `PUT` | `/api/v1/menus/:id/images` | **Admin Only** | `form-data` key `images`/`image` (maks 5 x 3 MB) | Mengganti seluruh list foto menu di Cloudinary. |
-| `DELETE` | `/api/v1/menus/:id` | **Admin Only** | Param `id` (UUID) | Menghapus menu & aset gambar Cloudinary + invalidasi cache. |
+| `DELETE` | `/api/v1/menus/:id` | **Admin Only** | Param `id` (UUID) | Menghapus menu & aset gambar Cloudinary + invalidasi cache menu & `site_settings`. |
 
 ---
 
@@ -616,10 +625,35 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/site-settings` | Public | — | Mengambil konfigurasi situs singleton (`cafe_name`, `logo_url`, `tagline`, `hero_image_urls`, `address`, `google_maps_url`, `opening_hours`, `whatsapp_number`, `adoption_whatsapp_number`, `email_contact`, `instagram_handle`, `chatbot_knowledge_base`, SEO default). |
-| `PUT` | `/api/v1/site-settings` | **Admin Only** | JSON atau `form-data` (`images`/`image` maks 5 x 5 MB, opsional `logo` maks 2 MB) | Memperbarui informasi kafe, nomor WhatsApp reservasi/adopsi (dipakai link WA & fallback `WA-Service`), logo situs/email, dan knowledge dasar. |
+| `GET` | `/api/v1/site-settings` | Public | - | Mengambil konfigurasi situs singleton (`cafe_name`, `logo_url`, `tagline`, `hero_image_urls`, `address`, `google_maps_url`, `opening_hours`, `whatsapp_number`, `adoption_whatsapp_number`, `email_contact`, `instagram_handle`, `cat_area_htm`, `cat_area_htm_promos` terhidrasi detail menu & total harga, `cat_area_htm_note`, `cat_area_max_guests`, `chatbot_knowledge_base`, SEO default). |
+| `PUT` | `/api/v1/site-settings` | **Admin Only** | JSON atau `form-data` (`images`/`image` maks 5 x 5 MB, opsional `logo` maks 2 MB) | Memperbarui informasi kafe, nomor WhatsApp reservasi/adopsi (dipakai link WA & fallback `WA-Service`), logo situs/email, pengaturan HTM & kapasitas Cat Area, serta knowledge dasar. |
 | `PUT` | `/api/v1/site-settings/hero-images` | **Admin Only** | `form-data` key `images`/`image` (maks 5 x 5 MB) | Mengganti daftar foto slider Hero Section di Cloudinary. |
 | `PUT` | `/api/v1/site-settings/logo` | **Admin Only** | `form-data` key `logo` (maks 2 MB) | Mengunggah logo kafe ke Cloudinary (PNG untuk kompatibilitas email) dan mengganti `site_settings.logo_url`. |
+
+<details>
+<summary>Contoh Payload `cat_area_htm_promos` pada `PUT /api/v1/site-settings`</summary>
+
+```json
+{
+  "cat_area_htm": 30000,
+  "cat_area_htm_promos": [
+    {
+      "title": "Paket Berdua Hemat",
+      "htm_quantity": 2,
+      "price": 120000,
+      "note": "Untuk 2 orang, durasi 1 jam",
+      "items": [
+        { "menu_id": "11111111-1111-4111-8111-111111111111", "quantity": 2 }
+      ]
+    }
+  ],
+  "cat_area_htm_note": "Durasi 1 jam, wajib memakai kaos kaki.",
+  "cat_area_max_guests": 6
+}
+```
+
+BE memvalidasi keberadaan setiap `menu_id` (dan menolak duplikat dalam satu paket), serta otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan dan `cat_area_htm` tersedia), dan `savings` pada respons `GET`/`PUT /api/v1/site-settings`.
+</details>
 
 ---
 
@@ -627,13 +661,13 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/reservations` | Public / Optional JWT | `customer_name`, `whatsapp_number`, `reservation_date` (`YYYY-MM-DD`), `reservation_time` (`HH:mm`), opsional `customer_email`, `guest_count` (`1`–`30`, default `2`), `table_area`, `special_requests` | Membuat booking meja (Guest `user_id: null` atau User Login), menerbitkan kode 8-hex (`RSV-YYYY-XXXXXXXX`), `whatsapp_confirmation_url` (`null` jika WA unset), & email bukti `created` bila `customer_email` ada. |
+| `POST` | `/api/v1/reservations` | Public / Optional JWT | `customer_name`, `whatsapp_number`, `reservation_date` (`YYYY-MM-DD`), `reservation_time` (`HH:mm`), opsional `customer_email`, `guest_count` (`1`-`30`, default `2`), `table_area`, `special_requests` | Membuat booking meja (Guest `user_id: null` atau User Login), memvalidasi `cat_area_max_guests` untuk `Catroom Area` (`422 CAT_AREA_MAX_GUESTS_EXCEEDED`), menerbitkan kode 8-hex (`RSV-YYYY-XXXXXXXX`), `whatsapp_confirmation_url` (`null` jika WA unset), & email bukti `created` bila `customer_email` ada. |
 | `GET` | `/api/v1/reservations/code/:code` | Public *(Rate Limited 20/15m)* | Param `code` (`RSV-2026-A1B2C3D4`) | Cek status reservasi publik tanpa PII: mengembalikan `reservation_code`, `customer_name` disingkat (`Nadia P.`), `reservation_date`, `reservation_time`, `guest_count`, `table_area`, `table_number`, dan `status`. |
 | `GET` | `/api/v1/reservations/me` | Authenticated User | Query: `page=1`, `limit=10`, `status` | Melihat riwayat reservasi meja milik akun yang sedang login. |
 | `PATCH` | `/api/v1/reservations/:id/cancel` | Authenticated User (Owner) | Param `id` (UUID) | User membatalkan reservasi miliknya sendiri selama status masih `Menunggu Konfirmasi` atau `Dikonfirmasi` + kirim email `cancelled` (`cancelledBy: 'user'`). |
 | `GET` | `/api/v1/reservations` | **Admin Only** | Query: `page=1`, `limit=10`, `status`, `reservation_date`, `search` | Daftar seluruh reservasi masuk di kafe. |
 | `GET` | `/api/v1/reservations/:id` | **Admin Only** | Param `id` (UUID) | Detail reservasi meja berdasarkan UUID. |
-| `PUT` | `/api/v1/reservations/:id` | **Admin Only** | `status` (`Menunggu Konfirmasi`/`Dikonfirmasi`/`Selesai`/`Dibatalkan`/`Tidak Hadir`), `table_number`, `table_area`, `reservation_date`, `reservation_time` (`HH:mm`), `guest_count`, `admin_notes` | Mengonfirmasi reservasi, mengalokasikan nomor meja, atau mengubah jadwal/status; otomatis mengirim email `confirmed` (beserta alamat, Google Maps, & Google Calendar) atau `cancelled` (`cancelledBy: 'admin'`). |
+| `PUT` | `/api/v1/reservations/:id` | **Admin Only** | `status` (`Menunggu Konfirmasi`/`Dikonfirmasi`/`Selesai`/`Dibatalkan`/`Tidak Hadir`), `table_number`, `table_area`, `reservation_date`, `reservation_time` (`HH:mm`), `guest_count`, `admin_notes` | Mengonfirmasi reservasi, mengalokasikan nomor meja, atau mengubah jadwal/status (turut memvalidasi `cat_area_max_guests` bila `Catroom Area`); otomatis mengirim email `confirmed` (beserta alamat, Google Maps, & Google Calendar) atau `cancelled` (`cancelledBy: 'admin'`). |
 | `DELETE` | `/api/v1/reservations/:id` | **Admin Only** | Param `id` (UUID) | Menghapus data reservasi meja. |
 
 ---
@@ -645,9 +679,9 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 | `GET` | `/api/v1/feedbacks` | Public | Query: `page=1`, `limit=10`, `rating` (1–5), `sentiment_label` (`Positif`/`Netral`/`Negatif`), `search` | Daftar ulasan pengunjung kafe beserta hasil analisis sentimennya (tanpa `user_id`). |
 | `GET` | `/api/v1/feedbacks/summary` | Public | — | Ringkasan `total_reviews`, `average_rating`, `positive_count`, `neutral_count`, dan `negative_count`. |
 | `GET` | `/api/v1/feedbacks/:id` | Public | Param `id` (UUID) | Detail satu ulasan pelanggan (tanpa `user_id`). |
-| `POST` | `/api/v1/feedbacks` | Public / Optional JWT | `customer_name`, `rating` (int `1`–`5`), `comment` (`3`–`2000` karakter) | Menyimpan ulasan dan otomatis memanggil **Sentiment AI** (`/predict`) untuk mengisi `sentiment_label` & `sentiment_confidence` (fallback berbasis rating bila AI offline/timeout). |
-| `PATCH` | `/api/v1/feedbacks/:id/sentiment` | **Admin Only** | `sentiment_label` (`Positif`/`Netral`/`Negatif`), opsional `sentiment_confidence` (`0`–`1`), `is_wa_notified` | Koreksi manual label sentimen atau tandai sudah ditindaklanjuti via WA. |
-| `POST` | `/api/v1/feedbacks/:id/analyze` | **Admin Only** | Param `id` (UUID) | Memicu analisis ulang komentar ulasan yang tersimpan ke layanan Sentiment AI. |
+| `POST` | `/api/v1/feedbacks` | Public / Optional JWT | `customer_name`, `rating` (int `1`-`5`), opsional `comment` (maks `2000` karakter) | Menyimpan ulasan dan otomatis memanggil **Sentiment AI** (`/predict`) jika `comment` diisi untuk mengisi `sentiment_label` & `sentiment_confidence` (fallback berbasis rating bila AI offline/timeout atau komentar kosong). |
+| `PATCH` | `/api/v1/feedbacks/:id/sentiment` | **Admin Only** | `sentiment_label` (`Positif`/`Netral`/`Negatif`), opsional `sentiment_confidence` (`0`-`1`), `is_wa_notified` | Koreksi manual label sentimen atau tandai sudah ditindaklanjuti via WA. |
+| `POST` | `/api/v1/feedbacks/:id/analyze` | **Admin Only** | Param `id` (UUID) | Memicu analisis ulang komentar ulasan yang tersimpan ke layanan Sentiment AI (mengembalikan `400` jika komentar kosong). |
 | `DELETE` | `/api/v1/feedbacks/:id` | **Admin Only** | Param `id` (UUID) | Menghapus ulasan pelanggan. |
 
 ---
@@ -686,6 +720,16 @@ Enum `category` dikunci ke: `Umum`, `Adopsi`, `Kafe & Reservasi`, `Catroom`. FAQ
 | `PUT` | `/api/v1/faqs/:id` | **Admin Only** | Param `id` (UUID); body opsional sama seperti `POST` | Memperbarui FAQ & menginvalidasi cache Redis. |
 | `DELETE` | `/api/v1/faqs/:id` | **Admin Only** | Param `id` (UUID) | Menghapus FAQ & menginvalidasi cache Redis. |
 
+### 8.17 WhatsApp Admin Control (`/api/v1/whatsapp`)
+
+Seluruh endpoint di bawah ini memproksikan permintaan ke layanan terpisah `cuking-wa` menggunakan `WA_WEBHOOK_URL` dan `x-wa-webhook-secret`.
+
+| Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/whatsapp/status` | **Admin Only** | - | Mengambil status koneksi WhatsApp (`state`, `ready`, `connected_number`, `pending_queue_count`, `qr_data_url` PNG Base64 saat menunggu scan). |
+| `POST` | `/api/v1/whatsapp/reset` | **Admin Only** | - | Mereset sesi WhatsApp di `cuking-wa` agar Admin dapat memindai ulang QR code baru dari dashboard. |
+| `POST` | `/api/v1/whatsapp/test` | **Admin Only** | `to` (nomor tujuan WA), opsional `message` | Mengirim pesan tes melalui `cuking-wa` untuk memastikan koneksi WhatsApp aktif. |
+
 ---
 
 ## 9. Kontrak Integrasi Layanan AI & Webhook
@@ -694,7 +738,7 @@ Enum `category` dikunci ke: `Umum`, `Adopsi`, `Kafe & Reservasi`, `Catroom`. FAQ
 | :--- | :--- | :--- | :--- |
 | **Cat Recommendation AI** | BE ➔ `POST ${AI_RECOMMENDATION_URL}` | `Authorization: Bearer <AI_MODEL_INBOUND_TOKEN>`, `x-ai-webhook-secret` | Mengirim `{ adopter: { adopter_id, pref_ramah, pref_energi, jam_ditinggal, pref_gender, pref_umur, ada_anak, jml_kucing, pengalaman, tipe_hunian, lokasi_pemeliharaan } }`. Fallback otomatis ke scorer lokal `Pencocokan` jika offline/timeout atau `cat_id` tidak cocok DB. |
 | **Cat Profile Sync Webhook** | BE ➔ `POST ${AI_CAT_WEBHOOK_URL}` | `Authorization: Bearer <AI_MODEL_INBOUND_TOKEN>`, `x-ai-webhook-secret` | Event `cat.created`, `cat.updated`, `cat.status_changed`, `cat.deleted` (`{ event_id, event, cat_id, cat_code, status, updated_at }`). Non-fatal jika gagal; AI dapat menarik ulang lewat `GET /api/v1/cats/ai-feed`. |
-| **Sentiment Analysis AI (Kafe & Ulasan Model)** | BE ➔ `POST ${SENTIMENT_BASE_URL}/predict` (kafe) / `${MODEL_REVIEW_SENTIMENT_BASE_URL}/predict` (ulasan model) | `X-Sentiment-Key: <API_KEY>` | Mengirim `{ "text": "<comment>" }`; memetakan `sentiment_label` (`negative`/`neutral`/`positive` ➔ `Negatif`/`Netral`/`Positif`), `confidence`, `sentiment_score`, `sentiment_score_0_100`, `needs_review`, & `model_version`. Fallback berbasis rating (`<=2` Negatif, `3` Netral, `>=4` Positif). |
+| **Sentiment Analysis AI (Kafe & Ulasan Model)** | BE ➔ `POST ${SENTIMENT_BASE_URL}/predict` (kafe) / `${MODEL_REVIEW_SENTIMENT_BASE_URL}/predict` (ulasan model) | Kafe: `SENTIMENT_API_KEY_HEADER` (default `X-API-Key`); Model: `MODEL_REVIEW_SENTIMENT_API_KEY_HEADER` (default `X-Sentiment-Key`) | Mengirim `{ "text": "<comment>" }`; mendukung respons `{ label, score }` (Indonesia/Inggris) maupun `{ sentiment_label, confidence, sentiment_score, sentiment_score_0_100, needs_review, model_version }`. Fallback berbasis rating (`<=2` Negatif, `3` Netral, `>=4` Positif). |
 | **RAG Chatbot Knowledge** | BE ➔ `POST ${RAG_WEBHOOK_URL}` | `Authorization: Bearer <CHATBOT_INBOUND_TOKEN>`, `x-rag-webhook-secret` | Timeout 15s; memicu webhook instan (`knowledge.created`, `knowledge.updated`, `knowledge.deleted`) beserta `source` & `doc_id` (`<source>:<id>`) untuk seluruh 8 sumber (`chatbot_knowledge`, `site_settings`, `menus`, `promos`, `shelters`, `articles`, `faqs`, `cats`). AI menarik dokumen bersih melalui `GET /api/v1/rag/documents`. |
 
 ---
@@ -707,12 +751,12 @@ Enum `category` dikunci ke: `Umum`, `Adopsi`, `Kafe & Reservasi`, `Catroom`. FAQ
 npm test
 ```
 
-Seluruh **27 suite test (235 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
+Seluruh **29 suite test (253 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
 
 ### Import & Setup Koleksi Postman
 
 Koleksi siap pakai tersedia dalam dua bentuk:
-- **File Export v2.1 (Siap Import Langsung)**: [`postman/exports/Bilik_Kucing.postman_collection.json`](postman/exports/Bilik_Kucing.postman_collection.json) (**15 folder | 113 request | 202 example | 23 variable**).
+- **File Export v2.1 (Siap Import Langsung)**: [`postman/exports/Bilik_Kucing.postman_collection.json`](postman/exports/Bilik_Kucing.postman_collection.json) (**16 folder | 117 request | 209 example | 22 variable**).
 - **Koleksi Lokal YAML (Git-Synced)**: [`postman/collections/Bilik Kucing/`](postman/collections/Bilik%20Kucing/) *(buka folder repository di Postman Desktop untuk sinkronisasi langsung dengan Git)*.
 
 #### Variabel Environment Postman

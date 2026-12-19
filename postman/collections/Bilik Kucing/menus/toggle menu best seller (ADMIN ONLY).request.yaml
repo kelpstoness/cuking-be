@@ -1,0 +1,22 @@
+$kind: http-request
+description: |-
+  # Toggle / Set Menu Best Seller (`PATCH /api/v1/menus/:id/best-seller`)
+
+  Mengubah status `is_best_seller` pada satu menu kafe.
+
+  - **Akses**: **Admin Only**
+  - Kirim `{ "is_best_seller": true | false }` untuk set nilai eksplisit, atau kosongkan body (`{}`) untuk auto-toggle nilai saat ini.
+  - Otomatis menginvalidasi cache menu dan `site_settings` (agar harga/status menu pada paket promo HTM selalu sinkron).
+url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}/best-seller"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      "is_best_seller": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 5500

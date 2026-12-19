@@ -1,0 +1,31 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/reservations"
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "customer_name": "Danen",
+        "whatsapp_number": "6285163729497",
+        "reservation_date": "2026-12-25",
+        "reservation_time": "15:00",
+        "guest_count": 8,
+        "table_area": "Catroom Area"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Maximum guests allowed for Cat Area reservation is 6",
+        "code": "CAT_AREA_MAX_GUESTS_EXCEEDED",
+        "errors": null,
+        "request_id": "3f1c9a2e"
+      }
+order: 3000

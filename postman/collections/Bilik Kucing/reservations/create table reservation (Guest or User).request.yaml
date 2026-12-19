@@ -5,6 +5,7 @@ description: |-
   Membuat booking meja kafe. Mendukung **Guest tanpa login (`user_id: null`)** maupun **User Login** (otomatis mengisi `user_id` jika Bearer Token dikirim).
 
   - **Enum `table_area`**: `Indoor` | `Outdoor` | `Catroom Area`
+  - Untuk `Catroom Area`, `guest_count` divalidasi terhadap `site_settings.cat_area_max_guests` (jika terlampaui akan dibalas `422` dengan `code: "CAT_AREA_MAX_GUESTS_EXCEEDED"`).
   - Mengembalikan `reservation_code` unik & `whatsapp_confirmation_url` siap klik.
 url: "{{LOCAL_BILIK}}api/v1/reservations"
 method: POST

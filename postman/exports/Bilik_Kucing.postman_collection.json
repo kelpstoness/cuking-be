@@ -3544,7 +3544,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Shelters retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"name\": \"Rumah Singgah Kucing Bandung\",\n      \"story\": \"Merawat kucing jalanan dengan pemeriksaan medis lengkap dan vaksinasi sebelum siap diadopsi.\",\n      \"photo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\",\n      \"photo_urls\": [\n        \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\"\n      ],\n      \"contact_info\": \"0812-2233-4455 / @rumahsinggahkucing.bdg\",\n      \"is_active\": true,\n      \"created_at\": \"2026-11-20T09:00:00.000Z\",\n      \"updated_at\": \"2026-11-20T09:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shelters retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"name\": \"Rumah Singgah Kucing Bandung\",\n      \"story\": \"Merawat kucing jalanan dengan pemeriksaan medis lengkap dan vaksinasi sebelum siap diadopsi.\",\n      \"photo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\",\n      \"photo_urls\": [\n        \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\"\n      ],\n      \"contact_info\": \"0812-2233-4455 / @rumahsinggahkucing.bdg\",\n      \"address\": \"Jl. Dago No. 45, Bandung\",\n      \"google_maps_url\": \"https://maps.google.com/?q=-6.8915,107.6107\",\n      \"donation_accounts\": [\n        {\n          \"bank_name\": \"BCA\",\n          \"account_number\": \"1234567890\",\n          \"account_name\": \"Yayasan Rumah Singgah\"\n        }\n      ],\n      \"is_active\": true,\n      \"created_at\": \"2026-11-20T09:00:00.000Z\",\n      \"updated_at\": \"2026-11-20T09:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -3615,7 +3615,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Shelter retrieved successfully\",\n  \"data\": {\n    \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Rumah Singgah Kucing Bandung\",\n    \"story\": \"Merawat kucing jalanan dengan pemeriksaan medis lengkap dan vaksinasi sebelum siap diadopsi.\",\n    \"photo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\",\n    \"photo_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\"\n    ],\n    \"contact_info\": \"0812-2233-4455 / @rumahsinggahkucing.bdg\",\n    \"is_active\": true,\n    \"created_at\": \"2026-11-20T09:00:00.000Z\",\n    \"updated_at\": \"2026-11-20T09:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shelter retrieved successfully\",\n  \"data\": {\n    \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Rumah Singgah Kucing Bandung\",\n    \"story\": \"Merawat kucing jalanan dengan pemeriksaan medis lengkap dan vaksinasi sebelum siap diadopsi.\",\n    \"photo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\",\n    \"photo_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\"\n    ],\n    \"contact_info\": \"0812-2233-4455 / @rumahsinggahkucing.bdg\",\n    \"address\": \"Jl. Dago No. 45, Bandung\",\n    \"google_maps_url\": \"https://maps.google.com/?q=-6.8915,107.6107\",\n    \"donation_accounts\": [\n      {\n        \"bank_name\": \"BCA\",\n        \"account_number\": \"1234567890\",\n        \"account_name\": \"Yayasan Rumah Singgah\"\n      }\n    ],\n    \"is_active\": true,\n    \"created_at\": \"2026-11-20T09:00:00.000Z\",\n    \"updated_at\": \"2026-11-20T09:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "404 Not Found",
@@ -3724,6 +3724,24 @@
                   "value": "0812-3344-5566 / @rumahsinggah.yk"
                 },
                 {
+                  "key": "address",
+                  "type": "text",
+                  "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                  "description": "Opsional: alamat lengkap shelter (maks 500 karakter)"
+                },
+                {
+                  "key": "google_maps_url",
+                  "type": "text",
+                  "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                  "description": "Opsional: URL Google Maps lokasi shelter (maks 500 karakter)"
+                },
+                {
+                  "key": "donation_accounts",
+                  "type": "text",
+                  "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                  "description": "Opsional: JSON array rekening bank / e-wallet donasi (maks 10 akun)"
+                },
+                {
                   "key": "is_active",
                   "type": "text",
                   "value": "true",
@@ -3737,7 +3755,7 @@
                 }
               ]
             },
-            "description": "# Tambah Shelter Partner (`POST /api/v1/shelters`)\n\nMenambahkan mitra shelter baru. Mendukung upload **1-5 foto sekaligus** (`photos`) via `form-data`.\n\n- **Akses**: **Admin Only**\n- **Enum `is_active`**: `true` | `false`"
+            "description": "# Tambah Shelter Partner (`POST /api/v1/shelters`)\n\nMenambahkan mitra shelter baru. Mendukung upload **1-5 foto sekaligus** (`photos`) via `form-data`.\n\n- **Akses**: **Admin Only**\n- **Enum `is_active`**: `true` | `false`\n- **Field opsional lokasi & donasi**: `address`, `google_maps_url`, dan `donation_accounts` (JSON array atau string JSON `[{ bank_name, account_number, account_name }]`, maks 10 rekening)."
           },
           "response": [
             {
@@ -3775,6 +3793,24 @@
                       "value": "0812-3344-5566 / @rumahsinggah.yk"
                     },
                     {
+                      "key": "address",
+                      "type": "text",
+                      "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                      "description": "Opsional: alamat lengkap shelter (maks 500 karakter)"
+                    },
+                    {
+                      "key": "google_maps_url",
+                      "type": "text",
+                      "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                      "description": "Opsional: URL Google Maps lokasi shelter (maks 500 karakter)"
+                    },
+                    {
+                      "key": "donation_accounts",
+                      "type": "text",
+                      "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                      "description": "Opsional: JSON array rekening bank / e-wallet donasi (maks 10 akun)"
+                    },
+                    {
                       "key": "is_active",
                       "type": "text",
                       "value": "true",
@@ -3799,7 +3835,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Shelter created successfully\",\n  \"data\": {\n    \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Rumah Singgah Kucing Bandung\",\n    \"story\": \"Merawat kucing jalanan dengan pemeriksaan medis lengkap dan vaksinasi sebelum siap diadopsi.\",\n    \"photo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\",\n    \"photo_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\"\n    ],\n    \"contact_info\": \"0812-2233-4455 / @rumahsinggahkucing.bdg\",\n    \"is_active\": true,\n    \"created_at\": \"2026-11-20T09:00:00.000Z\",\n    \"updated_at\": \"2026-11-20T09:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shelter created successfully\",\n  \"data\": {\n    \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Rumah Singgah Kucing Bandung\",\n    \"story\": \"Merawat kucing jalanan dengan pemeriksaan medis lengkap dan vaksinasi sebelum siap diadopsi.\",\n    \"photo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\",\n    \"photo_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\"\n    ],\n    \"contact_info\": \"0812-2233-4455 / @rumahsinggahkucing.bdg\",\n    \"address\": \"Jl. Dago No. 45, Bandung\",\n    \"google_maps_url\": \"https://maps.google.com/?q=-6.8915,107.6107\",\n    \"donation_accounts\": [\n      {\n        \"bank_name\": \"BCA\",\n        \"account_number\": \"1234567890\",\n        \"account_name\": \"Yayasan Rumah Singgah\"\n      }\n    ],\n    \"is_active\": true,\n    \"created_at\": \"2026-11-20T09:00:00.000Z\",\n    \"updated_at\": \"2026-11-20T09:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -3834,6 +3870,24 @@
                       "key": "contact_info",
                       "type": "text",
                       "value": "0812-3344-5566 / @rumahsinggah.yk"
+                    },
+                    {
+                      "key": "address",
+                      "type": "text",
+                      "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                      "description": "Opsional: alamat lengkap shelter (maks 500 karakter)"
+                    },
+                    {
+                      "key": "google_maps_url",
+                      "type": "text",
+                      "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                      "description": "Opsional: URL Google Maps lokasi shelter (maks 500 karakter)"
+                    },
+                    {
+                      "key": "donation_accounts",
+                      "type": "text",
+                      "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                      "description": "Opsional: JSON array rekening bank / e-wallet donasi (maks 10 akun)"
                     },
                     {
                       "key": "is_active",
@@ -3897,6 +3951,24 @@
                       "value": "0812-3344-5566 / @rumahsinggah.yk"
                     },
                     {
+                      "key": "address",
+                      "type": "text",
+                      "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                      "description": "Opsional: alamat lengkap shelter (maks 500 karakter)"
+                    },
+                    {
+                      "key": "google_maps_url",
+                      "type": "text",
+                      "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                      "description": "Opsional: URL Google Maps lokasi shelter (maks 500 karakter)"
+                    },
+                    {
+                      "key": "donation_accounts",
+                      "type": "text",
+                      "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                      "description": "Opsional: JSON array rekening bank / e-wallet donasi (maks 10 akun)"
+                    },
+                    {
                       "key": "is_active",
                       "type": "text",
                       "value": "true",
@@ -3956,6 +4028,24 @@
                       "key": "contact_info",
                       "type": "text",
                       "value": "0812-3344-5566 / @rumahsinggah.yk"
+                    },
+                    {
+                      "key": "address",
+                      "type": "text",
+                      "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                      "description": "Opsional: alamat lengkap shelter (maks 500 karakter)"
+                    },
+                    {
+                      "key": "google_maps_url",
+                      "type": "text",
+                      "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                      "description": "Opsional: URL Google Maps lokasi shelter (maks 500 karakter)"
+                    },
+                    {
+                      "key": "donation_accounts",
+                      "type": "text",
+                      "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                      "description": "Opsional: JSON array rekening bank / e-wallet donasi (maks 10 akun)"
                     },
                     {
                       "key": "is_active",
@@ -4051,6 +4141,24 @@
                   "value": "0812-3344-5566 / @rumahsinggah.yk"
                 },
                 {
+                  "key": "address",
+                  "type": "text",
+                  "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                  "description": "Opsional: alamat lengkap shelter (kosongkan untuk set null)"
+                },
+                {
+                  "key": "google_maps_url",
+                  "type": "text",
+                  "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                  "description": "Opsional: URL Google Maps lokasi shelter (kosongkan untuk set null)"
+                },
+                {
+                  "key": "donation_accounts",
+                  "type": "text",
+                  "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                  "description": "Opsional: JSON array rekening bank / e-wallet donasi (null/kosong untuk hapus semua)"
+                },
+                {
                   "key": "is_active",
                   "type": "text",
                   "value": "true",
@@ -4065,7 +4173,7 @@
                 }
               ]
             },
-            "description": "# Update Shelter (`PUT /api/v1/shelters/:id`)\n\nMemperbarui data teks shelter dan (opsional) mengganti list foto `photo_urls`.\n\n- **Akses**: **Admin Only**"
+            "description": "# Update Shelter (`PUT /api/v1/shelters/:id`)\n\nMemperbarui data teks shelter (termasuk `address`, `google_maps_url`, dan `donation_accounts` berformat JSON array/string) serta (opsional) mengganti list foto `photo_urls`.\n\n- **Akses**: **Admin Only**"
           },
           "response": [
             {
@@ -4104,6 +4212,24 @@
                       "value": "0812-3344-5566 / @rumahsinggah.yk"
                     },
                     {
+                      "key": "address",
+                      "type": "text",
+                      "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                      "description": "Opsional: alamat lengkap shelter (kosongkan untuk set null)"
+                    },
+                    {
+                      "key": "google_maps_url",
+                      "type": "text",
+                      "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                      "description": "Opsional: URL Google Maps lokasi shelter (kosongkan untuk set null)"
+                    },
+                    {
+                      "key": "donation_accounts",
+                      "type": "text",
+                      "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                      "description": "Opsional: JSON array rekening bank / e-wallet donasi (null/kosong untuk hapus semua)"
+                    },
+                    {
                       "key": "is_active",
                       "type": "text",
                       "value": "true",
@@ -4129,7 +4255,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Shelter updated successfully\",\n  \"data\": {\n    \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Rumah Singgah Kucing Bandung\",\n    \"story\": \"Merawat kucing jalanan dengan pemeriksaan medis lengkap dan vaksinasi sebelum siap diadopsi.\",\n    \"photo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\",\n    \"photo_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\"\n    ],\n    \"contact_info\": \"0812-2233-4455 / @rumahsinggahkucing.bdg\",\n    \"is_active\": true,\n    \"created_at\": \"2026-11-20T09:00:00.000Z\",\n    \"updated_at\": \"2026-11-20T09:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shelter updated successfully\",\n  \"data\": {\n    \"id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Rumah Singgah Kucing Bandung\",\n    \"story\": \"Merawat kucing jalanan dengan pemeriksaan medis lengkap dan vaksinasi sebelum siap diadopsi.\",\n    \"photo_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\",\n    \"photo_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/shelters/s1.webp\"\n    ],\n    \"contact_info\": \"0812-2233-4455 / @rumahsinggahkucing.bdg\",\n    \"address\": \"Jl. Dago No. 45, Bandung\",\n    \"google_maps_url\": \"https://maps.google.com/?q=-6.8915,107.6107\",\n    \"donation_accounts\": [\n      {\n        \"bank_name\": \"BCA\",\n        \"account_number\": \"1234567890\",\n        \"account_name\": \"Yayasan Rumah Singgah\"\n      }\n    ],\n    \"is_active\": true,\n    \"created_at\": \"2026-11-20T09:00:00.000Z\",\n    \"updated_at\": \"2026-11-20T09:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden",
@@ -4165,6 +4291,24 @@
                       "key": "contact_info",
                       "type": "text",
                       "value": "0812-3344-5566 / @rumahsinggah.yk"
+                    },
+                    {
+                      "key": "address",
+                      "type": "text",
+                      "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                      "description": "Opsional: alamat lengkap shelter (kosongkan untuk set null)"
+                    },
+                    {
+                      "key": "google_maps_url",
+                      "type": "text",
+                      "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                      "description": "Opsional: URL Google Maps lokasi shelter (kosongkan untuk set null)"
+                    },
+                    {
+                      "key": "donation_accounts",
+                      "type": "text",
+                      "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                      "description": "Opsional: JSON array rekening bank / e-wallet donasi (null/kosong untuk hapus semua)"
                     },
                     {
                       "key": "is_active",
@@ -4228,6 +4372,24 @@
                       "key": "contact_info",
                       "type": "text",
                       "value": "0812-3344-5566 / @rumahsinggah.yk"
+                    },
+                    {
+                      "key": "address",
+                      "type": "text",
+                      "value": "Jl. Kaliurang KM 7, Sleman, Yogyakarta",
+                      "description": "Opsional: alamat lengkap shelter (kosongkan untuk set null)"
+                    },
+                    {
+                      "key": "google_maps_url",
+                      "type": "text",
+                      "value": "https://maps.google.com/?q=-7.7470,110.3880",
+                      "description": "Opsional: URL Google Maps lokasi shelter (kosongkan untuk set null)"
+                    },
+                    {
+                      "key": "donation_accounts",
+                      "type": "text",
+                      "value": "[{\"bank_name\":\"BCA\",\"account_number\":\"1234567890\",\"account_name\":\"Yayasan Rumah Singgah\"},{\"bank_name\":\"GoPay\",\"account_number\":\"081233445566\",\"account_name\":\"Rumah Singgah YK\"}]",
+                      "description": "Opsional: JSON array rekening bank / e-wallet donasi (null/kosong untuk hapus semua)"
                     },
                     {
                       "key": "is_active",
@@ -7412,6 +7574,12 @@
                   "description": "Pilihan: true | false"
                 },
                 {
+                  "key": "is_best_seller",
+                  "value": "true",
+                  "description": "Pilihan: true | false",
+                  "disabled": true
+                },
+                {
                   "key": "category",
                   "value": "Minuman",
                   "description": "Pilihan: Makanan | Minuman | Snack | Paket Catroom",
@@ -7424,7 +7592,7 @@
                 }
               ]
             },
-            "description": "# Daftar Menu Kafe (`GET /api/v1/menus`)\n\nMengambil daftar menu makanan, minuman, snack, dan paket Catroom.\n\n- **Akses**: Publik\n- **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`\n- **Enum `is_available`**: `true` | `false`"
+            "description": "# Daftar Menu Kafe (`GET /api/v1/menus`)\n\nMengambil daftar menu makanan, minuman, snack, dan paket Catroom.\n\n- **Akses**: Publik\n- **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`\n- **Enum `is_available`**: `true` | `false`\n- **Enum `is_best_seller`**: `true` | `false`"
           },
           "response": [
             {
@@ -7468,7 +7636,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menus retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"name\": \"Catpuccino Latte\",\n      \"category\": \"Minuman\",\n      \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n      \"image_urls\": [\n        \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n      ],\n      \"price\": 28000,\n      \"is_available\": true,\n      \"created_at\": \"2026-11-24T10:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menus retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"name\": \"Catpuccino Latte\",\n      \"category\": \"Minuman\",\n      \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n      \"image_urls\": [\n        \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n      ],\n      \"price\": 28000,\n      \"is_available\": true,\n      \"is_best_seller\": true,\n      \"created_at\": \"2026-11-24T10:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -7539,7 +7707,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menu retrieved successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menu retrieved successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "404 Not Found",
@@ -7661,6 +7829,12 @@
                   "description": "Pilihan: true | false"
                 },
                 {
+                  "key": "is_best_seller",
+                  "type": "text",
+                  "value": "false",
+                  "description": "Pilihan: true | false (default: false)"
+                },
+                {
                   "key": "images",
                   "type": "file",
                   "src": "",
@@ -7668,7 +7842,7 @@
                 }
               ]
             },
-            "description": "# Tambah Menu Baru (`POST /api/v1/menus`)\n\nMenambahkan menu kafe baru dengan upload **1-5 gambar** (`images`) via `form-data`.\n\n- **Akses**: **Admin Only**\n- **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`\n- **Enum `is_available`**: `true` | `false`"
+            "description": "# Tambah Menu Baru (`POST /api/v1/menus`)\n\nMenambahkan menu kafe baru dengan upload **1-5 gambar** (`images`) via `form-data`.\n\n- **Akses**: **Admin Only**\n- **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`\n- **Enum `is_available`**: `true` | `false`\n- **Enum `is_best_seller`**: `true` | `false` (default `false`)"
           },
           "response": [
             {
@@ -7719,6 +7893,12 @@
                       "description": "Pilihan: true | false"
                     },
                     {
+                      "key": "is_best_seller",
+                      "type": "text",
+                      "value": "false",
+                      "description": "Pilihan: true | false (default: false)"
+                    },
+                    {
                       "key": "images",
                       "type": "file",
                       "src": "",
@@ -7737,7 +7917,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menu created successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menu created successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"is_best_seller\": false,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden - Non-Admin",
@@ -7785,6 +7965,12 @@
                       "type": "text",
                       "value": "true",
                       "description": "Pilihan: true | false"
+                    },
+                    {
+                      "key": "is_best_seller",
+                      "type": "text",
+                      "value": "false",
+                      "description": "Pilihan: true | false (default: false)"
                     },
                     {
                       "key": "images",
@@ -7853,6 +8039,12 @@
                       "type": "text",
                       "value": "true",
                       "description": "Pilihan: true | false"
+                    },
+                    {
+                      "key": "is_best_seller",
+                      "type": "text",
+                      "value": "false",
+                      "description": "Pilihan: true | false (default: false)"
                     },
                     {
                       "key": "images",
@@ -7955,6 +8147,12 @@
                   "description": "Pilihan: true | false"
                 },
                 {
+                  "key": "is_best_seller",
+                  "type": "text",
+                  "value": "true",
+                  "description": "Pilihan: true | false"
+                },
+                {
                   "key": "images",
                   "type": "file",
                   "src": "",
@@ -8015,6 +8213,12 @@
                       "description": "Pilihan: true | false"
                     },
                     {
+                      "key": "is_best_seller",
+                      "type": "text",
+                      "value": "true",
+                      "description": "Pilihan: true | false"
+                    },
+                    {
                       "key": "images",
                       "type": "file",
                       "src": "",
@@ -8034,7 +8238,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menu updated successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menu updated successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden",
@@ -8080,6 +8284,12 @@
                     },
                     {
                       "key": "is_available",
+                      "type": "text",
+                      "value": "true",
+                      "description": "Pilihan: true | false"
+                    },
+                    {
+                      "key": "is_best_seller",
                       "type": "text",
                       "value": "true",
                       "description": "Pilihan: true | false"
@@ -8150,6 +8360,12 @@
                     },
                     {
                       "key": "is_available",
+                      "type": "text",
+                      "value": "true",
+                      "description": "Pilihan: true | false"
+                    },
+                    {
+                      "key": "is_best_seller",
                       "type": "text",
                       "value": "true",
                       "description": "Pilihan: true | false"
@@ -8341,6 +8557,128 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"message\": \"Menu not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "toggle menu best seller (ADMIN ONLY)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}/best-seller",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "menus",
+                "{{ID_MENU}}",
+                "best-seller"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_best_seller\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "# Toggle / Set Menu Best Seller (`PATCH /api/v1/menus/:id/best-seller`)\n\nMengubah status `is_best_seller` pada satu menu kafe.\n\n- **Akses**: **Admin Only**\n- Kirim `{ \"is_best_seller\": true | false }` untuk set nilai eksplisit, atau kosongkan body (`{}`) untuk auto-toggle nilai saat ini.\n- Otomatis menginvalidasi cache menu dan `site_settings` (agar harga/status menu pada paket promo HTM selalu sinkron)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Best Seller Updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}/best-seller",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "menus",
+                    "{{ID_MENU}}",
+                    "best-seller"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_best_seller\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menu best seller status updated successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-12-19T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}/best-seller",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "menus",
+                    "{{ID_MENU}}",
+                    "best-seller"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_best_seller\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Menu not found\",\n  \"errors\": null,\n  \"request_id\": \"3f1c9a2e\"\n}"
             }
           ]
         },
@@ -11036,7 +11374,7 @@
                 "site-settings"
               ]
             },
-            "description": "# Ambil Pengaturan Situs (`GET /api/v1/site-settings`)\n\nMengambil konfigurasi singleton kafe (jam buka, alamat, Google Maps, nomor WA Admin, email kontak, slider Hero, dan Knowledge Base Chatbot).\n\n- **Akses**: Publik"
+            "description": "# Ambil Pengaturan Situs (`GET /api/v1/site-settings`)\n\nMengambil konfigurasi singleton kafe (jam buka, alamat, Google Maps, nomor WA Admin, HTM Cat Area, paket promo HTM terhubung menu, catatan HTM, batas maksimal tamu Cat Area, email kontak, slider Hero, dan Knowledge Base Chatbot).\n\n- **Akses**: Publik"
           },
           "response": [
             {
@@ -11066,7 +11404,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings retrieved successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings retrieved successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"cat_area_htm\": 30000,\n    \"cat_area_htm_promos\": [\n      {\n        \"title\": \"Paket Berdua Hemat\",\n        \"htm_quantity\": 2,\n        \"price\": 100000,\n        \"htm_total\": 60000,\n        \"items_total\": 56000,\n        \"normal_price\": 116000,\n        \"savings\": 16000,\n        \"note\": \"Untuk 2 orang, durasi 1 jam\",\n        \"items\": [\n          {\n            \"menu_id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n            \"quantity\": 2,\n            \"name\": \"Catpuccino Latte\",\n            \"category\": \"Minuman\",\n            \"unit_price\": 28000,\n            \"subtotal\": 56000,\n            \"is_available\": true,\n            \"image_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n          }\n        ]\n      }\n    ],\n    \"cat_area_htm_note\": \"Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.\",\n    \"cat_area_max_guests\": 6,\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             }
           ]
         },
@@ -11168,6 +11506,34 @@
                   "disabled": true
                 },
                 {
+                  "key": "cat_area_htm",
+                  "type": "text",
+                  "value": "30000",
+                  "description": "Opsional: tarif HTM normal Cat Area per orang dalam Rupiah (0 - 10000000)",
+                  "disabled": true
+                },
+                {
+                  "key": "cat_area_htm_promos",
+                  "type": "text",
+                  "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"quantity\":2}]}]",
+                  "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
+                  "disabled": true
+                },
+                {
+                  "key": "cat_area_htm_note",
+                  "type": "text",
+                  "value": "Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.",
+                  "description": "Opsional: catatan umum HTM Cat Area (maks 1000 karakter)",
+                  "disabled": true
+                },
+                {
+                  "key": "cat_area_max_guests",
+                  "type": "text",
+                  "value": "6",
+                  "description": "Opsional: batas maksimal tamu per reservasi Catroom Area (1 - 30)",
+                  "disabled": true
+                },
+                {
                   "key": "images",
                   "type": "file",
                   "src": [
@@ -11186,7 +11552,7 @@
                 }
               ]
             },
-            "description": "# Update Pengaturan Situs (`PUT /api/v1/site-settings`)\n\nMemperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), Google Maps URL, email kontak, dan Knowledge Base Chatbot.\n\n- **Akses**: **Admin Only**"
+            "description": "# Update Pengaturan Situs (`PUT /api/v1/site-settings`)\n\nMemperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), pengaturan reservasi Cat Area (`cat_area_htm`, `cat_area_htm_promos`, `cat_area_htm_note`, `cat_area_max_guests`), Google Maps URL, email kontak, dan Knowledge Base Chatbot.\n\n- `cat_area_htm_promos`: JSON array (atau string JSON di `form-data`), maks 20 paket, format `[{ title, htm_quantity, price, note, items: [{ menu_id, quantity }] }]`. BE otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan), dan `savings`.\n- **Akses**: **Admin Only**"
           },
           "response": [
             {
@@ -11277,6 +11643,34 @@
                       "disabled": true
                     },
                     {
+                      "key": "cat_area_htm",
+                      "type": "text",
+                      "value": "30000",
+                      "description": "Opsional: tarif HTM normal Cat Area per orang dalam Rupiah (0 - 10000000)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_htm_promos",
+                      "type": "text",
+                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"quantity\":2}]}]",
+                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_htm_note",
+                      "type": "text",
+                      "value": "Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.",
+                      "description": "Opsional: catatan umum HTM Cat Area (maks 1000 karakter)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_max_guests",
+                      "type": "text",
+                      "value": "6",
+                      "description": "Opsional: batas maksimal tamu per reservasi Catroom Area (1 - 30)",
+                      "disabled": true
+                    },
+                    {
                       "key": "images",
                       "type": "file",
                       "src": [
@@ -11306,7 +11700,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"cat_area_htm\": 30000,\n    \"cat_area_htm_promos\": [\n      {\n        \"title\": \"Paket Berdua Hemat\",\n        \"htm_quantity\": 2,\n        \"price\": 100000,\n        \"htm_total\": 60000,\n        \"items_total\": 56000,\n        \"normal_price\": 116000,\n        \"savings\": 16000,\n        \"note\": \"Untuk 2 orang, durasi 1 jam\",\n        \"items\": [\n          {\n            \"menu_id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n            \"quantity\": 2,\n            \"name\": \"Catpuccino Latte\",\n            \"category\": \"Minuman\",\n            \"unit_price\": 28000,\n            \"subtotal\": 56000,\n            \"is_available\": true,\n            \"image_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n          }\n        ]\n      }\n    ],\n    \"cat_area_htm_note\": \"Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.\",\n    \"cat_area_max_guests\": 6,\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden - Non-Admin",
@@ -11393,6 +11787,34 @@
                       "key": "chatbot_knowledge_base",
                       "type": "text",
                       "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_htm",
+                      "type": "text",
+                      "value": "30000",
+                      "description": "Opsional: tarif HTM normal Cat Area per orang dalam Rupiah (0 - 10000000)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_htm_promos",
+                      "type": "text",
+                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"quantity\":2}]}]",
+                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_htm_note",
+                      "type": "text",
+                      "value": "Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.",
+                      "description": "Opsional: catatan umum HTM Cat Area (maks 1000 karakter)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_max_guests",
+                      "type": "text",
+                      "value": "6",
+                      "description": "Opsional: batas maksimal tamu per reservasi Catroom Area (1 - 30)",
                       "disabled": true
                     },
                     {
@@ -11512,6 +11934,34 @@
                       "key": "chatbot_knowledge_base",
                       "type": "text",
                       "value": "Bilik Kucing adalah Cat Cafe & Eatery di Depok sekaligus pusat adopsi kucing rescue bersama mitra shelter.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_htm",
+                      "type": "text",
+                      "value": "30000",
+                      "description": "Opsional: tarif HTM normal Cat Area per orang dalam Rupiah (0 - 10000000)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_htm_promos",
+                      "type": "text",
+                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"quantity\":2}]}]",
+                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_htm_note",
+                      "type": "text",
+                      "value": "Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.",
+                      "description": "Opsional: catatan umum HTM Cat Area (maks 1000 karakter)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cat_area_max_guests",
+                      "type": "text",
+                      "value": "6",
+                      "description": "Opsional: batas maksimal tamu per reservasi Catroom Area (1 - 30)",
                       "disabled": true
                     },
                     {
@@ -11783,7 +12233,7 @@
                 }
               }
             },
-            "description": "# Buat Reservasi Meja Kafe (`POST /api/v1/reservations`)\n\nMembuat booking meja kafe. Mendukung **Guest tanpa login (`user_id: null`)** maupun **User Login** (otomatis mengisi `user_id` jika Bearer Token dikirim).\n\n- **Enum `table_area`**: `Indoor` | `Outdoor` | `Catroom Area`\n- Mengembalikan `reservation_code` unik & `whatsapp_confirmation_url` siap klik."
+            "description": "# Buat Reservasi Meja Kafe (`POST /api/v1/reservations`)\n\nMembuat booking meja kafe. Mendukung **Guest tanpa login (`user_id: null`)** maupun **User Login** (otomatis mengisi `user_id` jika Bearer Token dikirim).\n\n- **Enum `table_area`**: `Indoor` | `Outdoor` | `Catroom Area`\n- Untuk `Catroom Area`, `guest_count` divalidasi terhadap `site_settings.cat_area_max_guests` (jika terlampaui akan dibalas `422` dengan `code: \"CAT_AREA_MAX_GUESTS_EXCEEDED\"`).\n- Mengembalikan `reservation_code` unik & `whatsapp_confirmation_url` siap klik."
           },
           "response": [
             {
@@ -11823,6 +12273,44 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Table reservation created successfully\",\n  \"data\": {\n    \"id\": \"555deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"reservation_code\": \"RSV-2026-A1B2C3D4\",\n    \"user_id\": null,\n    \"customer_name\": \"Nadia Putri\",\n    \"whatsapp_number\": \"6281299887766\",\n    \"customer_email\": \"nadia.putri@example.com\",\n    \"reservation_date\": \"2026-12-10\",\n    \"reservation_time\": \"15:00\",\n    \"guest_count\": 3,\n    \"table_area\": \"Catroom Area\",\n    \"special_requests\": \"Mohon dekat area kucing yang tenang\",\n    \"status\": \"Menunggu Konfirmasi\",\n    \"table_number\": null,\n    \"admin_notes\": null,\n    \"confirmed_by\": null,\n    \"confirmed_at\": null,\n    \"created_at\": \"2026-11-24T12:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T12:00:00.000Z\",\n    \"whatsapp_confirmation_url\": \"https://wa.me/6281234567890?text=Halo%20Admin%20Bilik%20Kucing...\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Cat Area Max Guests Exceeded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/reservations",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer_name\": \"Danen\",\n  \"whatsapp_number\": \"6285163729497\",\n  \"reservation_date\": \"2026-12-25\",\n  \"reservation_time\": \"15:00\",\n  \"guest_count\": 8,\n  \"table_area\": \"Catroom Area\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Maximum guests allowed for Cat Area reservation is 6\",\n  \"code\": \"CAT_AREA_MAX_GUESTS_EXCEEDED\",\n  \"errors\": null,\n  \"request_id\": \"3f1c9a2e\"\n}"
             },
             {
               "name": "422 Unprocessable Entity - Invalid Date or Guest Count",
