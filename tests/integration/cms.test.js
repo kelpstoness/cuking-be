@@ -581,6 +581,98 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
         })
       );
     });
+
+    it('PUT /api/v1/site-settings should update Cat Area HTM & max guests, allow clearing nullable fields, and reject promo > normal HTM', async () => {
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: null,
+        cat_area_htm_promo: null,
+        cat_area_htm_note: null,
+        cat_area_max_guests: null,
+      });
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const okRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm: 50000,
+          cat_area_htm_promo: 35000,
+          cat_area_htm_note: 'Durasi 1 jam, promo berlaku weekday.',
+          cat_area_max_guests: 6,
+        });
+
+      expect(okRes.status).toBe(200);
+      expect(okRes.body.data).toMatchObject({
+        cat_area_htm: 50000,
+        cat_area_htm_promo: 35000,
+        cat_area_htm_note: 'Durasi 1 jam, promo berlaku weekday.',
+        cat_area_max_guests: 6,
+      });
+
+      // Clear nullable fields
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 50000,
+        cat_area_htm_promo: 35000,
+        cat_area_htm_note: 'Durasi 1 jam',
+        cat_area_max_guests: 6,
+      });
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const clearRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promo: '',
+          cat_area_htm_note: '',
+          cat_area_max_guests: null,
+        });
+
+      expect(clearRes.status).toBe(200);
+      expect(SiteSettingRepository.update).toHaveBeenLastCalledWith(
+        sampleId,
+        expect.objectContaining({
+          cat_area_htm_promo: null,
+          cat_area_htm_note: null,
+          cat_area_max_guests: null,
+        })
+      );
+
+      // Invalid: promo > normal HTM in request body -> 422
+      mockAdminAuth();
+      const badBodyRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm: 30000,
+          cat_area_htm_promo: 45000,
+        });
+      expect(badBodyRes.status).toBe(422);
+
+      // Invalid: partial update promo > existing normal HTM -> 422
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promo: null,
+      });
+      const badPartialRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promo: 45000,
+        });
+      expect(badPartialRes.status).toBe(422);
+    });
   });
 
   describe('Bulk Import Excel/CSV (/menus/import, /promos/import)', () => {

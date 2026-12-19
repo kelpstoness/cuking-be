@@ -1,6 +1,8 @@
 import { SiteSettingRepository } from '../repositories/siteSetting.repository.js';
 import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
+import { AppError } from '../utils/appError.js';
+import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
 import { RagService } from './rag.service.js';
 
@@ -91,6 +93,27 @@ export class SiteSettingService {
     }
     if (payload.logo_url === '') {
       payload.logo_url = null;
+    }
+    if (payload.cat_area_htm_note === '') {
+      payload.cat_area_htm_note = null;
+    }
+    const effectiveHtm =
+      payload.cat_area_htm !== undefined ? payload.cat_area_htm : existing.cat_area_htm;
+    const effectivePromo =
+      payload.cat_area_htm_promo !== undefined
+        ? payload.cat_area_htm_promo
+        : existing.cat_area_htm_promo;
+    if (
+      effectiveHtm !== null &&
+      effectiveHtm !== undefined &&
+      effectivePromo !== null &&
+      effectivePromo !== undefined &&
+      Number(effectivePromo) > Number(effectiveHtm)
+    ) {
+      throw new AppError(
+        'cat_area_htm_promo cannot be greater than cat_area_htm',
+        HttpStatus.UNPROCESSABLE_ENTITY
+      );
     }
     const oldImagesToDelete = [];
 

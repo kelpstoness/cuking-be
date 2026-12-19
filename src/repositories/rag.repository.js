@@ -133,6 +133,10 @@ export class RagRepository {
             'adoption_whatsapp_number',
             'email_contact',
             'instagram_handle',
+            'cat_area_htm',
+            'cat_area_htm_promo',
+            'cat_area_htm_note',
+            'cat_area_max_guests',
             'chatbot_knowledge_base',
             'updated_at'
           )

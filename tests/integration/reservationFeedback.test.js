@@ -210,6 +210,73 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.body.data.table_number).toBe('Meja 04');
     });
 
+    it('POST /api/v1/reservations should enforce dynamic cat_area_max_guests only for Cat Area bookings', async () => {
+      // Exceeds max (6) in Catroom Area -> 422 CAT_AREA_MAX_GUESTS_EXCEEDED
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        whatsapp_number: '6281234567890',
+        cat_area_max_guests: 6,
+      });
+
+      const exceededRes = await request(app).post('/api/v1/reservations').send({
+        customer_name: 'Rombongan Besar',
+        whatsapp_number: '081299887766',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 8,
+        table_area: 'Catroom Area',
+      });
+
+      expect(exceededRes.status).toBe(422);
+      expect(exceededRes.body.code).toBe('CAT_AREA_MAX_GUESTS_EXCEEDED');
+      expect(exceededRes.body.errors).toEqual({
+        max_guests: 6,
+        table_area: 'Catroom Area',
+      });
+      expect(ReservationRepository.create).not.toHaveBeenCalled();
+
+      // Within max (6) in Catroom Area -> 201
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        whatsapp_number: '6281234567890',
+        cat_area_max_guests: 6,
+      });
+      ReservationRepository.findByCode.mockResolvedValueOnce(null);
+      ReservationRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const okCatRes = await request(app).post('/api/v1/reservations').send({
+        customer_name: 'Grup Pas',
+        whatsapp_number: '081299887766',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 6,
+        table_area: 'Catroom Area',
+      });
+      expect(okCatRes.status).toBe(201);
+
+      // Exceeds Cat Area max (6) in Indoor -> 201 allowed
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        whatsapp_number: '6281234567890',
+        cat_area_max_guests: 6,
+      });
+      ReservationRepository.findByCode.mockResolvedValueOnce(null);
+      ReservationRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+      }));
+
+      const okIndoorRes = await request(app).post('/api/v1/reservations').send({
+        customer_name: 'Rombongan Indoor',
+        whatsapp_number: '081299887766',
+        reservation_date: '2026-12-20',
+        reservation_time: '14:00',
+        guest_count: 10,
+        table_area: 'Indoor',
+      });
+      expect(okIndoorRes.status).toBe(201);
+    });
+
     it('POST /api/v1/reservations should dispatch created email when customer_email is provided (even if SMTP fails)', async () => {
       ReservationRepository.findByCode.mockResolvedValueOnce(null);
       SiteSettingRepository.getFirst.mockResolvedValueOnce({

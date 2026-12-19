@@ -16,6 +16,27 @@ const urlArrayField = z.preprocess((val) => {
   return val;
 }, z.array(z.string().url('Each hero image URL must be a valid URL')));
 
+const nullableIntField = (min, max, label) =>
+  z.preprocess(
+    (val) => {
+      if (val === undefined) return undefined;
+      if (val === null || val === '') return null;
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (!trimmed) return null;
+        return Number(trimmed);
+      }
+      return val;
+    },
+    z
+      .number({ invalid_type_error: `${label} must be an integer` })
+      .int(`${label} must be an integer`)
+      .min(min, `${label} must be at least ${min}`)
+      .max(max, `${label} must be at most ${max}`)
+      .nullable()
+      .optional()
+  );
+
 export const updateSiteSettingsSchema = z.object({
   cafe_name: z
     .string()
@@ -87,4 +108,28 @@ export const updateSiteSettingsSchema = z.object({
     .max(300, 'Default meta description must be at most 300 characters')
     .optional()
     .nullable(),
+  cat_area_htm: nullableIntField(0, 10000000, 'cat_area_htm'),
+  cat_area_htm_promo: nullableIntField(0, 10000000, 'cat_area_htm_promo'),
+  cat_area_htm_note: z
+    .string()
+    .trim()
+    .max(1000, 'Cat area HTM note must be at most 1000 characters')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  cat_area_max_guests: nullableIntField(1, 30, 'cat_area_max_guests'),
+}).superRefine((data, ctx) => {
+  if (
+    data.cat_area_htm !== null &&
+    data.cat_area_htm !== undefined &&
+    data.cat_area_htm_promo !== null &&
+    data.cat_area_htm_promo !== undefined &&
+    data.cat_area_htm_promo > data.cat_area_htm
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['cat_area_htm_promo'],
+      message: 'cat_area_htm_promo cannot be greater than cat_area_htm',
+    });
+  }
 });

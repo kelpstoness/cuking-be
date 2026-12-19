@@ -153,6 +153,16 @@ export class RagService {
           : null,
         s.email_contact ? `Email: ${s.email_contact}.` : null,
         s.instagram_handle ? `Instagram: ${s.instagram_handle}.` : null,
+        s.cat_area_htm !== null && s.cat_area_htm !== undefined
+          ? `HTM Cat Area Normal: ${formatRupiah(s.cat_area_htm)}.`
+          : null,
+        s.cat_area_htm_promo !== null && s.cat_area_htm_promo !== undefined
+          ? `HTM Cat Area Promo: ${formatRupiah(s.cat_area_htm_promo)}.`
+          : null,
+        s.cat_area_htm_note ? `Catatan HTM Cat Area: ${s.cat_area_htm_note}.` : null,
+        s.cat_area_max_guests !== null && s.cat_area_max_guests !== undefined
+          ? `Kapasitas Maksimal per Reservasi Cat Area: ${s.cat_area_max_guests} orang.`
+          : null,
         s.chatbot_knowledge_base ? `Informasi Tambahan: ${s.chatbot_knowledge_base}` : null,
       ].filter(Boolean);
 
