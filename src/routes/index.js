@@ -15,6 +15,7 @@ import ragRoute from './rag.route.js';
 import securityRoute from './security.route.js';
 import dashboardRoute from './dashboard.route.js';
 import faqRoute from './faq.route.js';
+import whatsappRoute from './whatsapp.route.js';
 
 const router = Router();
 
@@ -35,5 +36,6 @@ router.use('/rag', ragRoute);
 router.use('/security', securityRoute);
 router.use('/dashboard', dashboardRoute);
 router.use('/faqs', faqRoute);
+router.use('/whatsapp', whatsappRoute);
 
 export default router;

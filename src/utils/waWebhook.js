@@ -1,7 +1,101 @@
 import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 import { SiteSettingRepository } from '../repositories/siteSetting.repository.js';
+import { AppError } from './appError.js';
+import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from './logger.js';
+
+function getWaServiceBaseUrl({ throwIfUnconfigured = false } = {}) {
+  const webhookUrl = env.WA_WEBHOOK?.URL;
+  if (!webhookUrl) {
+    if (throwIfUnconfigured) {
+      throw new AppError(
+        'WA_WEBHOOK_URL is not configured on the server.',
+        HttpStatus.SERVICE_UNAVAILABLE
+      );
+    }
+    return null;
+  }
+
+  return webhookUrl.replace(/\/webhook(\/.*)?$/, '').replace(/\/+$/, '');
+}
+
+async function callWaService({ path, method = 'GET', body = null, timeoutMs = 8000 }) {
+  const baseUrl = getWaServiceBaseUrl({ throwIfUnconfigured: true });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const headers = {};
+    if (env.WA_WEBHOOK?.SECRET) {
+      headers['x-wa-webhook-secret'] = env.WA_WEBHOOK.SECRET;
+    }
+    if (body !== null) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const response = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers,
+      body: body !== null ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+
+    const json = await response.json().catch(() => null);
+    if (!response.ok) {
+      const upstreamMessage = json?.message || `WhatsApp service returned HTTP ${response.status}`;
+      if ([400, 422, 503].includes(response.status)) {
+        throw new AppError(upstreamMessage, response.status);
+      }
+      throw new AppError(upstreamMessage, HttpStatus.BAD_GATEWAY);
+    }
+
+    return json?.data ?? null;
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+    logger.warn(`[WA SERVICE] Request ${method} ${path} failed: ${error.message}`);
+    throw new AppError(
+      'Failed to communicate with WhatsApp service.',
+      HttpStatus.BAD_GATEWAY
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchWaSessionStatus({ timeoutMs = 8000 } = {}) {
+  return callWaService({ path: '/status', method: 'GET', timeoutMs });
+}
+
+export async function resetWaSession({ timeoutMs = 15000 } = {}) {
+  return callWaService({ path: '/session/reset', method: 'POST', timeoutMs });
+}
+
+export async function sendWaTestMessage({ to = null, message = '' } = {}, { timeoutMs = 10000 } = {}) {
+  const trimmedTo = typeof to === 'string' ? to.trim() : '';
+  let targetNumber = trimmedTo || null;
+  if (!targetNumber) {
+    const settings = await SiteSettingRepository.getFirst();
+    targetNumber = settings?.whatsapp_number || null;
+  }
+
+  if (!targetNumber) {
+    throw new AppError('Target WhatsApp number is not configured.', HttpStatus.BAD_REQUEST);
+  }
+
+  const finalMessage =
+    (typeof message === 'string' && message.trim()) ||
+    'Tes koneksi WhatsApp dari Dashboard Admin Bilik Kucing.';
+
+  return callWaService({
+    path: '/webhook/send',
+    method: 'POST',
+    body: { to: targetNumber, message: finalMessage },
+    timeoutMs,
+  });
+}
 
 /**
  * Dispatches an outbound admin notification to the standalone WhatsApp webhook service.
@@ -62,12 +156,12 @@ export async function dispatchWaAdminAlert({ event, to = null, data = {} }) {
  * Checks connectivity and WhatsApp readiness of the external WA webhook service.
  */
 export async function checkWaWebhookHealth({ timeoutMs = 2500 } = {}) {
-  const webhookUrl = env.WA_WEBHOOK?.URL;
-  if (!webhookUrl) {
+  const baseUrl = getWaServiceBaseUrl();
+  if (!baseUrl) {
     return { status: 'unconfigured', wa_ready: false, wa_state: null };
   }
 
-  const healthUrl = `${webhookUrl.replace(/\/webhook(\/.*)?$/, '').replace(/\/+$/, '')}/health`;
+  const healthUrl = `${baseUrl}/health`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 

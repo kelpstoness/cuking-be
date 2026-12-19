@@ -1,0 +1,9 @@
+$kind: collection
+description: |-
+  # WhatsApp Session Control (`/api/v1/whatsapp`)
+
+  Proxy khusus **Admin** untuk memantau status koneksi WhatsApp, menampilkan QR code tautan perangkat, mereset sesi (ganti akun / pulihkan `auth_failure`), dan mengirim pesan tes ke layanan `cuking-wa`.
+
+  - **Keamanan**: `WA_WEBHOOK_SECRET` disimpan hanya di sisi Backend dan tidak pernah dikirim ke Frontend.
+  - **Akses**: Seluruh endpoint wajib `Bearer {{CUKING_ADMIN}}` (`role: admin`).
+order: 16000

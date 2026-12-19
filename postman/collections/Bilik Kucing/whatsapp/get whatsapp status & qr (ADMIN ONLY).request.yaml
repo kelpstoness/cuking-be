@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Cek Status & QR WhatsApp (`GET /api/v1/whatsapp/status`)
+
+  Mengambil status koneksi WhatsApp dari `cuking-wa`. Saat `ready: false` dan QR tersedia, `qr_data_url` berisi gambar PNG Base64 siap render di tag `<img src="...">` (disarankan polling tiap 4-5 detik saat menunggu scan).
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/whatsapp/status"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 1000
