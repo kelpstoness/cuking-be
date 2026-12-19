@@ -109,6 +109,11 @@ export class ShelterService {
 
     const created = await ShelterRepository.create({
       ...shelterData,
+      address: shelterData.address || null,
+      google_maps_url: shelterData.google_maps_url || null,
+      donation_accounts: JSON.stringify(
+        Array.isArray(shelterData.donation_accounts) ? shelterData.donation_accounts : []
+      ),
       photo_url: primaryPhoto,
       photo_urls: JSON.stringify(photoUrls),
     });
@@ -139,6 +144,15 @@ export class ShelterService {
 
     const buffers = normalizeBuffers(fileOrBuffers);
     const payload = { ...updateData };
+    if (payload.address === '') {
+      payload.address = null;
+    }
+    if (payload.google_maps_url === '') {
+      payload.google_maps_url = null;
+    }
+    if (Array.isArray(updateData.donation_accounts)) {
+      payload.donation_accounts = JSON.stringify(updateData.donation_accounts);
+    }
     let oldPhotosToDelete = [];
 
     if (buffers.length > 0) {
@@ -280,6 +294,9 @@ export class ShelterService {
       const rowNumber = idx + 2;
       const photoUrls = parseUrlListCell(row.photo_urls ?? row.photo_url ?? row.foto_url);
       const rawContact = row.contact_info ?? row.kontak;
+      const rawAddress = row.address ?? row.alamat;
+      const rawMapsUrl = row.google_maps_url ?? row.maps_url ?? row.google_maps;
+      const rawDonationAccounts = row.donation_accounts;
       const candidate = {
         name: String(row.name ?? row.nama ?? '').trim(),
         story: String(row.story ?? row.cerita ?? '').trim(),
@@ -287,6 +304,20 @@ export class ShelterService {
           rawContact !== undefined && rawContact !== null && String(rawContact).trim() !== ''
             ? String(rawContact).trim()
             : null,
+        address:
+          rawAddress !== undefined && rawAddress !== null && String(rawAddress).trim() !== ''
+            ? String(rawAddress).trim()
+            : null,
+        google_maps_url:
+          rawMapsUrl !== undefined && rawMapsUrl !== null && String(rawMapsUrl).trim() !== ''
+            ? String(rawMapsUrl).trim()
+            : null,
+        donation_accounts:
+          rawDonationAccounts !== undefined &&
+          rawDonationAccounts !== null &&
+          String(rawDonationAccounts).trim() !== ''
+            ? rawDonationAccounts
+            : undefined,
         is_active: parseBooleanCell(row.is_active ?? row.aktif, true),
         photo_urls: photoUrls,
       };
@@ -303,6 +334,9 @@ export class ShelterService {
           name: parsed.data.name,
           story: parsed.data.story,
           contact_info: parsed.data.contact_info || null,
+          address: parsed.data.address || null,
+          google_maps_url: parsed.data.google_maps_url || null,
+          donation_accounts: JSON.stringify(parsed.data.donation_accounts || []),
           is_active: parsed.data.is_active,
           photo_url: urls[0] || null,
           photo_urls: JSON.stringify(urls),

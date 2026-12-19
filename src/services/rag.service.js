@@ -302,6 +302,13 @@ export class RagService {
       const content = [
         `Nama Mitra Shelter: ${sh.name}.`,
         sh.contact_info ? `Kontak: ${sh.contact_info}.` : null,
+        sh.address ? `Alamat: ${sh.address}.` : null,
+        sh.google_maps_url ? `Google Maps: ${sh.google_maps_url}.` : null,
+        Array.isArray(sh.donation_accounts) && sh.donation_accounts.length > 0
+          ? `Rekening Donasi: ${sh.donation_accounts
+              .map((acc) => `${acc.bank_name} ${acc.account_number} a.n. ${acc.account_name}`)
+              .join('; ')}.`
+          : null,
         `Cerita Kerja Sama: ${sh.story}`,
       ]
         .filter(Boolean)

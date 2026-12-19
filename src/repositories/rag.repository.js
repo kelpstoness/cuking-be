@@ -197,7 +197,17 @@ export class RagRepository {
     if (requested.has('shelters')) {
       tasks.push(
         db('shelters')
-          .select('id', 'name', 'story', 'contact_info', 'is_active', 'updated_at')
+          .select(
+            'id',
+            'name',
+            'story',
+            'contact_info',
+            'address',
+            'google_maps_url',
+            'donation_accounts',
+            'is_active',
+            'updated_at'
+          )
           .where({ is_active: true })
           .modify((q) => applyUpdatedAfter(q, 'updated_at'))
           .orderBy('name', 'asc')

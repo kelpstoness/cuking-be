@@ -24,6 +24,39 @@ const urlArrayField = z.preprocess((val) => {
   return val;
 }, z.array(z.string().url('Each photo URL must be a valid URL')));
 
+const donationAccountSchema = z.object({
+  bank_name: z
+    .string({ required_error: 'Bank or e-wallet name is required' })
+    .trim()
+    .min(2, 'Bank or e-wallet name must be at least 2 characters')
+    .max(50, 'Bank or e-wallet name must be at most 50 characters'),
+  account_number: z
+    .string({ required_error: 'Account number is required' })
+    .trim()
+    .min(4, 'Account number must be at least 4 characters')
+    .max(50, 'Account number must be at most 50 characters'),
+  account_name: z
+    .string({ required_error: 'Account holder name is required' })
+    .trim()
+    .min(2, 'Account holder name must be at least 2 characters')
+    .max(100, 'Account holder name must be at most 100 characters'),
+});
+
+const donationAccountsField = z.preprocess((val) => {
+  if (val === undefined) return undefined;
+  if (val === null || val === '') return [];
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return [];
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return val;
+    }
+  }
+  return val;
+}, z.array(donationAccountSchema).max(10, 'Maximum 10 donation accounts allowed').optional());
+
 export const createShelterSchema = z.object({
   name: z
     .string({ required_error: 'Shelter name is required' })
@@ -42,6 +75,22 @@ export const createShelterSchema = z.object({
     .max(150, 'Contact info must be at most 150 characters')
     .optional()
     .nullable(),
+  address: z
+    .string()
+    .trim()
+    .max(500, 'Address must be at most 500 characters')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  google_maps_url: z
+    .string()
+    .trim()
+    .url('Google Maps URL must be a valid URL')
+    .max(500, 'Google Maps URL must be at most 500 characters')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  donation_accounts: donationAccountsField,
   is_active: booleanField.optional().default(true),
 });
 
@@ -65,6 +114,22 @@ export const updateShelterSchema = z.object({
     .max(150, 'Contact info must be at most 150 characters')
     .optional()
     .nullable(),
+  address: z
+    .string()
+    .trim()
+    .max(500, 'Address must be at most 500 characters')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  google_maps_url: z
+    .string()
+    .trim()
+    .url('Google Maps URL must be a valid URL')
+    .max(500, 'Google Maps URL must be at most 500 characters')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  donation_accounts: donationAccountsField,
   is_active: booleanField.optional(),
 });
 

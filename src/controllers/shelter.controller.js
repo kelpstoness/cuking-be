@@ -127,6 +127,8 @@ export class ShelterController {
             story:
               'Mitra shelter penyelamat kucing jalanan di Jakarta Selatan yang fokus pada perawatan medis, vaksinasi, dan sterilisasi sebelum siap diadopsi.',
             contact_info: '0812-3456-7890 / @rumahempon',
+            address: 'Jl. Kemang Selatan No. 12, Jakarta Selatan',
+            google_maps_url: 'https://maps.google.com/?q=Jakarta+Selatan',
             is_active: true,
             photo_urls: 'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7',
           },
