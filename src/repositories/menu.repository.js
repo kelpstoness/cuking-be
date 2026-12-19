@@ -76,6 +76,14 @@ export class MenuRepository {
   }
 
   /**
+   * Find multiple menus by IDs
+   */
+  static async findByIds(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) return [];
+    return db(this.tableName).select(this.defaultSelect).whereIn('id', ids);
+  }
+
+  /**
    * Create new menu
    */
   static async create(payload) {

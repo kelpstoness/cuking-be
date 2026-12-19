@@ -11,6 +11,7 @@ import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
 import { RagService } from './rag.service.js';
+import { SiteSettingService } from './siteSetting.service.js';
 
 const CACHE_KEY_PREFIX = 'menu:detail:';
 const CACHE_TTL = 300; // 5 minutes
@@ -329,5 +330,6 @@ export class MenuService {
     } catch (err) {
       logger.warn(`Redis del menu error: ${err.message}`);
     }
+    await SiteSettingService.invalidateCache();
   }
 }

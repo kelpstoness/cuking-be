@@ -37,6 +37,111 @@ const nullableIntField = (min, max, label) =>
       .optional()
   );
 
+const catAreaHtmPromoMenuItemSchema = z.object({
+  menu_id: z
+    .string({ required_error: 'Menu ID is required' })
+    .uuid('Menu ID must be a valid UUID'),
+  quantity: z.preprocess(
+    (val) => {
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (!trimmed) return Number.NaN;
+        return Number(trimmed);
+      }
+      return val;
+    },
+    z
+      .number({ invalid_type_error: 'Menu item quantity must be an integer' })
+      .int('Menu item quantity must be an integer')
+      .min(1, 'Menu item quantity must be at least 1')
+      .max(50, 'Menu item quantity must be at most 50')
+  ),
+});
+
+const catAreaHtmPromoItemSchema = z
+  .object({
+    title: z
+      .string({ required_error: 'Promo title is required' })
+      .trim()
+      .min(2, 'Promo title must be at least 2 characters')
+      .max(100, 'Promo title must be at most 100 characters'),
+    htm_quantity: z.preprocess(
+      (val) => {
+        if (val === undefined || val === null || val === '') return 1;
+        if (typeof val === 'string') {
+          const trimmed = val.trim();
+          return trimmed ? Number(trimmed) : 1;
+        }
+        return val;
+      },
+      z
+        .number({ invalid_type_error: 'HTM quantity must be an integer' })
+        .int('HTM quantity must be an integer')
+        .min(1, 'HTM quantity must be at least 1')
+        .max(30, 'HTM quantity must be at most 30')
+    ),
+    price: z.preprocess(
+      (val) => {
+        if (val === undefined || val === null || val === '') return null;
+        if (typeof val === 'string') {
+          const trimmed = val.trim();
+          return trimmed ? Number(trimmed) : null;
+        }
+        return val;
+      },
+      z
+        .number({ invalid_type_error: 'Promo price must be an integer' })
+        .int('Promo price must be an integer')
+        .min(0, 'Promo price must be at least 0')
+        .max(10000000, 'Promo price must be at most 10000000')
+        .nullable()
+    ),
+    note: z.preprocess(
+      (val) => {
+        if (val === undefined || val === null) return null;
+        if (typeof val === 'string') {
+          const trimmed = val.trim();
+          return trimmed ? trimmed : null;
+        }
+        return val;
+      },
+      z.string().max(300, 'Promo note must be at most 300 characters').nullable()
+    ),
+    items: z.preprocess(
+      (val) => (val === undefined || val === null ? [] : val),
+      z.array(catAreaHtmPromoMenuItemSchema).max(20, 'Maximum 20 menu items per promo package')
+    ),
+  })
+  .superRefine((promo, ctx) => {
+    const seen = new Set();
+    for (const item of promo.items) {
+      if (seen.has(item.menu_id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['items'],
+          message: 'Duplicate menu_id in the same promo package',
+        });
+        return;
+      }
+      seen.add(item.menu_id);
+    }
+  });
+
+const catAreaHtmPromosField = z.preprocess((val) => {
+  if (val === undefined) return undefined;
+  if (val === null || val === '') return [];
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return [];
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return val;
+    }
+  }
+  return val;
+}, z.array(catAreaHtmPromoItemSchema).max(20, 'Maximum 20 HTM promo packages allowed').optional());
+
 export const updateSiteSettingsSchema = z.object({
   cafe_name: z
     .string()
@@ -109,7 +214,7 @@ export const updateSiteSettingsSchema = z.object({
     .optional()
     .nullable(),
   cat_area_htm: nullableIntField(0, 10000000, 'cat_area_htm'),
-  cat_area_htm_promo: nullableIntField(0, 10000000, 'cat_area_htm_promo'),
+  cat_area_htm_promos: catAreaHtmPromosField,
   cat_area_htm_note: z
     .string()
     .trim()
@@ -118,18 +223,4 @@ export const updateSiteSettingsSchema = z.object({
     .nullable()
     .or(z.literal('')),
   cat_area_max_guests: nullableIntField(1, 30, 'cat_area_max_guests'),
-}).superRefine((data, ctx) => {
-  if (
-    data.cat_area_htm !== null &&
-    data.cat_area_htm !== undefined &&
-    data.cat_area_htm_promo !== null &&
-    data.cat_area_htm_promo !== undefined &&
-    data.cat_area_htm_promo > data.cat_area_htm
-  ) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['cat_area_htm_promo'],
-      message: 'cat_area_htm_promo cannot be greater than cat_area_htm',
-    });
-  }
 });
