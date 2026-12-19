@@ -1,6 +1,9 @@
 import { SiteSettingRepository } from '../repositories/siteSetting.repository.js';
+import { MenuRepository } from '../repositories/menu.repository.js';
 import { redis } from '../config/redis.js';
 import { uploadImageBuffer, deleteImageByUrl } from '../config/cloudinary.js';
+import { AppError } from '../utils/appError.js';
+import { HttpStatus } from '../constants/httpStatus.js';
 import { logger } from '../utils/logger.js';
 import { RagService } from './rag.service.js';
 
@@ -12,6 +15,7 @@ const DEFAULT_SETTINGS = {
   tagline: 'Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu',
   logo_url: 'https://bilikkucing.com/brand/logo-header-240.webp',
   hero_image_urls: JSON.stringify([]),
+  cat_area_htm_promos: JSON.stringify([]),
   address: 'Depok, Jawa Barat, Indonesia',
   google_maps_url: 'https://maps.google.com',
   opening_hours: 'Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)',
@@ -39,7 +43,94 @@ const uploadSiteLogo = (logoBuffer) =>
     transformation: [{ width: 600, height: 600, crop: 'limit' }, { quality: 'auto' }],
   });
 
+export function enrichCatAreaHtmPromos(promos, catAreaHtm, menuMap = new Map()) {
+  if (!Array.isArray(promos)) return [];
+  const hasNormalHtm = catAreaHtm !== null && catAreaHtm !== undefined;
+
+  return promos.map((p) => {
+    const htmQuantity = Number.isInteger(p.htm_quantity) && p.htm_quantity >= 1 ? p.htm_quantity : 1;
+    const rawItems = Array.isArray(p.items) ? p.items : [];
+    const enrichedItems = rawItems.map((item) => {
+      const menu = menuMap.get(item.menu_id);
+      const quantity = Number(item.quantity) || 1;
+      const unitPrice = menu ? Number(menu.price) : null;
+      const subtotal = unitPrice !== null ? unitPrice * quantity : null;
+      return {
+        menu_id: item.menu_id,
+        quantity,
+        name: menu ? menu.name : null,
+        category: menu ? menu.category : null,
+        unit_price: unitPrice,
+        subtotal,
+        is_available: menu ? Boolean(menu.is_available) : false,
+        image_url:
+          menu && Array.isArray(menu.image_urls) && menu.image_urls[0] ? menu.image_urls[0] : null,
+      };
+    });
+
+    const itemsTotal = enrichedItems.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+    const htmTotal = hasNormalHtm ? Number(catAreaHtm) * htmQuantity : null;
+    const normalPrice = hasNormalHtm ? htmTotal + itemsTotal : null;
+    const explicitPrice = p.price !== null && p.price !== undefined ? Number(p.price) : null;
+    const effectivePrice = explicitPrice !== null ? explicitPrice : normalPrice;
+    const savings =
+      normalPrice !== null && effectivePrice !== null && normalPrice > effectivePrice
+        ? normalPrice - effectivePrice
+        : 0;
+
+    return {
+      title: p.title,
+      htm_quantity: htmQuantity,
+      price: effectivePrice,
+      htm_total: htmTotal,
+      items_total: itemsTotal,
+      normal_price: normalPrice,
+      savings,
+      note: p.note ?? null,
+      items: enrichedItems,
+    };
+  });
+}
+
 export class SiteSettingService {
+  static collectPromoMenuIds(promos) {
+    if (!Array.isArray(promos)) return [];
+    const ids = new Set();
+    for (const promo of promos) {
+      if (!Array.isArray(promo?.items)) continue;
+      for (const item of promo.items) {
+        if (item?.menu_id) ids.add(item.menu_id);
+      }
+    }
+    return [...ids];
+  }
+
+  static async enrichSettings(settings, preloadedMenus = null) {
+    if (!settings || !Array.isArray(settings.cat_area_htm_promos)) return settings;
+    const menuIds = this.collectPromoMenuIds(settings.cat_area_htm_promos);
+    const menuMap = new Map();
+
+    if (preloadedMenus !== null) {
+      for (const menu of preloadedMenus) {
+        if (menu?.id) menuMap.set(menu.id, menu);
+      }
+    } else if (menuIds.length > 0) {
+      const menus = (await MenuRepository.findByIds(menuIds)) || [];
+      for (const menu of menus) {
+        if (menu?.id) menuMap.set(menu.id, menu);
+      }
+    }
+
+    return {
+      ...settings,
+      cat_area_htm_promos: enrichCatAreaHtmPromos(
+        settings.cat_area_htm_promos,
+        settings.cat_area_htm,
+        menuMap
+      ),
+    };
+  }
+
   /**
    * Get singleton site settings (auto-initializes default row if table is empty)
    */
@@ -60,6 +151,7 @@ export class SiteSettingService {
     if (!settings) {
       settings = await SiteSettingRepository.create(DEFAULT_SETTINGS);
     }
+    settings = await this.enrichSettings(settings);
 
     try {
       if (redis.status === 'ready') {
@@ -92,6 +184,39 @@ export class SiteSettingService {
     if (payload.logo_url === '') {
       payload.logo_url = null;
     }
+    if (payload.cat_area_htm_note === '') {
+      payload.cat_area_htm_note = null;
+    }
+
+    let preloadedMenus = null;
+    if (Array.isArray(updateData.cat_area_htm_promos)) {
+      const effectiveHtm =
+        payload.cat_area_htm !== undefined ? payload.cat_area_htm : existing.cat_area_htm;
+      const missingPrice = updateData.cat_area_htm_promos.some(
+        (p) => p.price === null || p.price === undefined
+      );
+      if (missingPrice && (effectiveHtm === null || effectiveHtm === undefined)) {
+        throw new AppError(
+          'Promo price is required when cat_area_htm is not set',
+          HttpStatus.UNPROCESSABLE_ENTITY
+        );
+      }
+
+      const menuIds = this.collectPromoMenuIds(updateData.cat_area_htm_promos);
+      if (menuIds.length > 0) {
+        preloadedMenus = (await MenuRepository.findByIds(menuIds)) || [];
+        const foundIds = new Set(preloadedMenus.map((m) => m.id));
+        const missingIds = menuIds.filter((id) => !foundIds.has(id));
+        if (missingIds.length > 0) {
+          throw new AppError(
+            `Linked menu item(s) not found: ${missingIds.join(', ')}`,
+            HttpStatus.UNPROCESSABLE_ENTITY
+          );
+        }
+      }
+
+      payload.cat_area_htm_promos = JSON.stringify(updateData.cat_area_htm_promos);
+    }
     const oldImagesToDelete = [];
 
     if (buffers.length > 0) {
@@ -120,6 +245,7 @@ export class SiteSettingService {
     }
 
     const updated = await SiteSettingRepository.update(existing.id, payload);
+    const enriched = await this.enrichSettings(updated, preloadedMenus);
 
     for (const oldUrl of oldImagesToDelete) {
       await deleteImageByUrl(oldUrl);
@@ -130,11 +256,11 @@ export class SiteSettingService {
     void RagService.dispatchKnowledgeWebhook({
       event: 'knowledge.updated',
       source: 'site_settings',
-      knowledgeId: updated.id,
-      updatedAt: updated.updated_at,
+      knowledgeId: enriched.id,
+      updatedAt: enriched.updated_at,
     });
 
-    return updated;
+    return enriched;
   }
 
   /**
@@ -163,6 +289,7 @@ export class SiteSettingService {
       hero_image_urls: JSON.stringify(newUrls),
       updated_by: adminId || existing.updated_by,
     });
+    const enriched = await this.enrichSettings(updated);
 
     for (const oldUrl of oldImages) {
       await deleteImageByUrl(oldUrl);
@@ -173,11 +300,11 @@ export class SiteSettingService {
     void RagService.dispatchKnowledgeWebhook({
       event: 'knowledge.updated',
       source: 'site_settings',
-      knowledgeId: updated.id,
-      updatedAt: updated.updated_at,
+      knowledgeId: enriched.id,
+      updatedAt: enriched.updated_at,
     });
 
-    return updated;
+    return enriched;
   }
 
   /**
@@ -194,6 +321,7 @@ export class SiteSettingService {
       logo_url: uploadedLogo.url,
       updated_by: adminId || existing.updated_by,
     });
+    const enriched = await this.enrichSettings(updated);
 
     if (existing.logo_url) {
       await deleteImageByUrl(existing.logo_url);
@@ -204,11 +332,11 @@ export class SiteSettingService {
     void RagService.dispatchKnowledgeWebhook({
       event: 'knowledge.updated',
       source: 'site_settings',
-      knowledgeId: updated.id,
-      updatedAt: updated.updated_at,
+      knowledgeId: enriched.id,
+      updatedAt: enriched.updated_at,
     });
 
-    return updated;
+    return enriched;
   }
 
   static async invalidateCache() {

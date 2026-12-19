@@ -14,6 +14,7 @@ export class MenuRepository {
       'image_urls',
       'price',
       'is_available',
+      'is_best_seller',
       'created_at',
       'updated_at',
     ];
@@ -22,13 +23,23 @@ export class MenuRepository {
   /**
    * Find all menus with pagination and optional filters
    */
-  static async findAll({ limit = 10, offset = 0, category, isAvailable, search } = {}) {
+  static async findAll({
+    limit = 10,
+    offset = 0,
+    category,
+    isAvailable,
+    isBestSeller,
+    search,
+  } = {}) {
     const applyFilters = (query) => {
       if (category && category.trim()) {
         query.whereILike('category', category.trim());
       }
       if (typeof isAvailable === 'boolean') {
         query.where({ is_available: isAvailable });
+      }
+      if (typeof isBestSeller === 'boolean') {
+        query.where({ is_best_seller: isBestSeller });
       }
       if (search && search.trim()) {
         query.where((qb) => {
@@ -62,6 +73,14 @@ export class MenuRepository {
    */
   static async findById(id) {
     return db(this.tableName).select(this.defaultSelect).where({ id }).first();
+  }
+
+  /**
+   * Find multiple menus by IDs
+   */
+  static async findByIds(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) return [];
+    return db(this.tableName).select(this.defaultSelect).whereIn('id', ids);
   }
 
   /**

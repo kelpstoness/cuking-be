@@ -133,6 +133,10 @@ export class RagRepository {
             'adoption_whatsapp_number',
             'email_contact',
             'instagram_handle',
+            'cat_area_htm',
+            'cat_area_htm_promos',
+            'cat_area_htm_note',
+            'cat_area_max_guests',
             'chatbot_knowledge_base',
             'updated_at'
           )
@@ -159,7 +163,16 @@ export class RagRepository {
     if (requested.has('menus')) {
       tasks.push(
         db('menus')
-          .select('id', 'name', 'category', 'description', 'price', 'is_available', 'updated_at')
+          .select(
+            'id',
+            'name',
+            'category',
+            'description',
+            'price',
+            'is_available',
+            'is_best_seller',
+            'updated_at'
+          )
           .modify((q) => applyUpdatedAfter(q, 'updated_at'))
           .orderBy('category', 'asc')
           .then((rows) => {
@@ -184,7 +197,17 @@ export class RagRepository {
     if (requested.has('shelters')) {
       tasks.push(
         db('shelters')
-          .select('id', 'name', 'story', 'contact_info', 'is_active', 'updated_at')
+          .select(
+            'id',
+            'name',
+            'story',
+            'contact_info',
+            'address',
+            'google_maps_url',
+            'donation_accounts',
+            'is_active',
+            'updated_at'
+          )
           .where({ is_active: true })
           .modify((q) => applyUpdatedAfter(q, 'updated_at'))
           .orderBy('name', 'asc')

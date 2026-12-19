@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { RagRepository } from '../repositories/rag.repository.js';
+import { MenuRepository } from '../repositories/menu.repository.js';
+import { enrichCatAreaHtmPromos } from './siteSetting.service.js';
 import { env } from '../config/env.js';
 import { redis } from '../config/redis.js';
 import { AppError } from '../utils/appError.js';
@@ -140,7 +142,37 @@ export class RagService {
 
     const documents = [];
 
+    const menuMap = new Map();
+    for (const m of raw.menus || []) {
+      if (m?.id) menuMap.set(m.id, m);
+    }
+
+    const missingPromoMenuIds = new Set();
     for (const s of raw.siteSettings || []) {
+      if (!Array.isArray(s.cat_area_htm_promos)) continue;
+      for (const p of s.cat_area_htm_promos) {
+        if (!Array.isArray(p?.items)) continue;
+        for (const item of p.items) {
+          if (item?.menu_id && !menuMap.has(item.menu_id)) {
+            missingPromoMenuIds.add(item.menu_id);
+          }
+        }
+      }
+    }
+
+    if (missingPromoMenuIds.size > 0) {
+      const extraMenus = (await MenuRepository.findByIds([...missingPromoMenuIds])) || [];
+      for (const m of extraMenus) {
+        if (m?.id) menuMap.set(m.id, m);
+      }
+    }
+
+    for (const s of raw.siteSettings || []) {
+      const enrichedPromos = enrichCatAreaHtmPromos(
+        s.cat_area_htm_promos,
+        s.cat_area_htm,
+        menuMap
+      );
       const lines = [
         `Nama Kafe: ${s.cafe_name}.`,
         s.tagline ? `Tagline: ${s.tagline}.` : null,
@@ -153,6 +185,38 @@ export class RagService {
           : null,
         s.email_contact ? `Email: ${s.email_contact}.` : null,
         s.instagram_handle ? `Instagram: ${s.instagram_handle}.` : null,
+        s.cat_area_htm !== null && s.cat_area_htm !== undefined
+          ? `HTM Cat Area Normal: ${formatRupiah(s.cat_area_htm)}.`
+          : null,
+        enrichedPromos.length > 0
+          ? `Paket Promo HTM Cat Area: ${enrichedPromos
+              .map((p) => {
+                const details = [];
+                if (p.normal_price !== null && p.savings > 0) {
+                  details.push(`harga normal ${formatRupiah(p.normal_price)}`);
+                }
+                const bundleParts = [`${p.htm_quantity} HTM`];
+                const itemLabels = p.items
+                  .filter((item) => item.name)
+                  .map((item) => `${item.quantity}x ${item.name}`);
+                if (itemLabels.length > 0) {
+                  bundleParts.push(itemLabels.join(', '));
+                }
+                const bundleText = bundleParts.join(' + ');
+                const priceLabel = p.price !== null ? formatRupiah(p.price) : 'Harga belum diatur';
+                const summary =
+                  details.length > 0
+                    ? `${priceLabel}, ${details.join(', ')}; ${bundleText}`
+                    : `${priceLabel}; ${bundleText}`;
+                const base = `${p.title} (${summary})`;
+                return p.note ? `${base} - ${p.note}` : base;
+              })
+              .join('; ')}.`
+          : null,
+        s.cat_area_htm_note ? `Catatan HTM Cat Area: ${s.cat_area_htm_note}.` : null,
+        s.cat_area_max_guests !== null && s.cat_area_max_guests !== undefined
+          ? `Kapasitas Maksimal per Reservasi Cat Area: ${s.cat_area_max_guests} orang.`
+          : null,
         s.chatbot_knowledge_base ? `Informasi Tambahan: ${s.chatbot_knowledge_base}` : null,
       ].filter(Boolean);
 
@@ -190,6 +254,7 @@ export class RagService {
         `Kategori: ${m.category}.`,
         `Harga: ${formatRupiah(m.price)}.`,
         `Status Ketersediaan: ${availability}.`,
+        m.is_best_seller ? 'Menu Best Seller / Favorit Pelanggan: Ya.' : null,
         m.description ? `Deskripsi: ${m.description}` : null,
       ]
         .filter(Boolean)
@@ -204,6 +269,7 @@ export class RagService {
           category: m.category,
           price: m.price,
           is_available: m.is_available,
+          is_best_seller: Boolean(m.is_best_seller),
           updated_at: m.updated_at,
         },
       });
@@ -236,6 +302,13 @@ export class RagService {
       const content = [
         `Nama Mitra Shelter: ${sh.name}.`,
         sh.contact_info ? `Kontak: ${sh.contact_info}.` : null,
+        sh.address ? `Alamat: ${sh.address}.` : null,
+        sh.google_maps_url ? `Google Maps: ${sh.google_maps_url}.` : null,
+        Array.isArray(sh.donation_accounts) && sh.donation_accounts.length > 0
+          ? `Rekening Donasi: ${sh.donation_accounts
+              .map((acc) => `${acc.bank_name} ${acc.account_number} a.n. ${acc.account_name}`)
+              .join('; ')}.`
+          : null,
         `Cerita Kerja Sama: ${sh.story}`,
       ]
         .filter(Boolean)

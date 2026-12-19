@@ -4,6 +4,7 @@ import { SiteSettingRepository } from '../repositories/siteSetting.repository.js
 import { env } from '../config/env.js';
 import { AppError } from '../utils/appError.js';
 import { HttpStatus } from '../constants/httpStatus.js';
+import { ErrorCode } from '../constants/errorCodes.js';
 import { formatDateId, formatTimeWib } from '../templates/reservationEmail.template.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -62,6 +63,25 @@ const formatWaNumber = (raw) => {
   return digits;
 };
 
+export const isCatArea = (tableArea) =>
+  typeof tableArea === 'string' && /cat|kucing/i.test(tableArea);
+
+const validateCatAreaMaxGuests = ({ tableArea, guestCount, maxGuests }) => {
+  if (
+    isCatArea(tableArea) &&
+    Number.isInteger(maxGuests) &&
+    maxGuests > 0 &&
+    Number(guestCount) > maxGuests
+  ) {
+    throw new AppError(
+      `Maximum guests for Cat Area is ${maxGuests} person(s) per reservation.`,
+      HttpStatus.UNPROCESSABLE_ENTITY,
+      { max_guests: maxGuests, table_area: tableArea },
+      ErrorCode.CAT_AREA_MAX_GUESTS_EXCEEDED
+    );
+  }
+};
+
 export class ReservationService {
   static async getCafeSettingsSafe() {
     let settings = null;
@@ -73,6 +93,10 @@ export class ReservationService {
 
     return {
       whatsappNumber: formatWaNumber(settings?.whatsapp_number),
+      catAreaMaxGuests:
+        settings?.cat_area_max_guests !== null && settings?.cat_area_max_guests !== undefined
+          ? Number(settings.cat_area_max_guests)
+          : null,
       cafeInfo: {
         address: settings?.address || null,
         googleMapsUrl: settings?.google_maps_url || null,
@@ -139,6 +163,13 @@ export class ReservationService {
    * Create table reservation (supports both Guest with user_id = null and logged-in user)
    */
   static async createReservation(reservationData, currentUser = null) {
+    const cafeSettings = await this.getCafeSettingsSafe();
+    validateCatAreaMaxGuests({
+      tableArea: reservationData.table_area,
+      guestCount: reservationData.guest_count ?? 2,
+      maxGuests: cafeSettings.catAreaMaxGuests,
+    });
+
     let reservationCode = null;
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const candidate = generateReservationCode();
@@ -169,7 +200,6 @@ export class ReservationService {
       status: 'Menunggu Konfirmasi',
     });
 
-    const cafeSettings = await this.getCafeSettingsSafe();
     const whatsappConfirmationUrl = await this.buildWhatsappConfirmationUrl(
       created,
       'confirm',
@@ -273,6 +303,17 @@ export class ReservationService {
     }
 
     const payload = { ...updateData };
+    let cafeSettings = null;
+    if (updateData.guest_count !== undefined || updateData.table_area !== undefined) {
+      cafeSettings = await this.getCafeSettingsSafe();
+      validateCatAreaMaxGuests({
+        tableArea:
+          updateData.table_area !== undefined ? updateData.table_area : existing.table_area,
+        guestCount:
+          updateData.guest_count !== undefined ? updateData.guest_count : existing.guest_count,
+        maxGuests: cafeSettings.catAreaMaxGuests,
+      });
+    }
 
     if (updateData.status === 'Dikonfirmasi' && !existing.confirmed_at) {
       payload.confirmed_by = adminId || existing.confirmed_by;
@@ -284,22 +325,22 @@ export class ReservationService {
 
     if (updateData.status && updateData.status !== existing.status && merged.customer_email) {
       if (merged.status === 'Dikonfirmasi' || merged.status === 'Dibatalkan') {
-        const cafeSettings = await this.getCafeSettingsSafe();
+        const settingsForEmail = cafeSettings || (await this.getCafeSettingsSafe());
         const isConfirmed = merged.status === 'Dikonfirmasi';
         const whatsappUrl = await this.buildWhatsappConfirmationUrl(
           merged,
           isConfirmed ? 'reschedule' : 'cancelled',
-          cafeSettings
+          settingsForEmail
         );
         notifyReservationEmail({
           reservation: merged,
           event: isConfirmed ? 'confirmed' : 'cancelled',
           cancelledBy: 'admin',
           whatsappUrl,
-          cafeInfo: cafeSettings.cafeInfo,
-          bookingUrl: cafeSettings.bookingUrl,
-          contactUrl: cafeSettings.contactUrl,
-          supportEmail: cafeSettings.supportEmail,
+          cafeInfo: settingsForEmail.cafeInfo,
+          bookingUrl: settingsForEmail.bookingUrl,
+          contactUrl: settingsForEmail.contactUrl,
+          supportEmail: settingsForEmail.supportEmail,
         });
       }
     }

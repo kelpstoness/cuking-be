@@ -125,6 +125,134 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(res.body.data.name).toBe('Croissant Tuna Melt');
       expect(Array.isArray(res.body.data.image_urls)).toBe(true);
     });
+
+    it('GET /api/v1/menus?is_best_seller=true should pass isBestSeller filter to repository', async () => {
+      MenuRepository.findAll.mockResolvedValueOnce({
+        menus: [
+          {
+            id: sampleId,
+            name: 'Catpuccino',
+            category: 'Minuman',
+            price: 28000,
+            is_available: true,
+            is_best_seller: true,
+          },
+        ],
+        total: 1,
+      });
+
+      const res = await request(app).get('/api/v1/menus?is_best_seller=true');
+
+      expect(res.status).toBe(200);
+      expect(MenuRepository.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ isBestSeller: true })
+      );
+      expect(res.body.data[0].is_best_seller).toBe(true);
+    });
+
+    it('POST /api/v1/menus should default is_best_seller to false and accept explicit true', async () => {
+      mockAdminAuth();
+      MenuRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+        image_urls: JSON.parse(payload.image_urls),
+      }));
+
+      const defaultRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Americano',
+          category: 'Minuman',
+          price: 20000,
+        });
+
+      expect(defaultRes.status).toBe(201);
+      expect(defaultRes.body.data.is_best_seller).toBe(false);
+
+      mockAdminAuth();
+      MenuRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+        image_urls: JSON.parse(payload.image_urls),
+      }));
+
+      const explicitRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Matcha Latte',
+          category: 'Minuman',
+          price: 30000,
+          is_best_seller: true,
+        });
+
+      expect(explicitRes.status).toBe(201);
+      expect(explicitRes.body.data.is_best_seller).toBe(true);
+    });
+
+    it('PATCH /api/v1/menus/:id/best-seller should enforce Admin RBAC, toggle when omitted, accept explicit value, and return 404 if missing', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'user-uuid-1',
+        email: 'user@catcafe.com',
+        role: 'user',
+      });
+      const forbiddenRes = await request(app)
+        .patch(`/api/v1/menus/${sampleId}/best-seller`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(forbiddenRes.status).toBe(403);
+
+      // Toggle false -> true when body omitted
+      mockAdminAuth();
+      MenuRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Catpuccino',
+        is_best_seller: false,
+      });
+      MenuRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Catpuccino',
+        is_best_seller: true,
+        updated_at: '2026-12-19T10:00:00.000Z',
+      });
+
+      const toggleRes = await request(app)
+        .patch(`/api/v1/menus/${sampleId}/best-seller`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(toggleRes.status).toBe(200);
+      expect(MenuRepository.update).toHaveBeenCalledWith(sampleId, { is_best_seller: true });
+      expect(toggleRes.body.data.is_best_seller).toBe(true);
+
+      // Explicit false override
+      mockAdminAuth();
+      MenuRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Catpuccino',
+        is_best_seller: true,
+      });
+      MenuRepository.update.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Catpuccino',
+        is_best_seller: false,
+        updated_at: '2026-12-19T10:01:00.000Z',
+      });
+
+      const explicitRes = await request(app)
+        .patch(`/api/v1/menus/${sampleId}/best-seller`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ is_best_seller: false });
+      expect(explicitRes.status).toBe(200);
+      expect(MenuRepository.update).toHaveBeenLastCalledWith(sampleId, { is_best_seller: false });
+      expect(explicitRes.body.data.is_best_seller).toBe(false);
+
+      // Missing menu -> 404
+      mockAdminAuth();
+      MenuRepository.findById.mockResolvedValueOnce(null);
+      const notFoundRes = await request(app)
+        .patch(`/api/v1/menus/${sampleId}/best-seller`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(notFoundRes.status).toBe(404);
+    });
   });
 
   describe('Promos (/api/v1/promos)', () => {
@@ -453,6 +581,382 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
         })
       );
     });
+
+    it('PUT /api/v1/site-settings should update Cat Area HTM promo packages with linked menus, compute totals & fallback price, accept JSON string, clear fields, and reject invalid payloads', async () => {
+      const menuId1 = '11111111-1111-4111-8111-111111111111';
+      const menuId2 = '22222222-2222-4222-8222-222222222222';
+      const missingMenuId = '33333333-3333-4333-8333-333333333333';
+      const menuRows = [
+        {
+          id: menuId1,
+          name: 'Catpuccino',
+          category: 'Minuman',
+          price: 28000,
+          is_available: true,
+          image_urls: ['https://res.cloudinary.com/demo/catpuccino.webp'],
+        },
+        {
+          id: menuId2,
+          name: 'Croissant Tuna',
+          category: 'Makanan',
+          price: 35000,
+          is_available: true,
+          image_urls: [],
+        },
+      ];
+
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: null,
+        cat_area_htm_promos: [],
+        cat_area_htm_note: null,
+        cat_area_max_guests: null,
+      });
+      MenuRepository.findByIds.mockResolvedValueOnce(menuRows);
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        cat_area_htm_promos: payload.cat_area_htm_promos
+          ? JSON.parse(payload.cat_area_htm_promos)
+          : [],
+      }));
+
+      const promos = [
+        {
+          title: 'Paket Berdua Hemat',
+          htm_quantity: 2,
+          price: 120000,
+          note: 'Untuk 2 orang, durasi 1 jam',
+          items: [
+            { menu_id: menuId1, quantity: 2 },
+            { menu_id: menuId2, quantity: 1 },
+          ],
+        },
+        {
+          title: 'Paket HTM + Minum',
+          note: '',
+          items: [{ menu_id: menuId1, quantity: 1 }],
+        },
+      ];
+      const expectedStored = [
+        {
+          title: 'Paket Berdua Hemat',
+          htm_quantity: 2,
+          price: 120000,
+          note: 'Untuk 2 orang, durasi 1 jam',
+          items: [
+            { menu_id: menuId1, quantity: 2 },
+            { menu_id: menuId2, quantity: 1 },
+          ],
+        },
+        {
+          title: 'Paket HTM + Minum',
+          htm_quantity: 1,
+          price: null,
+          note: null,
+          items: [{ menu_id: menuId1, quantity: 1 }],
+        },
+      ];
+
+      const okRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm: 30000,
+          cat_area_htm_promos: promos,
+          cat_area_htm_note: 'Durasi 1 jam, promo berlaku weekday.',
+          cat_area_max_guests: 6,
+        });
+
+      expect(okRes.status).toBe(200);
+      expect(MenuRepository.findByIds).toHaveBeenCalledWith([menuId1, menuId2]);
+      expect(SiteSettingRepository.update).toHaveBeenLastCalledWith(
+        sampleId,
+        expect.objectContaining({
+          cat_area_htm: 30000,
+          cat_area_htm_promos: JSON.stringify(expectedStored),
+          cat_area_htm_note: 'Durasi 1 jam, promo berlaku weekday.',
+          cat_area_max_guests: 6,
+        })
+      );
+      expect(okRes.body.data).toMatchObject({
+        cat_area_htm: 30000,
+        cat_area_htm_note: 'Durasi 1 jam, promo berlaku weekday.',
+        cat_area_max_guests: 6,
+      });
+      expect(okRes.body.data.cat_area_htm_promos).toEqual([
+        {
+          title: 'Paket Berdua Hemat',
+          htm_quantity: 2,
+          price: 120000,
+          htm_total: 60000,
+          items_total: 91000,
+          normal_price: 151000,
+          savings: 31000,
+          note: 'Untuk 2 orang, durasi 1 jam',
+          items: [
+            {
+              menu_id: menuId1,
+              quantity: 2,
+              name: 'Catpuccino',
+              category: 'Minuman',
+              unit_price: 28000,
+              subtotal: 56000,
+              is_available: true,
+              image_url: 'https://res.cloudinary.com/demo/catpuccino.webp',
+            },
+            {
+              menu_id: menuId2,
+              quantity: 1,
+              name: 'Croissant Tuna',
+              category: 'Makanan',
+              unit_price: 35000,
+              subtotal: 35000,
+              is_available: true,
+              image_url: null,
+            },
+          ],
+        },
+        {
+          title: 'Paket HTM + Minum',
+          htm_quantity: 1,
+          price: 58000,
+          htm_total: 30000,
+          items_total: 28000,
+          normal_price: 58000,
+          savings: 0,
+          note: null,
+          items: [
+            {
+              menu_id: menuId1,
+              quantity: 1,
+              name: 'Catpuccino',
+              category: 'Minuman',
+              unit_price: 28000,
+              subtotal: 28000,
+              is_available: true,
+              image_url: 'https://res.cloudinary.com/demo/catpuccino.webp',
+            },
+          ],
+        },
+      ]);
+
+      // GET /api/v1/site-settings should hydrate cat_area_htm_promos via MenuRepository.findByIds
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cafe_name: 'Bilik Kucing',
+        cat_area_htm: 30000,
+        cat_area_htm_promos: expectedStored,
+      });
+      MenuRepository.findByIds.mockResolvedValueOnce(menuRows);
+
+      const getRes = await request(app).get('/api/v1/site-settings');
+      expect(getRes.status).toBe(200);
+      expect(getRes.body.data.cat_area_htm_promos[0]).toMatchObject({
+        title: 'Paket Berdua Hemat',
+        htm_total: 60000,
+        items_total: 91000,
+        normal_price: 151000,
+        price: 120000,
+        savings: 31000,
+      });
+      expect(getRes.body.data.cat_area_htm_promos[1]).toMatchObject({
+        title: 'Paket HTM + Minum',
+        price: 58000,
+        normal_price: 58000,
+        savings: 0,
+      });
+
+      // Accept JSON string (multipart/form-data compatibility)
+      const jsonStringPromos = [
+        { title: 'Paket Weekday', htm_quantity: 1, price: 25000, note: null, items: [] },
+      ];
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promos: [],
+      });
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        cat_area_htm_promos: JSON.parse(payload.cat_area_htm_promos),
+      }));
+
+      const jsonStrRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: JSON.stringify(jsonStringPromos),
+        });
+
+      expect(jsonStrRes.status).toBe(200);
+      expect(SiteSettingRepository.update).toHaveBeenLastCalledWith(
+        sampleId,
+        expect.objectContaining({
+          cat_area_htm_promos: JSON.stringify(jsonStringPromos),
+        })
+      );
+      expect(jsonStrRes.body.data.cat_area_htm_promos).toEqual([
+        {
+          title: 'Paket Weekday',
+          htm_quantity: 1,
+          price: 25000,
+          htm_total: null,
+          items_total: 0,
+          normal_price: null,
+          savings: 0,
+          note: null,
+          items: [],
+        },
+      ]);
+
+      // Clear nullable/array fields
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promos: expectedStored,
+        cat_area_htm_note: 'Durasi 1 jam',
+        cat_area_max_guests: 6,
+      });
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        cat_area_htm_promos: JSON.parse(payload.cat_area_htm_promos),
+      }));
+
+      const clearRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: null,
+          cat_area_htm_note: '',
+          cat_area_max_guests: null,
+        });
+
+      expect(clearRes.status).toBe(200);
+      expect(SiteSettingRepository.update).toHaveBeenLastCalledWith(
+        sampleId,
+        expect.objectContaining({
+          cat_area_htm_promos: '[]',
+          cat_area_htm_note: null,
+          cat_area_max_guests: null,
+        })
+      );
+
+      // Invalid: linked menu_id does not exist -> 422
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promos: [],
+      });
+      MenuRepository.findByIds.mockResolvedValueOnce([menuRows[0]]);
+      const missingMenuRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Menu Hilang',
+              price: 50000,
+              items: [
+                { menu_id: menuId1, quantity: 1 },
+                { menu_id: missingMenuId, quantity: 1 },
+              ],
+            },
+          ],
+        });
+      expect(missingMenuRes.status).toBe(422);
+
+      // Invalid: price omitted when cat_area_htm is null -> 422
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: null,
+        cat_area_htm_promos: [],
+      });
+      const missingPriceRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [{ title: 'Paket Tanpa Harga', items: [] }],
+        });
+      expect(missingPriceRes.status).toBe(422);
+
+      // Invalid: duplicate menu_id in same promo package -> 422
+      mockAdminAuth();
+      const dupMenuRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Duplikat',
+              price: 50000,
+              items: [
+                { menu_id: menuId1, quantity: 1 },
+                { menu_id: menuId1, quantity: 2 },
+              ],
+            },
+          ],
+        });
+      expect(dupMenuRes.status).toBe(422);
+
+      // Invalid: negative price -> 422
+      mockAdminAuth();
+      const badPriceRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [{ title: 'Paket Salah', price: -5000 }],
+        });
+      expect(badPriceRes.status).toBe(422);
+
+      // Invalid: quantity 0 -> 422
+      mockAdminAuth();
+      const badQtyRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Qty Salah',
+              price: 40000,
+              items: [{ menu_id: menuId1, quantity: 0 }],
+            },
+          ],
+        });
+      expect(badQtyRes.status).toBe(422);
+
+      // Invalid: invalid menu_id UUID -> 422
+      mockAdminAuth();
+      const badUuidRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket UUID Salah',
+              price: 40000,
+              items: [{ menu_id: 'not-a-uuid', quantity: 1 }],
+            },
+          ],
+        });
+      expect(badUuidRes.status).toBe(422);
+
+      // Invalid: malformed JSON string -> 422
+      mockAdminAuth();
+      const badJsonRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: '[{title:broken',
+        });
+      expect(badJsonRes.status).toBe(422);
+    });
   });
 
   describe('Bulk Import Excel/CSV (/menus/import, /promos/import)', () => {
@@ -466,7 +970,9 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toContain('text/csv');
       expect(res.headers['content-disposition']).toContain('template_import_menus_bilik_kucing.csv');
-      expect(res.text).toContain('name,category,description,price,is_available,image_urls');
+      expect(res.text).toContain(
+        'name,category,description,price,is_available,is_best_seller,image_urls'
+      );
     });
 
     it('GET /api/v1/promos/import/template?format=xlsx should download XLSX template for Admin', async () => {

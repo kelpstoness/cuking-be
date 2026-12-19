@@ -47,6 +47,7 @@ export const createMenuSchema = z.object({
   image_urls: urlArrayField.optional().default([]),
   price: intField,
   is_available: booleanField.optional().default(true),
+  is_best_seller: booleanField.optional().default(false),
 });
 
 export const updateMenuSchema = z.object({
@@ -66,6 +67,11 @@ export const updateMenuSchema = z.object({
   image_urls: urlArrayField.optional(),
   price: intField.optional(),
   is_available: booleanField.optional(),
+  is_best_seller: booleanField.optional(),
+});
+
+export const toggleBestSellerSchema = z.object({
+  is_best_seller: booleanField.optional(),
 });
 
 export const menuIdParamSchema = z.object({

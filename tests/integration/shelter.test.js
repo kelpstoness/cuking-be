@@ -156,6 +156,187 @@ describe('Shelter Endpoints Integration Tests', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.name).toBe('Shelter Harapan Kucing');
     });
+
+    it('should create shelter with address, google_maps_url, and donation_accounts serialized as JSON', async () => {
+      UserRepository.findById.mockResolvedValueOnce({
+        id: 'admin-uuid-1',
+        full_name: 'Admin Bilik Kucing',
+        email: 'admin@catcafe.com',
+        role: 'admin',
+      });
+
+      const accounts = [
+        { bank_name: 'BCA', account_number: '1234567890', account_name: 'Yayasan Harapan Kucing' },
+        { bank_name: 'GoPay', account_number: '081234567890', account_name: 'Harapan Kucing' },
+      ];
+
+      ShelterRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleShelterId,
+        ...payload,
+        photo_urls: JSON.parse(payload.photo_urls),
+        donation_accounts: JSON.parse(payload.donation_accounts),
+      }));
+
+      const res = await request(app)
+        .post('/api/v1/shelters')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Shelter Harapan Kucing',
+          story: 'Tempat penampungan dan perawatan kucing terlantar.',
+          address: 'Jl. Margonda Raya No. 10, Depok',
+          google_maps_url: 'https://maps.google.com/?q=-6.3728,106.8317',
+          donation_accounts: accounts,
+        });
+
+      expect(res.status).toBe(201);
+      expect(ShelterRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          address: 'Jl. Margonda Raya No. 10, Depok',
+          google_maps_url: 'https://maps.google.com/?q=-6.3728,106.8317',
+          donation_accounts: JSON.stringify(accounts),
+        })
+      );
+      expect(res.body.data.donation_accounts).toEqual(accounts);
+    });
+
+    it('should return 422 for invalid google_maps_url or donation_accounts entries', async () => {
+      const mockAdmin = () =>
+        UserRepository.findById.mockResolvedValueOnce({
+          id: 'admin-uuid-1',
+          full_name: 'Admin Bilik Kucing',
+          email: 'admin@catcafe.com',
+          role: 'admin',
+        });
+
+      mockAdmin();
+      const badUrlRes = await request(app)
+        .post('/api/v1/shelters')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Shelter Invalid URL',
+          story: 'Cerita shelter minimal 10 karakter.',
+          google_maps_url: 'not-a-valid-url',
+        });
+      expect(badUrlRes.status).toBe(422);
+
+      mockAdmin();
+      const missingAccRes = await request(app)
+        .post('/api/v1/shelters')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Shelter Invalid Account',
+          story: 'Cerita shelter minimal 10 karakter.',
+          donation_accounts: [{ bank_name: 'BCA', account_name: 'Yayasan' }],
+        });
+      expect(missingAccRes.status).toBe(422);
+
+      mockAdmin();
+      const shortBankRes = await request(app)
+        .post('/api/v1/shelters')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Shelter Short Bank',
+          story: 'Cerita shelter minimal 10 karakter.',
+          donation_accounts: [
+            { bank_name: 'A', account_number: '123456', account_name: 'Yayasan' },
+          ],
+        });
+      expect(shortBankRes.status).toBe(422);
+
+      mockAdmin();
+      const badJsonRes = await request(app)
+        .post('/api/v1/shelters')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Shelter Bad JSON',
+          story: 'Cerita shelter minimal 10 karakter.',
+          donation_accounts: '[{bank_name:broken',
+        });
+      expect(badJsonRes.status).toBe(422);
+    });
+  });
+
+  describe('PUT /api/v1/shelters/:id (Admin Only)', () => {
+    it('should update location and donation_accounts from JSON string and allow clearing fields', async () => {
+      const mockAdmin = () =>
+        UserRepository.findById.mockResolvedValueOnce({
+          id: 'admin-uuid-1',
+          full_name: 'Admin Bilik Kucing',
+          email: 'admin@catcafe.com',
+          role: 'admin',
+        });
+
+      const accounts = [
+        { bank_name: 'Mandiri', account_number: '9876543210', account_name: 'Rumah Singgah' },
+      ];
+
+      mockAdmin();
+      ShelterRepository.findById.mockResolvedValueOnce({
+        id: sampleShelterId,
+        name: 'Shelter Harapan Kucing',
+        address: null,
+        google_maps_url: null,
+        donation_accounts: [],
+      });
+      ShelterRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleShelterId,
+        ...payload,
+        donation_accounts: JSON.parse(payload.donation_accounts),
+      }));
+
+      const updateRes = await request(app)
+        .put(`/api/v1/shelters/${sampleShelterId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          address: 'Jl. Kemang Selatan No. 12',
+          google_maps_url: 'https://maps.google.com/?q=Kemang',
+          donation_accounts: JSON.stringify(accounts),
+        });
+
+      expect(updateRes.status).toBe(200);
+      expect(ShelterRepository.update).toHaveBeenCalledWith(
+        sampleShelterId,
+        expect.objectContaining({
+          address: 'Jl. Kemang Selatan No. 12',
+          google_maps_url: 'https://maps.google.com/?q=Kemang',
+          donation_accounts: JSON.stringify(accounts),
+        })
+      );
+      expect(updateRes.body.data.donation_accounts).toEqual(accounts);
+
+      mockAdmin();
+      ShelterRepository.findById.mockResolvedValueOnce({
+        id: sampleShelterId,
+        name: 'Shelter Harapan Kucing',
+        address: 'Jl. Kemang Selatan No. 12',
+        google_maps_url: 'https://maps.google.com/?q=Kemang',
+        donation_accounts: accounts,
+      });
+      ShelterRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleShelterId,
+        ...payload,
+        donation_accounts: JSON.parse(payload.donation_accounts),
+      }));
+
+      const clearRes = await request(app)
+        .put(`/api/v1/shelters/${sampleShelterId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          address: '',
+          google_maps_url: '',
+          donation_accounts: null,
+        });
+
+      expect(clearRes.status).toBe(200);
+      expect(ShelterRepository.update).toHaveBeenLastCalledWith(
+        sampleShelterId,
+        expect.objectContaining({
+          address: null,
+          google_maps_url: null,
+          donation_accounts: '[]',
+        })
+      );
+    });
   });
 
   describe('PUT /api/v1/shelters/:id/photo (Admin Only)', () => {

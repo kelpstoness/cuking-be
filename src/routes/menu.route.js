@@ -6,6 +6,7 @@ import { uploadImageList, uploadSpreadsheetFile } from '../middlewares/upload.mi
 import {
   createMenuSchema,
   updateMenuSchema,
+  toggleBestSellerSchema,
   menuIdParamSchema,
 } from '../validations/menu.validation.js';
 
@@ -51,6 +52,15 @@ router.put(
   validate(menuIdParamSchema, 'params'),
   uploadImageList(['images', 'image'], { maxCount: 5, maxSizeMB: 3 }),
   MenuController.updateImages
+);
+
+router.patch(
+  '/:id/best-seller',
+  authenticate,
+  authorize('admin'),
+  validate(menuIdParamSchema, 'params'),
+  validate(toggleBestSellerSchema, 'body'),
+  MenuController.toggleBestSeller
 );
 
 router.delete(
