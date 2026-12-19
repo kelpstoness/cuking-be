@@ -1,0 +1,24 @@
+$kind: http-example
+request:
+  url: "{{LOCAL_BILIK}}api/v1/whatsapp/reset"
+  method: POST
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "WhatsApp session reset initiated. Scan the new QR code shortly.",
+        "data": {
+          "state": "initializing",
+          "ready": false,
+          "has_qr": false,
+          "qr_generated_at": null,
+          "connected_number": null
+        }
+      }
+order: 1000

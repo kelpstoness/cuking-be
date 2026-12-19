@@ -4,6 +4,17 @@ Backend REST API untuk platform digital dan manajemen operasional **Bilik Kucing
 
 ---
 
+## Repository Terkait
+
+| Repository | Deskripsi | Tautan |
+| :--- | :--- | :--- |
+| **cuking-fe** | Frontend Web & Admin Dashboard | https://github.com/kelpstoness/cuking-fe |
+| **cuking-wa** | Layanan Webhook & Notifikasi WhatsApp | https://github.com/kelpstoness/cuking-wa |
+| **cuking-ai** | Layanan AI (Rekomendasi Adopsi, Sentimen, & Chatbot RAG) | https://github.com/kelpstoness/cuking-ai |
+| **cuking-ds** | Data Science, Dataset, & Pemodelan ML | https://github.com/kelpstoness/cuking-ds |
+
+---
+
 ## Daftar Isi
 
 1. [Arsitektur Sistem & Tech Stack](#1-arsitektur-sistem--tech-stack)

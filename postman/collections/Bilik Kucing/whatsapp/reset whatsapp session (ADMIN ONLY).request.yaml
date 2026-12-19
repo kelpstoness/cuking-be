@@ -1,0 +1,14 @@
+$kind: http-request
+description: |-
+  # Reset Sesi / Ganti Akun WhatsApp (`POST /api/v1/whatsapp/reset`)
+
+  Memutus koneksi aktif (logout), menghapus folder sesi Baileys di server `cuking-wa`, lalu menginisialisasi ulang koneksi untuk menerbitkan QR code baru. Berguna untuk mengganti nomor pengirim atau memulihkan status `auth_failure`.
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/whatsapp/reset"
+method: POST
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 2000

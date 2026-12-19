@@ -1,0 +1,24 @@
+$kind: http-request
+description: |-
+  # Kirim Pesan Tes WhatsApp (`POST /api/v1/whatsapp/test`)
+
+  Mengirim pesan uji melalui `cuking-wa` untuk memastikan sesi aktif bisa mengirim notifikasi. Jika `to` dikosongkan, Backend otomatis memakai `site_settings.whatsapp_number`.
+
+  - **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)
+url: "{{LOCAL_BILIK}}api/v1/whatsapp/test"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "to": "",
+      "message": "Tes koneksi WhatsApp dari Dashboard Admin Bilik Kucing."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{CUKING_ADMIN}}"
+order: 3000

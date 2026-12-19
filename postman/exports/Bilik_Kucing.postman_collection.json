@@ -14538,6 +14538,256 @@
       "description": "# Frequently Asked Questions (`/api/v1/faqs`)\n\nMengelola daftar pertanyaan umum (FAQ) Bilik Kucing yang ditampilkan ke publik dan otomatis ikut ditarik oleh layanan Chatbot RAG melalui `GET /api/v1/rag/documents`.\n\n- **Enum `category` (Terkunci)**: `Umum` | `Adopsi` | `Kafe & Reservasi` | `Catroom`\n- **Visibilitas**: FAQ dengan `is_active = false` disembunyikan dari publik dan hanya tampil untuk **Admin**."
     },
     {
+      "name": "whatsapp",
+      "item": [
+        {
+          "name": "get whatsapp status & qr (ADMIN ONLY)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/whatsapp/status",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "whatsapp",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Cek Status & QR WhatsApp (`GET /api/v1/whatsapp/status`)\n\nMengambil status koneksi WhatsApp dari `cuking-wa`. Saat `ready: false` dan QR tersedia, `qr_data_url` berisi gambar PNG Base64 siap render di tag `<img src=\"...\">` (disarankan polling tiap 4-5 detik saat menunggu scan).\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": [
+            {
+              "name": "200 OK - QR Ready",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/whatsapp/status",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "whatsapp",
+                    "status"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"WhatsApp status retrieved successfully\",\n  \"data\": {\n    \"state\": \"qr_ready\",\n    \"ready\": false,\n    \"has_qr\": true,\n    \"qr_data_url\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...\",\n    \"qr_generated_at\": \"2026-12-19T02:15:00.000Z\",\n    \"connected_number\": null,\n    \"pending_queue_count\": 0,\n    \"last_error\": null\n  }\n}"
+            },
+            {
+              "name": "200 OK - Connected",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/whatsapp/status",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "whatsapp",
+                    "status"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"WhatsApp status retrieved successfully\",\n  \"data\": {\n    \"state\": \"ready\",\n    \"ready\": true,\n    \"has_qr\": false,\n    \"qr_data_url\": null,\n    \"qr_generated_at\": null,\n    \"connected_number\": \"6285888768152\",\n    \"pending_queue_count\": 0,\n    \"last_error\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "reset whatsapp session (ADMIN ONLY)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/whatsapp/reset",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "whatsapp",
+                "reset"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "# Reset Sesi / Ganti Akun WhatsApp (`POST /api/v1/whatsapp/reset`)\n\nMemutus koneksi aktif (logout), menghapus folder sesi Baileys di server `cuking-wa`, lalu menginisialisasi ulang koneksi untuk menerbitkan QR code baru. Berguna untuk mengganti nomor pengirim atau memulihkan status `auth_failure`.\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": [
+            {
+              "name": "200 OK - Session Reset",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/whatsapp/reset",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "whatsapp",
+                    "reset"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"WhatsApp session reset initiated. Scan the new QR code shortly.\",\n  \"data\": {\n    \"state\": \"initializing\",\n    \"ready\": false,\n    \"has_qr\": false,\n    \"qr_generated_at\": null,\n    \"connected_number\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "send test whatsapp message (ADMIN ONLY)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{LOCAL_BILIK}}api/v1/whatsapp/test",
+              "host": [
+                "{{LOCAL_BILIK}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "whatsapp",
+                "test"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{CUKING_ADMIN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"\",\n  \"message\": \"Tes koneksi WhatsApp dari Dashboard Admin Bilik Kucing.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "# Kirim Pesan Tes WhatsApp (`POST /api/v1/whatsapp/test`)\n\nMengirim pesan uji melalui `cuking-wa` untuk memastikan sesi aktif bisa mengirim notifikasi. Jika `to` dikosongkan, Backend otomatis memakai `site_settings.whatsapp_number`.\n\n- **Akses**: **Admin Only** (`Bearer {{CUKING_ADMIN}}`)"
+          },
+          "response": [
+            {
+              "name": "200 OK - Test Message Sent",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{LOCAL_BILIK}}api/v1/whatsapp/test",
+                  "host": [
+                    "{{LOCAL_BILIK}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "whatsapp",
+                    "test"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"to\": \"\",\n  \"message\": \"Tes koneksi WhatsApp dari Dashboard Admin Bilik Kucing.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Test WhatsApp message sent successfully\",\n  \"data\": {\n    \"message_id\": \"3EB0C7F2A1B4D9E8\",\n    \"to\": \"6285888768152@s.whatsapp.net\"\n  }\n}"
+            }
+          ]
+        }
+      ],
+      "description": "# WhatsApp Session Control (`/api/v1/whatsapp`)\n\nProxy khusus **Admin** untuk memantau status koneksi WhatsApp, menampilkan QR code tautan perangkat, mereset sesi (ganti akun / pulihkan `auth_failure`), dan mengirim pesan tes ke layanan `cuking-wa`.\n\n- **Keamanan**: `WA_WEBHOOK_SECRET` disimpan hanya di sisi Backend dan tidak pernah dikirim ke Frontend.\n- **Akses**: Seluruh endpoint wajib `Bearer {{CUKING_ADMIN}}` (`role: admin`)."
+    },
+    {
       "name": "dashboard",
       "item": [
         {
@@ -14677,11 +14927,6 @@
     },
     {
       "key": "ID_ADOPTION_TICKET",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "ID_MODEL_REVIEW",
       "value": "",
       "type": "string"
     },
