@@ -62,18 +62,22 @@ describe('Reservations & Feedbacks Integration Tests', () => {
 
   let originalSentimentBaseUrl;
   let originalSentimentApiKey;
+  let originalSentimentApiKeyHeader;
 
   beforeEach(() => {
     vi.clearAllMocks();
     originalSentimentBaseUrl = env.SENTIMENT.BASE_URL;
     originalSentimentApiKey = env.SENTIMENT.API_KEY;
+    originalSentimentApiKeyHeader = env.SENTIMENT.API_KEY_HEADER;
     env.SENTIMENT.BASE_URL = '';
     env.SENTIMENT.API_KEY = '';
+    env.SENTIMENT.API_KEY_HEADER = 'X-API-Key';
   });
 
   afterEach(() => {
     env.SENTIMENT.BASE_URL = originalSentimentBaseUrl;
     env.SENTIMENT.API_KEY = originalSentimentApiKey;
+    env.SENTIMENT.API_KEY_HEADER = originalSentimentApiKeyHeader;
     vi.restoreAllMocks();
   });
 
@@ -517,22 +521,16 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it('POST /api/v1/feedbacks should call Sentiment AI /predict with X-Sentiment-Key and persist predicted label & confidence', async () => {
-      env.SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
-      env.SENTIMENT.API_KEY = 'test-sentiment-key';
+    it('POST /api/v1/feedbacks should call Cafe Sentiment AI /predict with X-API-Key and map label/score response', async () => {
+      env.SENTIMENT.BASE_URL = 'https://artixz20-fundraise.hf.space';
+      env.SENTIMENT.API_KEY = 'test-cafe-sentiment-key';
 
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
         ok: true,
         status: 200,
         json: async () => ({
-          status: 'predicted',
-          sentiment_label: 'positive',
-          sentiment_score: 0.999999,
-          sentiment_score_0_100: 99.9999,
-          confidence: 0.9999995,
-          needs_review: false,
-          truncated: false,
-          model_version: 'ArtixZ20/Bilik-Kucing@358c7e4',
+          label: 'positif',
+          score: 0.999588,
         }),
       });
 
@@ -544,30 +542,30 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       const res = await request(app).post('/api/v1/feedbacks').send({
         customer_name: 'Budi Santoso',
         rating: 5,
-        comment: 'Rekomendasinya cocok dan membantu saya memilih kucing.',
+        comment: 'Kafe nyaman, kopinya enak, dan kucingnya ramah sekali!',
       });
 
       expect(res.status).toBe(201);
       expect(fetchSpy).toHaveBeenCalledWith(
-        'https://artixz20-fundtest.hf.space/predict',
+        'https://artixz20-fundraise.hf.space/predict',
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({
             'Content-Type': 'application/json',
-            'X-Sentiment-Key': 'test-sentiment-key',
+            'X-API-Key': 'test-cafe-sentiment-key',
           }),
           body: JSON.stringify({
-            text: 'Rekomendasinya cocok dan membantu saya memilih kucing.',
+            text: 'Kafe nyaman, kopinya enak, dan kucingnya ramah sekali!',
           }),
         })
       );
       expect(res.body.data.sentiment_label).toBe('Positif');
-      expect(res.body.data.sentiment_confidence).toBe(1);
+      expect(res.body.data.sentiment_confidence).toBe(0.9996);
       expect(res.body.data.sentiment_analysis.source).toBe('ai_service');
     });
 
     it('POST /api/v1/feedbacks should fall back cleanly if Sentiment AI fails', async () => {
-      env.SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
+      env.SENTIMENT.BASE_URL = 'https://artixz20-fundraise.hf.space';
       vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('ETIMEDOUT'));
 
       FeedbackRepository.create.mockImplementationOnce(async (payload) => ({
@@ -586,9 +584,9 @@ describe('Reservations & Feedbacks Integration Tests', () => {
       expect(res.body.data.sentiment_analysis.source).toBe('rating_fallback');
     });
 
-    it('POST /api/v1/feedbacks/:id/analyze should re-analyze existing feedback via AI for Admin', async () => {
-      env.SENTIMENT.BASE_URL = 'https://artixz20-fundtest.hf.space';
-      env.SENTIMENT.API_KEY = 'test-sentiment-key';
+    it('POST /api/v1/feedbacks/:id/analyze should re-analyze existing feedback via Cafe Sentiment AI (X-API-Key, label/score)', async () => {
+      env.SENTIMENT.BASE_URL = 'https://artixz20-fundraise.hf.space';
+      env.SENTIMENT.API_KEY = 'test-cafe-sentiment-key';
 
       UserRepository.findById.mockResolvedValueOnce({
         id: 'admin-uuid-1',
@@ -602,18 +600,12 @@ describe('Reservations & Feedbacks Integration Tests', () => {
         sentiment_label: 'Positif',
       });
 
-      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
         ok: true,
         status: 200,
         json: async () => ({
-          status: 'predicted',
-          sentiment_label: 'negative',
-          sentiment_score: -0.99,
-          sentiment_score_0_100: 0.5,
-          confidence: 0.9987,
-          needs_review: false,
-          truncated: false,
-          model_version: 'ArtixZ20/Bilik-Kucing@358c7e4',
+          label: 'negatif',
+          score: 0.99874,
         }),
       });
 
@@ -627,6 +619,12 @@ describe('Reservations & Feedbacks Integration Tests', () => {
         .set('Authorization', `Bearer ${adminToken}`);
 
       expect(res.status).toBe(200);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'https://artixz20-fundraise.hf.space/predict',
+        expect.objectContaining({
+          headers: expect.objectContaining({ 'X-API-Key': 'test-cafe-sentiment-key' }),
+        })
+      );
       expect(res.body.data.sentiment_label).toBe('Negatif');
       expect(res.body.data.sentiment_confidence).toBe(0.9987);
       expect(res.body.data.sentiment_analysis.source).toBe('ai_service');

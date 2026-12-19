@@ -63,23 +63,35 @@ export async function checkAiServicesHealth({ timeoutMs = 2500 } = {}) {
     ? { Authorization: `Bearer ${env.RAG.INBOUND_TOKEN}` }
     : {};
 
-  const activeSentiment = env.MODEL_REVIEW_SENTIMENT?.BASE_URL
-    ? env.MODEL_REVIEW_SENTIMENT
-    : env.SENTIMENT;
+  const activeSentiment = env.SENTIMENT?.BASE_URL
+    ? env.SENTIMENT
+    : env.MODEL_REVIEW_SENTIMENT;
   const sentimentUrl = activeSentiment?.BASE_URL || '';
   const sentimentHeaders = activeSentiment?.API_KEY
-    ? { 'X-Sentiment-Key': activeSentiment.API_KEY }
+    ? { [activeSentiment.API_KEY_HEADER || 'X-API-Key']: activeSentiment.API_KEY }
     : {};
 
-  const [aiRecommendation, aiChatbot, aiSentiment] = await Promise.all([
+  const modelReviewSentiment = env.MODEL_REVIEW_SENTIMENT;
+  const modelReviewSentimentUrl = modelReviewSentiment?.BASE_URL || '';
+  const modelReviewSentimentHeaders = modelReviewSentiment?.API_KEY
+    ? { [modelReviewSentiment.API_KEY_HEADER || 'X-Sentiment-Key']: modelReviewSentiment.API_KEY }
+    : {};
+
+  const [aiRecommendation, aiChatbot, aiSentiment, aiModelReviewSentiment] = await Promise.all([
     probeAiServiceHealth({ url: recommendationUrl, headers: recommendationHeaders, timeoutMs }),
     probeAiServiceHealth({ url: chatbotUrl, headers: chatbotHeaders, timeoutMs }),
     probeAiServiceHealth({ url: sentimentUrl, headers: sentimentHeaders, timeoutMs }),
+    probeAiServiceHealth({
+      url: modelReviewSentimentUrl,
+      headers: modelReviewSentimentHeaders,
+      timeoutMs,
+    }),
   ]);
 
   return {
     ai_recommendation: aiRecommendation,
     ai_chatbot: aiChatbot,
     ai_sentiment: aiSentiment,
+    ai_model_review_sentiment: aiModelReviewSentiment,
   };
 }

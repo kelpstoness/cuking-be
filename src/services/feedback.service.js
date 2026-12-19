@@ -7,8 +7,11 @@ import { enqueueWaAdminAlert } from '../queues/notification.queue.js';
 
 const SENTIMENT_LABEL_MAP = {
   positive: 'Positif',
+  positif: 'Positif',
   neutral: 'Netral',
+  netral: 'Netral',
   negative: 'Negatif',
+  negatif: 'Negatif',
 };
 
 const clamp01Round4 = (val) => {
@@ -31,7 +34,8 @@ const sanitizePublicFeedback = (feedback) => {
 
 export class FeedbackService {
   /**
-   * Call external Sentiment AI service (`POST /predict` with `X-Sentiment-Key`).
+   * Call external Sentiment AI service (`POST /predict` with configurable API key header).
+   * Supports both `{ sentiment_label, confidence }` (model review) and `{ label, score }` (cafe review).
    * Non-fatal: logs warning and returns null on missing config, non-2xx, or timeout.
    */
   static async analyzeCommentSentiment(text, sentimentConfig = env.SENTIMENT) {
@@ -40,14 +44,16 @@ export class FeedbackService {
       return null;
     }
 
+    const normalizedBase = String(baseUrl).replace(/\/predict\/?$/i, '').replace(/\/+$/, '');
     const timeoutMs = sentimentConfig?.TIMEOUT_MS || 10000;
     const headers = { 'Content-Type': 'application/json' };
     if (sentimentConfig?.API_KEY) {
-      headers['X-Sentiment-Key'] = sentimentConfig.API_KEY;
+      const apiKeyHeader = sentimentConfig?.API_KEY_HEADER || 'X-API-Key';
+      headers[apiKeyHeader] = sentimentConfig.API_KEY;
     }
 
     try {
-      const response = await fetch(`${baseUrl}/predict`, {
+      const response = await fetch(`${normalizedBase}/predict`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ text }),
@@ -60,15 +66,17 @@ export class FeedbackService {
       }
 
       const data = await response.json();
-      const mappedLabel = mapSentimentLabel(data?.sentiment_label);
+      const rawLabel = data?.sentiment_label ?? data?.label;
+      const rawConfidence = data?.confidence ?? data?.score;
+      const mappedLabel = mapSentimentLabel(rawLabel);
       if (!mappedLabel) {
-        logger.warn(`[SENTIMENT AI] Unexpected sentiment_label: ${data?.sentiment_label}`);
+        logger.warn(`[SENTIMENT AI] Unexpected sentiment label: ${rawLabel}`);
         return null;
       }
 
       return {
         sentiment_label: mappedLabel,
-        sentiment_confidence: clamp01Round4(data.confidence),
+        sentiment_confidence: clamp01Round4(rawConfidence),
         sentiment_score: data.sentiment_score ?? null,
         sentiment_score_0_100: data.sentiment_score_0_100 ?? null,
         needs_review: Boolean(data.needs_review),

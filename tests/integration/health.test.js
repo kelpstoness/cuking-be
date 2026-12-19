@@ -85,12 +85,18 @@ describe('HTTP Endpoints Integration Tests', () => {
       http_status: null,
       latency_ms: null,
     });
+    expect(res.body.data.services.ai_model_review_sentiment).toEqual({
+      status: 'unconfigured',
+      http_status: null,
+      latency_ms: null,
+    });
   });
 
   it('GET /api/v1/health should report AI services connected (with / fallback), degraded, and disconnected while keeping HTTP 200', async () => {
     env.AI_MODEL.RECOMMENDATION_URL = 'https://rec.bilikkucing.test/recommendations';
     env.RAG.WEBHOOK_URL = 'https://chat.bilikkucing.test/events';
     env.SENTIMENT.BASE_URL = 'https://sentiment.bilikkucing.test';
+    env.MODEL_REVIEW_SENTIMENT.BASE_URL = 'https://review-sentiment.bilikkucing.test';
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (targetUrl) => {
       if (targetUrl === 'https://rec.bilikkucing.test/health') {
@@ -104,6 +110,9 @@ describe('HTTP Endpoints Integration Tests', () => {
       }
       if (targetUrl === 'https://sentiment.bilikkucing.test/health') {
         throw new Error('ECONNREFUSED');
+      }
+      if (targetUrl === 'https://review-sentiment.bilikkucing.test/health') {
+        return { ok: true, status: 200 };
       }
       return { ok: false, status: 500 };
     });
@@ -124,6 +133,10 @@ describe('HTTP Endpoints Integration Tests', () => {
       status: 'disconnected',
       http_status: null,
       latency_ms: null,
+    });
+    expect(res.body.data.services.ai_model_review_sentiment).toMatchObject({
+      status: 'connected',
+      http_status: 200,
     });
   });
 

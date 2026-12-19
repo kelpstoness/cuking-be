@@ -73,14 +73,16 @@ export const env = {
   },
 
   SENTIMENT: {
-    BASE_URL: (process.env.SENTIMENT_BASE_URL || '').replace(/\/+$/, ''),
+    BASE_URL: (process.env.SENTIMENT_BASE_URL || '').replace(/\/predict\/?$/i, '').replace(/\/+$/, ''),
     API_KEY: process.env.SENTIMENT_API_KEY || '',
+    API_KEY_HEADER: process.env.SENTIMENT_API_KEY_HEADER || 'X-API-Key',
     TIMEOUT_MS: Number(process.env.SENTIMENT_TIMEOUT_MS) || 10000,
   },
 
   MODEL_REVIEW_SENTIMENT: {
-    BASE_URL: (process.env.MODEL_REVIEW_SENTIMENT_BASE_URL || '').replace(/\/+$/, ''),
+    BASE_URL: (process.env.MODEL_REVIEW_SENTIMENT_BASE_URL || '').replace(/\/predict\/?$/i, '').replace(/\/+$/, ''),
     API_KEY: process.env.MODEL_REVIEW_SENTIMENT_API_KEY || '',
+    API_KEY_HEADER: process.env.MODEL_REVIEW_SENTIMENT_API_KEY_HEADER || 'X-Sentiment-Key',
     TIMEOUT_MS: Number(process.env.MODEL_REVIEW_SENTIMENT_TIMEOUT_MS) || 10000,
   },
 
