@@ -291,7 +291,7 @@ export class CatService {
     }
 
     const buffers = normalizeBuffers(fileOrBuffers);
-    const { photo_urls: inputPhotoUrls, ...restUpdate } = updateData;
+    const { photo_urls: inputPhotoUrls, photo_url: inputPhotoUrl, ...restUpdate } = updateData;
     const payload = { ...restUpdate };
 
     if (updateData.birth_year !== undefined && updateData.age_category === undefined) {
@@ -308,9 +308,9 @@ export class CatService {
     } else if (Array.isArray(inputPhotoUrls) && inputPhotoUrls.length > 0) {
       replacePhotoUrls = inputPhotoUrls;
       payload.photo_url = inputPhotoUrls[0];
-    } else if (updateData.photo_url) {
-      replacePhotoUrls = [updateData.photo_url];
-      payload.photo_url = updateData.photo_url;
+    } else if (inputPhotoUrl) {
+      replacePhotoUrls = [inputPhotoUrl];
+      payload.photo_url = inputPhotoUrl;
     }
 
     const updated = await CatRepository.update(id, payload, replacePhotoUrls);

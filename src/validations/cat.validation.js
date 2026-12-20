@@ -13,7 +13,8 @@ const currentYear = new Date().getFullYear();
 
 const nullableStringField = (schema) =>
   z.preprocess((val) => {
-    if (val === '' || val === undefined) return null;
+    if (val === undefined) return undefined;
+    if (val === null || val === '') return null;
     if (typeof val === 'string' && val.trim() === '') return null;
     return typeof val === 'string' ? val.trim() : val;
   }, schema.nullable().optional());

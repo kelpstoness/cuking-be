@@ -365,6 +365,66 @@ describe('Cat Catalog & AI Prototype Feed Integration Tests (/api/v1/cats)', () 
 
       expect(putRes.status).toBe(200);
       expect(putRes.body.data.name).toBe('Petsy Updated');
+      expect(CatRepository.update).toHaveBeenLastCalledWith(
+        sampleCatId,
+        expect.not.objectContaining({ photo_url: null }),
+        null
+      );
+      expect(CatRepository.update.mock.calls[0][1]).not.toHaveProperty('photo_url');
+      expect(CatRepository.update.mock.calls[0][1]).not.toHaveProperty('shelter_id');
+
+      // Explicit empty/null photo_url should still be omitted (never violate NOT NULL),
+      // while explicit empty shelter_id should clear shelter_id to null.
+      mockAdminAuth();
+      CatRepository.findById.mockResolvedValueOnce({
+        id: sampleCatId,
+        cat_code: 'BK001',
+        birth_year: 2023,
+        status: 'Tersedia',
+        shelter_id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
+        photo_url: 'https://images.unsplash.com/photo-1',
+        photos: [],
+      });
+      CatRepository.update.mockResolvedValueOnce({
+        id: sampleCatId,
+        cat_code: 'BK001',
+        name: 'Petsy Photo Kept',
+        shelter_id: null,
+        status: 'Tersedia',
+      });
+
+      const emptyPhotoRes = await request(app)
+        .put(`/api/v1/cats/${sampleCatId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Petsy Photo Kept', photo_url: '', shelter_id: '' });
+
+      expect(emptyPhotoRes.status).toBe(200);
+      expect(CatRepository.update.mock.calls[1][1]).not.toHaveProperty('photo_url');
+      expect(CatRepository.update.mock.calls[1][1].shelter_id).toBeNull();
+
+      mockAdminAuth();
+      CatRepository.findById.mockResolvedValueOnce({
+        id: sampleCatId,
+        cat_code: 'BK001',
+        birth_year: 2023,
+        status: 'Tersedia',
+        photo_url: 'https://images.unsplash.com/photo-1',
+        photos: [],
+      });
+      CatRepository.update.mockResolvedValueOnce({
+        id: sampleCatId,
+        cat_code: 'BK001',
+        name: 'Petsy Null Photo',
+        status: 'Tersedia',
+      });
+
+      const nullPhotoRes = await request(app)
+        .put(`/api/v1/cats/${sampleCatId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Petsy Null Photo', photo_url: null });
+
+      expect(nullPhotoRes.status).toBe(200);
+      expect(CatRepository.update.mock.calls[2][1]).not.toHaveProperty('photo_url');
 
       mockAdminAuth();
       CatRepository.findById.mockResolvedValueOnce({
