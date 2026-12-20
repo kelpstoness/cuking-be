@@ -7,6 +7,7 @@ description: |-
   - **Akses**: Publik
   - **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`
   - **Enum `is_available`**: `true` | `false`
+  - **Enum `is_best_seller`**: `true` | `false`
 url: "{{LOCAL_BILIK}}api/v1/menus?page=1&limit=10&is_available=true"
 method: GET
 queryParams:
@@ -16,6 +17,10 @@ queryParams:
     value: "10"
   - key: is_available
     value: "true"
+    description: "Pilihan: true | false"
+  - key: is_best_seller
+    value: "true"
+    disabled: true
     description: "Pilihan: true | false"
   - key: category
     value: "Minuman"

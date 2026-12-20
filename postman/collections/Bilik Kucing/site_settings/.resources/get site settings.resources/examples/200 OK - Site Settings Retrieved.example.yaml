@@ -28,6 +28,33 @@ response:
           "adoption_whatsapp_number": "6281298765432",
           "email_contact": "halo@bilikkucing.com",
           "instagram_handle": "@bilikkucing.catcafe",
+          "cat_area_htm": 30000,
+          "cat_area_htm_promos": [
+            {
+              "title": "Paket Berdua Hemat",
+              "htm_quantity": 2,
+              "price": 100000,
+              "htm_total": 60000,
+              "items_total": 56000,
+              "normal_price": 116000,
+              "savings": 16000,
+              "note": "Untuk 2 orang, durasi 1 jam",
+              "items": [
+                {
+                  "menu_id": "111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                  "quantity": 2,
+                  "name": "Catpuccino Latte",
+                  "category": "Minuman",
+                  "unit_price": 28000,
+                  "subtotal": 56000,
+                  "is_available": true,
+                  "image_url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp"
+                }
+              ]
+            }
+          ],
+          "cat_area_htm_note": "Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.",
+          "cat_area_max_guests": 6,
           "chatbot_knowledge_base": "Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.",
           "default_meta_title": "Bilik Kucing — Cat Cafe & Eatery",
           "default_meta_description": "Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.",

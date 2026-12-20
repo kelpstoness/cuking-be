@@ -28,6 +28,10 @@ body:
       type: text
       value: "true"
       description: "Pilihan: true | false"
+    - key: is_best_seller
+      type: text
+      value: "true"
+      description: "Pilihan: true | false"
     - key: images
       type: file
       src: ""

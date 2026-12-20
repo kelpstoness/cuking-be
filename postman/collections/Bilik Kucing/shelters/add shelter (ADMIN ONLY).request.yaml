@@ -6,6 +6,7 @@ description: |-
 
   - **Akses**: **Admin Only**
   - **Enum `is_active`**: `true` | `false`
+  - **Field opsional lokasi & donasi**: `address`, `google_maps_url`, dan `donation_accounts` (JSON array atau string JSON `[{ bank_name, account_number, account_name }]`, maks 10 rekening).
 url: "{{LOCAL_BILIK}}api/v1/shelters"
 method: POST
 body:
@@ -20,6 +21,18 @@ body:
     - key: contact_info
       type: text
       value: "0812-3344-5566 / @rumahsinggah.yk"
+    - key: address
+      type: text
+      value: "Jl. Kaliurang KM 7, Sleman, Yogyakarta"
+      description: "Opsional: alamat lengkap shelter (maks 500 karakter)"
+    - key: google_maps_url
+      type: text
+      value: "https://maps.google.com/?q=-7.7470,110.3880"
+      description: "Opsional: URL Google Maps lokasi shelter (maks 500 karakter)"
+    - key: donation_accounts
+      type: text
+      value: '[{"bank_name":"BCA","account_number":"1234567890","account_name":"Yayasan Rumah Singgah"},{"bank_name":"GoPay","account_number":"081233445566","account_name":"Rumah Singgah YK"}]'
+      description: "Opsional: JSON array rekening bank / e-wallet donasi (maks 10 akun)"
     - key: is_active
       type: text
       value: "true"
