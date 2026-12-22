@@ -103,6 +103,33 @@ export const seed = async (knex) => {
       whatsapp_number: '6281234567890',
       email_contact: 'halo@bilikkucing.com',
       instagram_handle: '@bilikkucing.catcafe',
+      cat_area_rules: JSON.stringify([
+        {
+          title: 'Wajib Melepas Alas Kaki & Memakai Kaos Kaki',
+          description:
+            'Lepas sepatu atau sandal sebelum masuk Catroom. Kaos kaki dan sandal khusus tersedia di area masuk.',
+        },
+        {
+          title: 'Cuci Tangan Sebelum & Sesudah Bermain',
+          description:
+            'Gunakan sabun cuci tangan atau hand sanitizer yang disediakan demi kesehatan pengunjung dan anabul.',
+        },
+        {
+          title: 'Dilarang Menggunakan Flash Kamera',
+          description:
+            'Silakan berfoto bersama kucing tanpa lampu kilat (flash) agar tidak membuat kucing kaget atau stres.',
+        },
+        {
+          title: 'Dilarang Menggendong Paksa atau Membangunkan Kucing',
+          description:
+            'Biarkan kucing mendekat dengan nyaman dan jangan mengganggu kucing yang sedang tidur atau makan.',
+        },
+        {
+          title: 'Dilarang Memberi Makanan Manusia',
+          description:
+            'Jangan memberikan makanan atau minuman kafe kepada kucing. Gunakan hanya snack kucing resmi dari staf.',
+        },
+      ]),
       chatbot_knowledge_base:
         'Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue bekerja sama dengan mitra shelter. Pengunjung dapat menikmati makanan/minuman, bermain di Catroom, atau mencari kecocokan adopsi kucing menggunakan sistem rekomendasi AI kami.',
       default_meta_title: 'Bilik Kucing — Cat Cafe & Eatery | Adopsi Kucing & Kafe Kucing',
