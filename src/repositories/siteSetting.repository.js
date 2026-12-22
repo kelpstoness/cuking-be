@@ -23,6 +23,7 @@ export class SiteSettingRepository {
       'cat_area_htm_promos',
       'cat_area_htm_note',
       'cat_area_max_guests',
+      'cat_area_rules',
       'chatbot_knowledge_base',
       'default_meta_title',
       'default_meta_description',

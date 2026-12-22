@@ -55,6 +55,16 @@ response:
           ],
           "cat_area_htm_note": "Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.",
           "cat_area_max_guests": 6,
+          "cat_area_rules": [
+            {
+              "title": "Wajib Kaos Kaki",
+              "description": "Demi kebersihan area kucing"
+            },
+            {
+              "title": "Dilarang Mengangkat Kucing Paksa",
+              "description": null
+            }
+          ],
           "chatbot_knowledge_base": "Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.",
           "default_meta_title": "Bilik Kucing — Cat Cafe & Eatery",
           "default_meta_description": "Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.",

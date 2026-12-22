@@ -217,6 +217,11 @@ export class RagService {
         s.cat_area_max_guests !== null && s.cat_area_max_guests !== undefined
           ? `Kapasitas Maksimal per Reservasi Cat Area: ${s.cat_area_max_guests} orang.`
           : null,
+        Array.isArray(s.cat_area_rules) && s.cat_area_rules.length > 0
+          ? `Peraturan Cat Area: ${s.cat_area_rules
+              .map((r) => (r.description ? `${r.title} (${r.description})` : r.title))
+              .join('; ')}.`
+          : null,
         s.chatbot_knowledge_base ? `Informasi Tambahan: ${s.chatbot_knowledge_base}` : null,
       ].filter(Boolean);
 

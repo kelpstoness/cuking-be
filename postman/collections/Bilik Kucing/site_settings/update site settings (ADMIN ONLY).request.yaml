@@ -2,9 +2,10 @@ $kind: http-request
 description: |-
   # Update Pengaturan Situs (`PUT /api/v1/site-settings`)
 
-  Memperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), pengaturan reservasi Cat Area (`cat_area_htm`, `cat_area_htm_promos`, `cat_area_htm_note`, `cat_area_max_guests`), Google Maps URL, email kontak, dan Knowledge Base Chatbot.
+  Memperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), pengaturan reservasi Cat Area (`cat_area_htm`, `cat_area_htm_promos`, `cat_area_htm_note`, `cat_area_max_guests`, `cat_area_rules`), Google Maps URL, email kontak, dan Knowledge Base Chatbot.
 
   - `cat_area_htm_promos`: JSON array (atau string JSON di `form-data`), maks 20 paket, format `[{ title, htm_quantity, price, note, items: [{ menu_id, quantity }] }]`. BE otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan), dan `savings`.
+  - `cat_area_rules`: JSON array (atau string JSON di `form-data`), maks 30 poin, format `[{ title, description }]` (`description` opsional/nullable).
   - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/site-settings"
 method: PUT
@@ -76,6 +77,11 @@ body:
       key: cat_area_max_guests
       value: "6"
       description: "Opsional: batas maksimal tamu per reservasi Catroom Area (1 - 30)"
+      disabled: true
+    - type: text
+      key: cat_area_rules
+      value: '[{"title":"Wajib Kaos Kaki","description":"Demi kebersihan area kucing"},{"title":"Dilarang Mengangkat Kucing Paksa","description":null}]'
+      description: "Opsional: JSON array peraturan Cat Area (maks 30 poin). Kosongkan/null untuk menghapus semua peraturan."
       disabled: true
     - type: file
       key: images

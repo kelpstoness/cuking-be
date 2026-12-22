@@ -957,6 +957,110 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
         });
       expect(badJsonRes.status).toBe(422);
     });
+
+    it('PUT /api/v1/site-settings should save multiple cat_area_rules, accept JSON string, allow clearing, and reject invalid items', async () => {
+      const rules = [
+        { title: 'Wajib Kaos Kaki', description: 'Demi kebersihan area kucing' },
+        { title: 'Dilarang Mengangkat Kucing Paksa', description: '' },
+      ];
+      const expectedRules = [
+        { title: 'Wajib Kaos Kaki', description: 'Demi kebersihan area kucing' },
+        { title: 'Dilarang Mengangkat Kucing Paksa', description: null },
+      ];
+
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_rules: [],
+      });
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        cat_area_rules: JSON.parse(payload.cat_area_rules),
+      }));
+
+      const okRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ cat_area_rules: rules });
+
+      expect(okRes.status).toBe(200);
+      expect(SiteSettingRepository.update).toHaveBeenLastCalledWith(
+        sampleId,
+        expect.objectContaining({
+          cat_area_rules: JSON.stringify(expectedRules),
+        })
+      );
+      expect(okRes.body.data.cat_area_rules).toEqual(expectedRules);
+
+      // Accept JSON string (multipart/form-data compatibility)
+      const strRules = [{ title: 'Cuci Tangan Sebelum Masuk', description: null }];
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_rules: [],
+      });
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        cat_area_rules: JSON.parse(payload.cat_area_rules),
+      }));
+
+      const strRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ cat_area_rules: JSON.stringify(strRules) });
+
+      expect(strRes.status).toBe(200);
+      expect(SiteSettingRepository.update).toHaveBeenLastCalledWith(
+        sampleId,
+        expect.objectContaining({
+          cat_area_rules: JSON.stringify(strRules),
+        })
+      );
+      expect(strRes.body.data.cat_area_rules).toEqual(strRules);
+
+      // Clear with null -> '[]'
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_rules: expectedRules,
+      });
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        cat_area_rules: JSON.parse(payload.cat_area_rules),
+      }));
+
+      const clearRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ cat_area_rules: null });
+
+      expect(clearRes.status).toBe(200);
+      expect(SiteSettingRepository.update).toHaveBeenLastCalledWith(
+        sampleId,
+        expect.objectContaining({
+          cat_area_rules: '[]',
+        })
+      );
+
+      // Invalid: missing/short title -> 422
+      mockAdminAuth();
+      const shortTitleRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ cat_area_rules: [{ title: 'A', description: 'Terlalu pendek' }] });
+      expect(shortTitleRes.status).toBe(422);
+
+      // Invalid: malformed JSON string -> 422
+      mockAdminAuth();
+      const badJsonRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ cat_area_rules: '[{title:broken' });
+      expect(badJsonRes.status).toBe(422);
+    });
   });
 
   describe('Bulk Import Excel/CSV (/menus/import, /promos/import)', () => {
