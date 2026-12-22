@@ -137,6 +137,7 @@ export class RagRepository {
             'cat_area_htm_promos',
             'cat_area_htm_note',
             'cat_area_max_guests',
+            'cat_area_rules',
             'chatbot_knowledge_base',
             'updated_at'
           )

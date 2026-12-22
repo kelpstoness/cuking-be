@@ -142,6 +142,40 @@ const catAreaHtmPromosField = z.preprocess((val) => {
   return val;
 }, z.array(catAreaHtmPromoItemSchema).max(20, 'Maximum 20 HTM promo packages allowed').optional());
 
+const catAreaRuleItemSchema = z.object({
+  title: z
+    .string({ required_error: 'Rule title is required' })
+    .trim()
+    .min(2, 'Rule title must be at least 2 characters')
+    .max(120, 'Rule title must be at most 120 characters'),
+  description: z.preprocess(
+    (val) => {
+      if (val === undefined || val === null) return null;
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        return trimmed ? trimmed : null;
+      }
+      return val;
+    },
+    z.string().max(500, 'Rule description must be at most 500 characters').nullable()
+  ),
+});
+
+const catAreaRulesField = z.preprocess((val) => {
+  if (val === undefined) return undefined;
+  if (val === null || val === '') return [];
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return [];
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return val;
+    }
+  }
+  return val;
+}, z.array(catAreaRuleItemSchema).max(30, 'Maximum 30 Cat Area rules allowed').optional());
+
 export const updateSiteSettingsSchema = z.object({
   cafe_name: z
     .string()
@@ -223,4 +257,5 @@ export const updateSiteSettingsSchema = z.object({
     .nullable()
     .or(z.literal('')),
   cat_area_max_guests: nullableIntField(1, 30, 'cat_area_max_guests'),
+  cat_area_rules: catAreaRulesField,
 });

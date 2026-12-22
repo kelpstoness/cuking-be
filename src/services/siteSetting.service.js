@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS = {
   logo_url: 'https://bilikkucing.com/brand/logo-header-240.webp',
   hero_image_urls: JSON.stringify([]),
   cat_area_htm_promos: JSON.stringify([]),
+  cat_area_rules: JSON.stringify([]),
   address: 'Depok, Jawa Barat, Indonesia',
   google_maps_url: 'https://maps.google.com',
   opening_hours: 'Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)',
@@ -216,6 +217,9 @@ export class SiteSettingService {
       }
 
       payload.cat_area_htm_promos = JSON.stringify(updateData.cat_area_htm_promos);
+    }
+    if (Array.isArray(updateData.cat_area_rules)) {
+      payload.cat_area_rules = JSON.stringify(updateData.cat_area_rules);
     }
     const oldImagesToDelete = [];
 
