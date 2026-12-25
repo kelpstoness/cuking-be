@@ -23,6 +23,28 @@ const normalizeBuffers = (fileOrBuffers) => {
   return [];
 };
 
+const parseVariantsCell = (raw) => {
+  if (raw === undefined || raw === null) return [];
+  const trimmed = String(raw).trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith('[')) return trimmed;
+
+  const parts = trimmed
+    .split(/[;,]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const parsed = [];
+  for (const part of parts) {
+    const colonIdx = part.indexOf(':');
+    if (colonIdx <= 0) return trimmed;
+    const label = part.slice(0, colonIdx).trim();
+    const priceRaw = part.slice(colonIdx + 1).trim();
+    if (!label || !priceRaw) return trimmed;
+    parsed.push({ label, price: Number(priceRaw) });
+  }
+  return parsed;
+};
+
 export class MenuService {
   /**
    * Get paginated menus with optional category, is_available, is_best_seller & search filters
@@ -102,8 +124,16 @@ export class MenuService {
       imageUrls = uploaded.map((u) => u.url);
     }
 
+    const variants = Array.isArray(menuData.variants) ? menuData.variants : [];
+    const price =
+      menuData.price !== undefined
+        ? menuData.price
+        : Math.min(...variants.map((v) => v.price));
+
     const created = await MenuRepository.create({
       ...menuData,
+      price,
+      variants: JSON.stringify(variants),
       image_urls: JSON.stringify(imageUrls),
     });
 
@@ -129,6 +159,13 @@ export class MenuService {
     const buffers = normalizeBuffers(fileOrBuffers);
     const payload = { ...updateData };
     let oldImagesToDelete = [];
+
+    if (Array.isArray(updateData.variants)) {
+      payload.variants = JSON.stringify(updateData.variants);
+      if (updateData.price === undefined && updateData.variants.length > 0) {
+        payload.price = Math.min(...updateData.variants.map((v) => v.price));
+      }
+    }
 
     if (buffers.length > 0) {
       const uploaded = await Promise.all(
@@ -277,6 +314,7 @@ export class MenuService {
             ? String(rawDesc).trim()
             : null,
         price: row.price ?? row.harga,
+        variants: parseVariantsCell(row.variants ?? row.varian),
         is_available: parseBooleanCell(row.is_available ?? row.tersedia, true),
         is_best_seller: parseBooleanCell(row.is_best_seller ?? row.best_seller, false),
         image_urls: parseUrlListCell(row.image_urls ?? row.image_url ?? row.foto_url),
@@ -289,8 +327,15 @@ export class MenuService {
           errors: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
         });
       } else {
+        const variants = parsed.data.variants || [];
+        const price =
+          parsed.data.price !== undefined
+            ? parsed.data.price
+            : Math.min(...variants.map((v) => v.price));
         validPayloads.push({
           ...parsed.data,
+          price,
+          variants: JSON.stringify(variants),
           image_urls: JSON.stringify(parsed.data.image_urls || []),
         });
       }

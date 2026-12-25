@@ -28,7 +28,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "    {\r\n      \"full_name\": \"Danen\",\r\n      \"email\": \"pr.endra48@gmail.com\",\r\n      \"password\": \"password123\",\r\n      \"whatsapp_number\": \"081234567890\",\r\n      \"city_or_address\": \"Jakarta\"\r\n    }",
+              "raw": "    {\r\n      \"full_name\": \"Admin Bilik Kucing\",\r\n      \"email\": \"bilikkucing1@gmail.com\",\r\n      \"password\": \"password123\",\r\n      \"whatsapp_number\": \"081234567890\",\r\n      \"city_or_address\": \"Jakarta\",\r\n      \"role\" : \"admin\"\r\n    }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -101,7 +101,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "    {\r\n      \"full_name\": \"Danen\",\r\n      \"email\": \"pr.endra48@gmail.com\",\r\n      \"password\": \"password123\",\r\n      \"whatsapp_number\": \"081234567890\",\r\n      \"city_or_address\": \"Jakarta\"\r\n    }",
+                  "raw": "    {\r\n      \"full_name\": \"Admin Bilik Kucing\",\r\n      \"email\": \"bilikkucing1@gmail.com\",\r\n      \"password\": \"password123\",\r\n      \"whatsapp_number\": \"081234567890\",\r\n      \"city_or_address\": \"Jakarta\",\r\n      \"role\" : \"admin\"\r\n    }",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -140,7 +140,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "    {\r\n      \"full_name\": \"Danen\",\r\n      \"email\": \"pr.endra48@gmail.com\",\r\n      \"password\": \"password123\",\r\n      \"whatsapp_number\": \"081234567890\",\r\n      \"city_or_address\": \"Jakarta\"\r\n    }",
+                  "raw": "    {\r\n      \"full_name\": \"Admin Bilik Kucing\",\r\n      \"email\": \"bilikkucing1@gmail.com\",\r\n      \"password\": \"password123\",\r\n      \"whatsapp_number\": \"081234567890\",\r\n      \"city_or_address\": \"Jakarta\",\r\n      \"role\" : \"admin\"\r\n    }",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -179,7 +179,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "    {\r\n      \"full_name\": \"Danen\",\r\n      \"email\": \"pr.endra48@gmail.com\",\r\n      \"password\": \"password123\",\r\n      \"whatsapp_number\": \"081234567890\",\r\n      \"city_or_address\": \"Jakarta\"\r\n    }",
+                  "raw": "    {\r\n      \"full_name\": \"Admin Bilik Kucing\",\r\n      \"email\": \"bilikkucing1@gmail.com\",\r\n      \"password\": \"password123\",\r\n      \"whatsapp_number\": \"081234567890\",\r\n      \"city_or_address\": \"Jakarta\",\r\n      \"role\" : \"admin\"\r\n    }",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -245,7 +245,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "    {\r\n      \"email\": \"admin@catcafe.com\",\r\n      \"password\": \"password123\"\r\n    }",
+              "raw": "    {\r\n      \"email\": \"bilikkucing1@gmail.com\",\r\n      \"password\": \"password123\"\r\n    }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -323,7 +323,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"admin@catcafe.com\",\n  \"password\": \"password123\"\n}",
+                  "raw": "{\n  \"email\": \"bilikkucing1@gmail.com\",\n  \"password\": \"password123\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -450,7 +450,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "    {\r\n      \"email\": \"admin@catcafe.com\",\r\n      \"password\": \"password123\"\r\n    }",
+                  "raw": "    {\r\n      \"email\": \"bilikkucing1@gmail.com\",\r\n      \"password\": \"password123\"\r\n    }",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -489,7 +489,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "    {\r\n      \"email\": \"admin@catcafe.com\",\r\n      \"password\": \"password123\"\r\n    }",
+                  "raw": "    {\r\n      \"email\": \"bilikkucing1@gmail.com\",\r\n      \"password\": \"password123\"\r\n    }",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -7636,7 +7636,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menus retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"name\": \"Catpuccino Latte\",\n      \"category\": \"Minuman\",\n      \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n      \"image_urls\": [\n        \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n      ],\n      \"price\": 28000,\n      \"is_available\": true,\n      \"is_best_seller\": true,\n      \"created_at\": \"2026-11-24T10:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menus retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n      \"name\": \"Catpuccino Latte\",\n      \"category\": \"Minuman\",\n      \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n      \"image_urls\": [\n        \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n      ],\n      \"price\": 28000,\n      \"variants\": [\n        {\n          \"label\": \"R\",\n          \"price\": 28000\n        },\n        {\n          \"label\": \"L\",\n          \"price\": 32000\n        }\n      ],\n      \"is_available\": true,\n      \"is_best_seller\": true,\n      \"created_at\": \"2026-11-24T10:00:00.000Z\",\n      \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ],
           "event": [
@@ -7707,7 +7707,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menu retrieved successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menu retrieved successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"variants\": [\n      {\n        \"label\": \"R\",\n        \"price\": 28000\n      },\n      {\n        \"label\": \"L\",\n        \"price\": 32000\n      }\n    ],\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "404 Not Found",
@@ -7820,7 +7820,14 @@
                   "key": "price",
                   "type": "text",
                   "value": "30000",
-                  "description": "Harga dalam Rupiah (integer >= 0)"
+                  "description": "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+                },
+                {
+                  "key": "variants",
+                  "type": "text",
+                  "value": "[{\"label\":\"R\",\"price\":18000},{\"label\":\"L\",\"price\":22000}]",
+                  "description": "Opsional: JSON array varian harga (maks 10, label unik case-insensitive)",
+                  "disabled": true
                 },
                 {
                   "key": "is_available",
@@ -7842,7 +7849,7 @@
                 }
               ]
             },
-            "description": "# Tambah Menu Baru (`POST /api/v1/menus`)\n\nMenambahkan menu kafe baru dengan upload **1-5 gambar** (`images`) via `form-data`.\n\n- **Akses**: **Admin Only**\n- **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`\n- **Enum `is_available`**: `true` | `false`\n- **Enum `is_best_seller`**: `true` | `false` (default `false`)"
+            "description": "# Tambah Menu Baru (`POST /api/v1/menus`)\n\nMenambahkan menu kafe baru dengan upload **1-5 gambar** (`images`) via `form-data`.\n\n- **Akses**: **Admin Only**\n- **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`\n- **Enum `is_available`**: `true` | `false`\n- **Enum `is_best_seller`**: `true` | `false` (default `false`)\n- **Field opsional `variants`**: JSON array/string `[{ \"label\": \"R\", \"price\": 18000 }, { \"label\": \"L\", \"price\": 22000 }]` (maks 10 varian). Jika `variants` diisi dan `price` dikosongkan, BE otomatis mengisi `price` dengan harga varian terendah."
           },
           "response": [
             {
@@ -7884,7 +7891,14 @@
                       "key": "price",
                       "type": "text",
                       "value": "30000",
-                      "description": "Harga dalam Rupiah (integer >= 0)"
+                      "description": "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+                    },
+                    {
+                      "key": "variants",
+                      "type": "text",
+                      "value": "[{\"label\":\"R\",\"price\":18000},{\"label\":\"L\",\"price\":22000}]",
+                      "description": "Opsional: JSON array varian harga (maks 10, label unik case-insensitive)",
+                      "disabled": true
                     },
                     {
                       "key": "is_available",
@@ -7917,7 +7931,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menu created successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"is_best_seller\": false,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menu created successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"variants\": [\n      {\n        \"label\": \"R\",\n        \"price\": 28000\n      },\n      {\n        \"label\": \"L\",\n        \"price\": 32000\n      }\n    ],\n    \"is_available\": true,\n    \"is_best_seller\": false,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden - Non-Admin",
@@ -7958,7 +7972,14 @@
                       "key": "price",
                       "type": "text",
                       "value": "30000",
-                      "description": "Harga dalam Rupiah (integer >= 0)"
+                      "description": "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+                    },
+                    {
+                      "key": "variants",
+                      "type": "text",
+                      "value": "[{\"label\":\"R\",\"price\":18000},{\"label\":\"L\",\"price\":22000}]",
+                      "description": "Opsional: JSON array varian harga (maks 10, label unik case-insensitive)",
+                      "disabled": true
                     },
                     {
                       "key": "is_available",
@@ -8032,7 +8053,14 @@
                       "key": "price",
                       "type": "text",
                       "value": "30000",
-                      "description": "Harga dalam Rupiah (integer >= 0)"
+                      "description": "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+                    },
+                    {
+                      "key": "variants",
+                      "type": "text",
+                      "value": "[{\"label\":\"R\",\"price\":18000},{\"label\":\"L\",\"price\":22000}]",
+                      "description": "Opsional: JSON array varian harga (maks 10, label unik case-insensitive)",
+                      "disabled": true
                     },
                     {
                       "key": "is_available",
@@ -8138,7 +8166,14 @@
                   "key": "price",
                   "type": "text",
                   "value": "32000",
-                  "description": "Harga dalam Rupiah (integer >= 0)"
+                  "description": "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+                },
+                {
+                  "key": "variants",
+                  "type": "text",
+                  "value": "[{\"label\":\"R\",\"price\":19000},{\"label\":\"L\",\"price\":23000}]",
+                  "description": "Opsional: JSON array varian harga (null/kosong untuk menghapus semua varian)",
+                  "disabled": true
                 },
                 {
                   "key": "is_available",
@@ -8161,7 +8196,7 @@
                 }
               ]
             },
-            "description": "# Update Menu (`PUT /api/v1/menus/:id`)\n\nMemperbarui data teks menu dan (opsional) mengganti list gambar `image_urls`.\n\n- **Akses**: **Admin Only**"
+            "description": "# Update Menu (`PUT /api/v1/menus/:id`)\n\nMemperbarui data teks menu (termasuk `variants` JSON array/string maks 10 varian; `price` otomatis disinkronkan ke harga terendah jika `variants` diubah tanpa mengirim `price`) dan (opsional) mengganti list gambar `image_urls`.\n\n- **Akses**: **Admin Only**"
           },
           "response": [
             {
@@ -8204,7 +8239,14 @@
                       "key": "price",
                       "type": "text",
                       "value": "32000",
-                      "description": "Harga dalam Rupiah (integer >= 0)"
+                      "description": "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+                    },
+                    {
+                      "key": "variants",
+                      "type": "text",
+                      "value": "[{\"label\":\"R\",\"price\":19000},{\"label\":\"L\",\"price\":23000}]",
+                      "description": "Opsional: JSON array varian harga (null/kosong untuk menghapus semua varian)",
+                      "disabled": true
                     },
                     {
                       "key": "is_available",
@@ -8238,7 +8280,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menu updated successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menu updated successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"variants\": [\n      {\n        \"label\": \"R\",\n        \"price\": 28000\n      },\n      {\n        \"label\": \"L\",\n        \"price\": 32000\n      }\n    ],\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden",
@@ -8280,7 +8322,14 @@
                       "key": "price",
                       "type": "text",
                       "value": "32000",
-                      "description": "Harga dalam Rupiah (integer >= 0)"
+                      "description": "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+                    },
+                    {
+                      "key": "variants",
+                      "type": "text",
+                      "value": "[{\"label\":\"R\",\"price\":19000},{\"label\":\"L\",\"price\":23000}]",
+                      "description": "Opsional: JSON array varian harga (null/kosong untuk menghapus semua varian)",
+                      "disabled": true
                     },
                     {
                       "key": "is_available",
@@ -8356,7 +8405,14 @@
                       "key": "price",
                       "type": "text",
                       "value": "32000",
-                      "description": "Harga dalam Rupiah (integer >= 0)"
+                      "description": "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+                    },
+                    {
+                      "key": "variants",
+                      "type": "text",
+                      "value": "[{\"label\":\"R\",\"price\":19000},{\"label\":\"L\",\"price\":23000}]",
+                      "description": "Opsional: JSON array varian harga (null/kosong untuk menghapus semua varian)",
+                      "disabled": true
                     },
                     {
                       "key": "is_available",
@@ -8638,7 +8694,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Menu best seller status updated successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-12-19T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Menu best seller status updated successfully\",\n  \"data\": {\n    \"id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"name\": \"Catpuccino Latte\",\n    \"category\": \"Minuman\",\n    \"description\": \"Espresso lembut dengan steamed milk dan foam latte art berbentuk wajah kucing.\",\n    \"image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n    ],\n    \"price\": 28000,\n    \"variants\": [\n      {\n        \"label\": \"R\",\n        \"price\": 28000\n      },\n      {\n        \"label\": \"L\",\n        \"price\": 32000\n      }\n    ],\n    \"is_available\": true,\n    \"is_best_seller\": true,\n    \"created_at\": \"2026-11-24T10:00:00.000Z\",\n    \"updated_at\": \"2026-12-19T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "404 Not Found",
@@ -11555,7 +11611,8 @@
                     "",
                     "/F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png"
                   ],
-                  "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
+                  "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
+                  "disabled": true
                 }
               ]
             },
@@ -11699,7 +11756,8 @@
                         "",
                         "/F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png"
                       ],
-                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
+                      "disabled": true
                     }
                   ]
                 }
@@ -11853,7 +11911,8 @@
                         "",
                         "/F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png"
                       ],
-                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
+                      "disabled": true
                     }
                   ]
                 }
@@ -12007,7 +12066,8 @@
                         "",
                         "/F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png"
                       ],
-                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
+                      "description": "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)",
+                      "disabled": true
                     }
                   ]
                 }

@@ -254,10 +254,14 @@ export class RagService {
 
     for (const m of raw.menus || []) {
       const availability = m.is_available ? 'Tersedia' : 'Habis';
+      const hasVariants = Array.isArray(m.variants) && m.variants.length > 0;
+      const priceLine = hasVariants
+        ? `Harga: ${m.variants.map((v) => `${v.label} ${formatRupiah(v.price)}`).join(', ')}.`
+        : `Harga: ${formatRupiah(m.price)}.`;
       const content = [
         `Nama Menu: ${m.name}.`,
         `Kategori: ${m.category}.`,
-        `Harga: ${formatRupiah(m.price)}.`,
+        priceLine,
         `Status Ketersediaan: ${availability}.`,
         m.is_best_seller ? 'Menu Best Seller / Favorit Pelanggan: Ya.' : null,
         m.description ? `Deskripsi: ${m.description}` : null,
@@ -273,6 +277,7 @@ export class RagService {
         metadata: {
           category: m.category,
           price: m.price,
+          variants: hasVariants ? m.variants : [],
           is_available: m.is_available,
           is_best_seller: Boolean(m.is_best_seller),
           updated_at: m.updated_at,

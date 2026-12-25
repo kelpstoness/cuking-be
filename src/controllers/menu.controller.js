@@ -128,6 +128,7 @@ export class MenuController {
             category: 'Minuman',
             description: 'Espresso lembut dengan latte art wajah kucing',
             price: 28000,
+            variants: 'R:28000; L:32000',
             is_available: true,
             is_best_seller: true,
             image_urls: 'https://images.unsplash.com/photo-1534778101976-62847782c213',
@@ -137,6 +138,7 @@ export class MenuController {
             category: 'Makanan',
             description: 'Croissant butter hangat isi tuna mayo dan mozzarella',
             price: 35000,
+            variants: '',
             is_available: true,
             is_best_seller: false,
             image_urls:

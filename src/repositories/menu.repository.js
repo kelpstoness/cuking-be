@@ -13,6 +13,7 @@ export class MenuRepository {
       'description',
       'image_urls',
       'price',
+      'variants',
       'is_available',
       'is_best_seller',
       'created_at',

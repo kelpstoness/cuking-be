@@ -2,7 +2,7 @@ $kind: http-request
 description: |-
   # Update Menu (`PUT /api/v1/menus/:id`)
 
-  Memperbarui data teks menu dan (opsional) mengganti list gambar `image_urls`.
+  Memperbarui data teks menu (termasuk `variants` JSON array/string maks 10 varian; `price` otomatis disinkronkan ke harga terendah jika `variants` diubah tanpa mengirim `price`) dan (opsional) mengganti list gambar `image_urls`.
 
   - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/menus/{{ID_MENU}}"
@@ -23,7 +23,12 @@ body:
     - key: price
       type: text
       value: "32000"
-      description: "Harga dalam Rupiah (integer >= 0)"
+      description: "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+    - key: variants
+      type: text
+      value: '[{"label":"R","price":19000},{"label":"L","price":23000}]'
+      description: "Opsional: JSON array varian harga (null/kosong untuk menghapus semua varian)"
+      disabled: true
     - key: is_available
       type: text
       value: "true"

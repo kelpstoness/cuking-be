@@ -78,7 +78,7 @@ flowchart LR
 | **Media & Spreadsheet** | Cloudinary, Multer, SheetJS (`xlsx`) | Upload single/multi-gambar (WebP), parse/export `.xlsx`/`.xls`/`.csv` |
 | **Email & Queue** | Nodemailer, BullMQ | Email OTP (`otp-email.html`), email reservasi HTML + plain-text (`reservation-email.html`), & antrean async email/WA via BullMQ Redis |
 | **Keamanan & Tracing** | Helmet, CORS, `express-rate-limit` (In-Memory), `sanitize-html`, Winston, Morgan | Proteksi header HTTP, multi-origin CORS (`exposedHeaders: ['X-Request-Id']`), sanitasi HTML artikel, `X-Request-Id` tracing, & audit log (`logs/security.log`) |
-| **Testing** | Vitest + Supertest | **29 test suites / 253 unit & integration tests** |
+| **Testing** | Vitest + Supertest | **29 test suites / 255 unit & integration tests** |
 | **Containerization** | Docker & Docker Compose | Orchestration container App, PostgreSQL 16, dan Redis 7 |
 
 ---
@@ -101,8 +101,8 @@ flowchart LR
 3. **Katalog, CMS, Dashboard KPI, & Operasional Kafe**
    - Katalog kucing sinkron 23 kolom Data Dictionary tim Data Science (tanpa `maks_ditinggal`, `weight_kg` opsional/nullable, dan menyertakan `shelter_name` di level atas respons) dengan filter usia, gender, energi, shelter, status kafe, sorting (`sort_by` = `cat_code` | `name` | `created_at`, `sort_order` = `asc` | `desc`), serta protected AI feed `/cats/ai-feed`.
    - Mitra shelter (`/api/v1/shelters`) mendukung informasi lokasi (`address`, `google_maps_url`) dan daftar rekening bank/e-wallet donasi (`donation_accounts`: `[{ bank_name, account_number, account_name }]`).
-   - Menu kafe (`/api/v1/menus`) mendukung penanda `is_best_seller`, filter `?is_best_seller=true|false`, dan endpoint cepat `PATCH /api/v1/menus/:id/best-seller`. Setiap perubahan atau penghapusan menu otomatis menginvalidasi cache `site_settings` agar harga/status menu pada paket promo HTM tetap sinkron.
-   - Pengaturan situs (`/api/v1/site-settings`) menyimpan informasi dinamis reservasi Cat Area: `cat_area_htm`, `cat_area_htm_promos` (paket promo HTM terhubung ke beberapa menu beserta `quantity` dan `htm_quantity`, dengan kalkulasi otomatis `htm_total`, `items_total`, `normal_price`, `price`, dan `savings`), `cat_area_htm_note`, serta `cat_area_max_guests` (divalidasi pada reservasi `Catroom Area` dengan error `422 CAT_AREA_MAX_GUESTS_EXCEEDED`).
+   - Menu kafe (`/api/v1/menus`) mendukung penanda `is_best_seller`, filter `?is_best_seller=true|false`, endpoint cepat `PATCH /api/v1/menus/:id/best-seller`, serta opsi varian harga `variants` (`[{ label, price }]`, mis. ukuran `R`/`L`; jika `price` dikosongkan otomatis memakai harga varian terendah). Setiap perubahan atau penghapusan menu otomatis menginvalidasi cache `site_settings` agar harga/status menu pada paket promo HTM tetap sinkron.
+   - Pengaturan situs (`/api/v1/site-settings`) menyimpan informasi dinamis reservasi Cat Area: `cat_area_htm`, `cat_area_htm_promos` (paket promo HTM terhubung ke beberapa menu beserta `quantity` dan `htm_quantity`, dengan kalkulasi otomatis `htm_total`, `items_total`, `normal_price`, `price`, dan `savings`), `cat_area_htm_note`, `cat_area_max_guests` (divalidasi pada reservasi `Catroom Area` dengan error `422 CAT_AREA_MAX_GUESTS_EXCEEDED`), serta `cat_area_rules` (`[{ title, description }]`, maks 30 poin peraturan Catroom).
    - Kontrol sesi WhatsApp admin (`/api/v1/whatsapp`) memungkinkan Admin mengecek status koneksi & QR code Base64 dari `cuking-wa`, mereset sesi QR, serta mengirim pesan tes langsung dari dashboard.
    - Artikel mendukung upload gambar konten inline (`POST /articles/content-images` mengembalikan `url`, `public_id`, `width`, `height`), sanitasi HTML otomatis (`sanitize-html`, mengizinkan atribut `class` saja dan `<img>` khusus `https://res.cloudinary.com/`), kolom SEO (`focus_keyword`, `tags`, `is_noindex`), penguncian `slug` setelah `Published`, serta penghapusan gambar inline Cloudinary saat artikel dihapus. Artikel `Draft` otomatis disembunyikan dari publik/user biasa (`GET /articles` hanya menampilkan `Published`; `GET /articles/:idOrSlug` mengembalikan `404` untuk non-admin).
    - Reservasi meja mendukung **Guest (`user_id: null`)** maupun **User Login** dengan kode 8-hex (`RSV-YYYY-XXXXXXXX`), pembatalan mandiri (`PATCH /reservations/:id/cancel`), validasi jam `HH:mm`, batas tamu dinamis `cat_area_max_guests` khusus `Catroom Area`, tautan konfirmasi WhatsApp kontekstual, **cek status publik tersaring tanpa PII (`GET /reservations/code/:code`, dibatasi 20 req/15m)**, dan **email notifikasi *visit pass*** otomatis saat `created`, `confirmed` (beserta alamat, Google Maps, & Google Calendar), dan `cancelled` (terpisah antara pembatalan Admin vs mandiri).
@@ -119,7 +119,7 @@ flowchart LR
 
 ## 3. Skema Database
 
-Database PostgreSQL dikelola melalui **32 file migrasi** dan **7 seeder** di `database/`.
+Database PostgreSQL dikelola melalui **34 file migrasi** dan **7 seeder** di `database/`.
 
 | Tabel | Peran & Keterangan Utama |
 | :--- | :--- |
@@ -133,11 +133,11 @@ Database PostgreSQL dikelola melalui **32 file migrasi** dan **7 seeder** di `da
 | `ai_training_pairs` | Snapshot fitur & label (`ai_service`, `cosine_penalty`, `adoption_outcome`, `admin_feedback`) untuk retraining ML |
 | `recommendation_reviews` | Ulasan pengguna terhadap hasil rekomendasi AI (`preference_id`, `rating` 1–5, `sentiment_label`, `sentiment_confidence`, `sentiment_score`, `sentiment_score_0_100`, `needs_review`, `model_version`) |
 | `reservations` | Reservasi meja kafe (`reservation_code` `RSV-YYYY-XXXXXXXX`, `user_id` nullable untuk Guest, slot `HH:mm`, alokasi `table_number`) |
-| `menus` | Katalog makanan, minuman, snack, dan paket Catroom (`image_urls` `jsonb`, harga IDR, `is_best_seller`) |
+| `menus` | Katalog makanan, minuman, snack, dan paket Catroom (`image_urls` `jsonb`, harga dasar IDR, `variants` `jsonb`, `is_best_seller`) |
 | `promos` | Promo & banner kafe dengan rentang `start_date`–`end_date` |
 | `feedbacks` | Ulasan pelanggan (`rating` 1–5) beserta `sentiment_label`, `sentiment_confidence`, dan `is_wa_notified` |
 | `articles` | Artikel edukasi dengan `slug` unik (terkunci setelah publish), status `Draft`/`Published`, `focus_keyword`, `tags` (`jsonb`), `is_noindex`, dan metadata SEO |
-| `site_settings` | Pengaturan situs singleton (nama kafe, `logo_url`, hero slider, alamat, Google Maps, jam buka, `whatsapp_number`, `adoption_whatsapp_number`, `cat_area_htm`, `cat_area_htm_promos` `jsonb`, `cat_area_htm_note`, `cat_area_max_guests`, knowledge dasar chatbot) |
+| `site_settings` | Pengaturan situs singleton (nama kafe, `logo_url`, hero slider, alamat, Google Maps, jam buka, `whatsapp_number`, `adoption_whatsapp_number`, `cat_area_htm`, `cat_area_htm_promos` `jsonb`, `cat_area_htm_note`, `cat_area_max_guests`, `cat_area_rules` `jsonb`, knowledge dasar chatbot) |
 | `chatbot_knowledge` | Dokumen pengetahuan tambahan untuk sinkronisasi RAG Chatbot AI (input teks atau `.txt`/`.md`) |
 | `faqs` | Daftar FAQ Bilik Kucing (`question`, `answer`, enum `category` terkunci, `display_order`, `is_active`; otomatis ditarik ke RAG Chatbot) |
 
@@ -148,7 +148,7 @@ Database PostgreSQL dikelola melalui **32 file migrasi** dan **7 seeder** di `da
 ```text
 BE/
 ├── database/
-│   ├── migrations/             # 32 file migrasi Knex (20261109.. hingga 20261219..)
+│   ├── migrations/             # 34 file migrasi Knex (20261109.. hingga 20261225..)
 │   └── seeds/                  # 01_seed_users .. 07_seed_faqs (UUID tetap untuk BK001-BK006)
 ├── postman/
 │   ├── collections/Bilik Kucing/   # 16 folder request YAML (Git-synced)
@@ -579,11 +579,11 @@ Menyimpan 23 kolom Data Dictionary tim Data Science (`cat_code` otomatis `BK001`
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/menus` | Public | Query: `page=1`, `limit=10`, `category`, `is_available`, `is_best_seller`, `search` | Daftar menu makanan, minuman, snack, dan paket Catroom. |
-| `GET` | `/api/v1/menus/import/template` | **Admin Only** | Query: `format` (`xlsx` atau `csv`) | Download template bulk import menu (termasuk kolom `is_best_seller`). |
+| `GET` | `/api/v1/menus/import/template` | **Admin Only** | Query: `format` (`xlsx` atau `csv`) | Download template bulk import menu (termasuk kolom `variants` dan `is_best_seller`). |
 | `GET` | `/api/v1/menus/:id` | Public | Param `id` (UUID) | Detail menu berdasarkan UUID (*Redis Cache-Aside*). |
-| `POST` | `/api/v1/menus/import` | **Admin Only** | `form-data` key `file` (`.xlsx`/`.xls`/`.csv`, maks 5 MB) | Bulk import daftar menu kafe (mendukung `is_best_seller`/`best_seller`). |
-| `POST` | `/api/v1/menus` | **Admin Only** | JSON atau `form-data` (`images`/`image` maks 5 x 3 MB): `name`, `category`, `price` (int >= 0), opsional `description`, `is_available`, `is_best_seller` (default `false`), `image_urls` | Tambah item menu baru beserta foto Cloudinary. |
-| `PUT` | `/api/v1/menus/:id` | **Admin Only** | Param `id` (UUID); JSON atau `form-data` | Memperbarui data/harga/stok/`is_best_seller` menu & menginvalidasi cache menu + `site_settings`. |
+| `POST` | `/api/v1/menus/import` | **Admin Only** | `form-data` key `file` (`.xlsx`/`.xls`/`.csv`, maks 5 MB) | Bulk import daftar menu kafe (mendukung `variants`/`varian` format `R:28000; L:32000` atau JSON string, dan `is_best_seller`/`best_seller`). |
+| `POST` | `/api/v1/menus` | **Admin Only** | JSON atau `form-data` (`images`/`image` maks 5 x 3 MB): `name`, `category`, `price` (opsional jika `variants` diisi), opsional `variants` (maks 10 `[{ label, price }]`, label unik), `description`, `is_available`, `is_best_seller` (default `false`), `image_urls` | Tambah item menu baru beserta foto Cloudinary (`price` otomatis memakai harga varian terendah jika dikosongkan). |
+| `PUT` | `/api/v1/menus/:id` | **Admin Only** | Param `id` (UUID); JSON atau `form-data` | Memperbarui data/harga/`variants`/`is_best_seller` menu (`price` ikut sinkron ke varian terendah jika `variants` diubah tanpa `price`) & menginvalidasi cache menu + `site_settings`. |
 | `PATCH` | `/api/v1/menus/:id/best-seller` | **Admin Only** | Param `id` (UUID); opsional JSON `{ "is_best_seller": true | false }` | Set nilai eksplisit atau auto-toggle `is_best_seller` bila body dikosongkan. |
 | `PUT` | `/api/v1/menus/:id/images` | **Admin Only** | `form-data` key `images`/`image` (maks 5 x 3 MB) | Mengganti seluruh list foto menu di Cloudinary. |
 | `DELETE` | `/api/v1/menus/:id` | **Admin Only** | Param `id` (UUID) | Menghapus menu & aset gambar Cloudinary + invalidasi cache menu & `site_settings`. |
@@ -625,7 +625,7 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 
 | Method | Endpoint | Akses | Parameter / Body | Deskripsi & Perilaku |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/site-settings` | Public | - | Mengambil konfigurasi situs singleton (`cafe_name`, `logo_url`, `tagline`, `hero_image_urls`, `address`, `google_maps_url`, `opening_hours`, `whatsapp_number`, `adoption_whatsapp_number`, `email_contact`, `instagram_handle`, `cat_area_htm`, `cat_area_htm_promos` terhidrasi detail menu & total harga, `cat_area_htm_note`, `cat_area_max_guests`, `chatbot_knowledge_base`, SEO default). |
+| `GET` | `/api/v1/site-settings` | Public | - | Mengambil konfigurasi situs singleton (`cafe_name`, `logo_url`, `tagline`, `hero_image_urls`, `address`, `google_maps_url`, `opening_hours`, `whatsapp_number`, `adoption_whatsapp_number`, `email_contact`, `instagram_handle`, `cat_area_htm`, `cat_area_htm_promos` terhidrasi detail menu & total harga, `cat_area_htm_note`, `cat_area_max_guests`, `cat_area_rules`, `chatbot_knowledge_base`, SEO default). |
 | `PUT` | `/api/v1/site-settings` | **Admin Only** | JSON atau `form-data` (`images`/`image` maks 5 x 5 MB, opsional `logo` maks 2 MB) | Memperbarui informasi kafe, nomor WhatsApp reservasi/adopsi (dipakai link WA & fallback `WA-Service`), logo situs/email, pengaturan HTM & kapasitas Cat Area, serta knowledge dasar. |
 | `PUT` | `/api/v1/site-settings/hero-images` | **Admin Only** | `form-data` key `images`/`image` (maks 5 x 5 MB) | Mengganti daftar foto slider Hero Section di Cloudinary. |
 | `PUT` | `/api/v1/site-settings/logo` | **Admin Only** | `form-data` key `logo` (maks 2 MB) | Mengunggah logo kafe ke Cloudinary (PNG untuk kompatibilitas email) dan mengganti `site_settings.logo_url`. |
@@ -648,7 +648,13 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
     }
   ],
   "cat_area_htm_note": "Durasi 1 jam, wajib memakai kaos kaki.",
-  "cat_area_max_guests": 6
+  "cat_area_max_guests": 6,
+  "cat_area_rules": [
+    {
+      "title": "Wajib Melepas Alas Kaki & Memakai Kaos Kaki",
+      "description": "Kaos kaki dan sandal khusus tersedia di area masuk."
+    }
+  ]
 }
 ```
 
@@ -751,7 +757,7 @@ Seluruh endpoint di bawah ini memproksikan permintaan ke layanan terpisah `cukin
 npm test
 ```
 
-Seluruh **29 suite test (253 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
+Seluruh **29 suite test (255 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
 
 ### Import & Setup Koleksi Postman
 

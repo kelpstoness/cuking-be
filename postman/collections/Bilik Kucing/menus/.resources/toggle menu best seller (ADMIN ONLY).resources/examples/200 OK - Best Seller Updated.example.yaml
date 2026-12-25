@@ -28,6 +28,16 @@ response:
             "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp"
           ],
           "price": 28000,
+          "variants": [
+            {
+              "label": "R",
+              "price": 28000
+            },
+            {
+              "label": "L",
+              "price": 32000
+            }
+          ],
           "is_available": true,
           "is_best_seller": true,
           "created_at": "2026-11-24T10:00:00.000Z",

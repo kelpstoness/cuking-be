@@ -8,6 +8,7 @@ description: |-
   - **Enum `category`**: `Makanan` | `Minuman` | `Snack` | `Paket Catroom`
   - **Enum `is_available`**: `true` | `false`
   - **Enum `is_best_seller`**: `true` | `false` (default `false`)
+  - **Field opsional `variants`**: JSON array/string `[{ "label": "R", "price": 18000 }, { "label": "L", "price": 22000 }]` (maks 10 varian). Jika `variants` diisi dan `price` dikosongkan, BE otomatis mengisi `price` dengan harga varian terendah.
 url: "{{LOCAL_BILIK}}api/v1/menus"
 method: POST
 body:
@@ -26,7 +27,12 @@ body:
     - key: price
       type: text
       value: "30000"
-      description: "Harga dalam Rupiah (integer >= 0)"
+      description: "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
+    - key: variants
+      type: text
+      value: '[{"label":"R","price":18000},{"label":"L","price":22000}]'
+      description: "Opsional: JSON array varian harga (maks 10, label unik case-insensitive)"
+      disabled: true
     - key: is_available
       type: text
       value: "true"

@@ -253,6 +253,159 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
         .set('Authorization', `Bearer ${adminToken}`);
       expect(notFoundRes.status).toBe(404);
     });
+
+    it('POST/PUT /api/v1/menus should support variants (auto-deriving lowest price, JSON string, clearing) and reject invalid payloads', async () => {
+      const variants = [
+        { label: 'R', price: 18000 },
+        { label: 'L', price: 22000 },
+      ];
+
+      // POST with variants and omitted price -> auto-sets price to 18000
+      mockAdminAuth();
+      MenuRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+        variants: JSON.parse(payload.variants),
+        image_urls: JSON.parse(payload.image_urls),
+      }));
+      const createRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Aren Cafe Latte',
+          category: 'Coffee',
+          variants,
+        });
+      expect(createRes.status).toBe(201);
+      expect(MenuRepository.create).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          price: 18000,
+          variants: JSON.stringify(variants),
+        })
+      );
+      expect(createRes.body.data.price).toBe(18000);
+      expect(createRes.body.data.variants).toEqual(variants);
+
+      // POST with JSON string variants (multipart/form-data compatibility)
+      mockAdminAuth();
+      MenuRepository.create.mockImplementationOnce(async (payload) => ({
+        id: sampleId,
+        ...payload,
+        variants: JSON.parse(payload.variants),
+        image_urls: JSON.parse(payload.image_urls),
+      }));
+      const jsonStrRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Lychee Tea',
+          category: 'Tea',
+          variants: JSON.stringify([
+            { label: 'L', price: 24000 },
+            { label: 'R', price: 20000 },
+          ]),
+        });
+      expect(jsonStrRes.status).toBe(201);
+      expect(jsonStrRes.body.data.price).toBe(20000);
+
+      // PUT updating variants without price -> syncs price to minimum variant price
+      mockAdminAuth();
+      MenuRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Aren Cafe Latte',
+        price: 18000,
+        variants,
+        image_urls: [],
+      });
+      MenuRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        variants: JSON.parse(payload.variants),
+      }));
+      const updatedVariants = [
+        { label: 'R', price: 19000 },
+        { label: 'L', price: 23000 },
+      ];
+      const putRes = await request(app)
+        .put(`/api/v1/menus/${sampleId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ variants: updatedVariants });
+      expect(putRes.status).toBe(200);
+      expect(MenuRepository.update).toHaveBeenLastCalledWith(sampleId, {
+        variants: JSON.stringify(updatedVariants),
+        price: 19000,
+      });
+
+      // PUT clearing variants with null -> '[]'
+      mockAdminAuth();
+      MenuRepository.findById.mockResolvedValueOnce({
+        id: sampleId,
+        name: 'Aren Cafe Latte',
+        price: 19000,
+        variants: updatedVariants,
+        image_urls: [],
+      });
+      MenuRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        variants: JSON.parse(payload.variants),
+      }));
+      const clearRes = await request(app)
+        .put(`/api/v1/menus/${sampleId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ variants: null });
+      expect(clearRes.status).toBe(200);
+      expect(MenuRepository.update).toHaveBeenLastCalledWith(sampleId, {
+        variants: '[]',
+      });
+
+      // Invalid: omitted price with empty variants -> 422
+      mockAdminAuth();
+      const missingPriceRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Lemon Mojito', category: 'Soda Based', variants: [] });
+      expect(missingPriceRes.status).toBe(422);
+
+      // Invalid: case-insensitive duplicate variant labels -> 422
+      mockAdminAuth();
+      const dupLabelRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Duplicate Tea',
+          category: 'Tea',
+          variants: [
+            { label: 'R', price: 15000 },
+            { label: 'r', price: 18000 },
+          ],
+        });
+      expect(dupLabelRes.status).toBe(422);
+
+      // Invalid: negative variant price -> 422
+      mockAdminAuth();
+      const negPriceRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Bad Price Tea',
+          category: 'Tea',
+          variants: [{ label: 'R', price: -1000 }],
+        });
+      expect(negPriceRes.status).toBe(422);
+
+      // Invalid: malformed JSON string -> 422
+      mockAdminAuth();
+      const badJsonRes = await request(app)
+        .post('/api/v1/menus')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Bad JSON Tea',
+          category: 'Tea',
+          variants: '[{label:broken',
+        });
+      expect(badJsonRes.status).toBe(422);
+    });
   });
 
   describe('Promos (/api/v1/promos)', () => {
@@ -1075,7 +1228,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
       expect(res.headers['content-type']).toContain('text/csv');
       expect(res.headers['content-disposition']).toContain('template_import_menus_bilik_kucing.csv');
       expect(res.text).toContain(
-        'name,category,description,price,is_available,is_best_seller,image_urls'
+        'name,category,description,price,variants,is_available,is_best_seller,image_urls'
       );
     });
 
@@ -1096,13 +1249,18 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
     it('POST /api/v1/menus/import should parse CSV and bulk insert menus with 201', async () => {
       mockAdminAuth();
       MenuRepository.bulkCreate.mockImplementationOnce(async (rows) =>
-        rows.map((r, i) => ({ id: `menu-id-${i}`, ...r, image_urls: JSON.parse(r.image_urls) }))
+        rows.map((r, i) => ({
+          id: `menu-id-${i}`,
+          ...r,
+          variants: JSON.parse(r.variants),
+          image_urls: JSON.parse(r.image_urls),
+        }))
       );
 
       const csvContent = [
-        'name,category,description,price,is_available,image_urls',
-        'Catpuccino,Minuman,Kopi latte art kucing,28000,true,https://images.unsplash.com/photo-1',
-        'Croissant Tuna,Makanan,Croissant hangat,35000,ya,"https://images.unsplash.com/photo-2;https://images.unsplash.com/photo-3"',
+        'name,category,description,price,variants,is_available,image_urls',
+        'Catpuccino,Coffee,Kopi latte art kucing,,"R:18000; L:22000",true,https://images.unsplash.com/photo-1',
+        'Croissant Tuna,Makanan,Croissant hangat,35000,,ya,"https://images.unsplash.com/photo-2;https://images.unsplash.com/photo-3"',
       ].join('\n');
 
       const res = await request(app)
@@ -1115,6 +1273,11 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
 
       expect(res.status).toBe(201);
       expect(res.body.data.imported_count).toBe(2);
+      expect(res.body.data.menus[0].price).toBe(18000);
+      expect(res.body.data.menus[0].variants).toEqual([
+        { label: 'R', price: 18000 },
+        { label: 'L', price: 22000 },
+      ]);
       expect(res.body.data.menus[1].image_urls).toHaveLength(2);
     });
 
