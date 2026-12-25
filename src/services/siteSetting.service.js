@@ -44,6 +44,14 @@ const uploadSiteLogo = (logoBuffer) =>
     transformation: [{ width: 600, height: 600, crop: 'limit' }, { quality: 'auto' }],
   });
 
+const findMenuVariant = (menu, variantLabel) => {
+  if (!variantLabel || !Array.isArray(menu?.variants)) return null;
+  const target = String(variantLabel).trim().toLowerCase();
+  return (
+    menu.variants.find((v) => String(v?.label || '').trim().toLowerCase() === target) || null
+  );
+};
+
 export function enrichCatAreaHtmPromos(promos, catAreaHtm, menuMap = new Map()) {
   if (!Array.isArray(promos)) return [];
   const hasNormalHtm = catAreaHtm !== null && catAreaHtm !== undefined;
@@ -54,16 +62,28 @@ export function enrichCatAreaHtmPromos(promos, catAreaHtm, menuMap = new Map()) 
     const enrichedItems = rawItems.map((item) => {
       const menu = menuMap.get(item.menu_id);
       const quantity = Number(item.quantity) || 1;
-      const unitPrice = menu ? Number(menu.price) : null;
+      const requestedVariant = item.variant_label ? String(item.variant_label).trim() : null;
+      const matchedVariant = requestedVariant ? findMenuVariant(menu, requestedVariant) : null;
+      const unitPrice = !menu
+        ? null
+        : requestedVariant
+          ? matchedVariant
+            ? Number(matchedVariant.price)
+            : null
+          : Number(menu.price);
       const subtotal = unitPrice !== null ? unitPrice * quantity : null;
+      const isAvailable = menu
+        ? Boolean(menu.is_available) && (!requestedVariant || Boolean(matchedVariant))
+        : false;
       return {
         menu_id: item.menu_id,
+        variant_label: matchedVariant ? matchedVariant.label : requestedVariant,
         quantity,
         name: menu ? menu.name : null,
         category: menu ? menu.category : null,
         unit_price: unitPrice,
         subtotal,
-        is_available: menu ? Boolean(menu.is_available) : false,
+        is_available: isAvailable,
         image_url:
           menu && Array.isArray(menu.image_urls) && menu.image_urls[0] ? menu.image_urls[0] : null,
       };
@@ -213,6 +233,22 @@ export class SiteSettingService {
             `Linked menu item(s) not found: ${missingIds.join(', ')}`,
             HttpStatus.UNPROCESSABLE_ENTITY
           );
+        }
+
+        const menuById = new Map(preloadedMenus.map((m) => [m.id, m]));
+        for (const promo of updateData.cat_area_htm_promos) {
+          for (const item of promo.items || []) {
+            if (!item.variant_label) continue;
+            const menu = menuById.get(item.menu_id);
+            const matchedVariant = findMenuVariant(menu, item.variant_label);
+            if (!matchedVariant) {
+              throw new AppError(
+                `Variant "${item.variant_label}" not found for menu "${menu.name}"`,
+                HttpStatus.UNPROCESSABLE_ENTITY
+              );
+            }
+            item.variant_label = matchedVariant.label;
+          }
         }
       }
 

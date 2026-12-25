@@ -78,7 +78,7 @@ flowchart LR
 | **Media & Spreadsheet** | Cloudinary, Multer, SheetJS (`xlsx`) | Upload single/multi-gambar (WebP), parse/export `.xlsx`/`.xls`/`.csv` |
 | **Email & Queue** | Nodemailer, BullMQ | Email OTP (`otp-email.html`), email reservasi HTML + plain-text (`reservation-email.html`), & antrean async email/WA via BullMQ Redis |
 | **Keamanan & Tracing** | Helmet, CORS, `express-rate-limit` (In-Memory), `sanitize-html`, Winston, Morgan | Proteksi header HTTP, multi-origin CORS (`exposedHeaders: ['X-Request-Id']`), sanitasi HTML artikel, `X-Request-Id` tracing, & audit log (`logs/security.log`) |
-| **Testing** | Vitest + Supertest | **29 test suites / 255 unit & integration tests** |
+| **Testing** | Vitest + Supertest | **29 test suites / 256 unit & integration tests** |
 | **Containerization** | Docker & Docker Compose | Orchestration container App, PostgreSQL 16, dan Redis 7 |
 
 ---
@@ -643,7 +643,7 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
       "price": 120000,
       "note": "Untuk 2 orang, durasi 1 jam",
       "items": [
-        { "menu_id": "11111111-1111-4111-8111-111111111111", "quantity": 2 }
+        { "menu_id": "11111111-1111-4111-8111-111111111111", "variant_label": "L", "quantity": 2 }
       ]
     }
   ],
@@ -658,7 +658,7 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 }
 ```
 
-BE memvalidasi keberadaan setiap `menu_id` (dan menolak duplikat dalam satu paket), serta otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan dan `cat_area_htm` tersedia), dan `savings` pada respons `GET`/`PUT /api/v1/site-settings`.
+BE memvalidasi keberadaan setiap `menu_id` serta `variant_label` opsional terhadap `menu.variants` (unik per kombinasi `(menu_id, variant_label)`), memakai harga varian terpilih sebagai `unit_price` (fallback ke `menu.price` bila `variant_label` kosong/`null`), serta otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan dan `cat_area_htm` tersedia), dan `savings` pada respons `GET`/`PUT /api/v1/site-settings`.
 </details>
 
 ---
@@ -757,7 +757,7 @@ Seluruh endpoint di bawah ini memproksikan permintaan ke layanan terpisah `cukin
 npm test
 ```
 
-Seluruh **29 suite test (255 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
+Seluruh **29 suite test (256 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
 
 ### Import & Setup Koleksi Postman
 

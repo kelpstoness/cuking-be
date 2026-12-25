@@ -41,6 +41,17 @@ const catAreaHtmPromoMenuItemSchema = z.object({
   menu_id: z
     .string({ required_error: 'Menu ID is required' })
     .uuid('Menu ID must be a valid UUID'),
+  variant_label: z.preprocess(
+    (val) => {
+      if (val === undefined || val === null) return null;
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        return trimmed ? trimmed : null;
+      }
+      return val;
+    },
+    z.string().max(30, 'Variant label must be at most 30 characters').nullable()
+  ),
   quantity: z.preprocess(
     (val) => {
       if (typeof val === 'string') {
@@ -115,15 +126,16 @@ const catAreaHtmPromoItemSchema = z
   .superRefine((promo, ctx) => {
     const seen = new Set();
     for (const item of promo.items) {
-      if (seen.has(item.menu_id)) {
+      const compositeKey = `${item.menu_id}:${(item.variant_label || '').toLowerCase()}`;
+      if (seen.has(compositeKey)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['items'],
-          message: 'Duplicate menu_id in the same promo package',
+          message: 'Duplicate menu_id and variant_label in the same promo package',
         });
         return;
       }
-      seen.add(item.menu_id);
+      seen.add(compositeKey);
     }
   });
 
