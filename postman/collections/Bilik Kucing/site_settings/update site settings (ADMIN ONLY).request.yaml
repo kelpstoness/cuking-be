@@ -70,7 +70,7 @@ body:
       disabled: true
     - type: text
       key: cat_area_htm_note
-      value: "Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday."
+      value: Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.
       description: "Opsional: catatan umum HTM Cat Area (maks 1000 karakter)"
       disabled: true
     - type: text
@@ -94,7 +94,7 @@ body:
         - ""
         - /F:/belajar 2.0/Season 7/Asah/Capstone/BE/src/assets/logo-white.png
       description: "Opsional: upload file gambar logo kafe (PNG/JPG/WebP, disimpan sebagai PNG di Cloudinary)"
-      disabled: false
+      disabled: true
 auth:
   type: bearer
   credentials:

@@ -170,6 +170,7 @@ export class RagRepository {
             'category',
             'description',
             'price',
+            'variants',
             'is_available',
             'is_best_seller',
             'updated_at'

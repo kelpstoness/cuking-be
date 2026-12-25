@@ -8,7 +8,7 @@ request:
     type: json
     content: |-
       {
-        "email": "admin@catcafe.com",
+        "email": "bilikkucing1@gmail.com",
         "password": "password123"
       }
 response:
