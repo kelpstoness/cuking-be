@@ -14,37 +14,45 @@ method: POST
 body:
   type: formdata
   content:
-    - key: name
-      type: text
-      value: "Caramel Paw Macchiato"
-    - key: category
-      type: text
-      value: "Minuman"
+    - type: text
+      key: name
+      value: Lemon Mojito
+      disabled: false
+    - type: text
+      key: category
+      value: Minuman
       description: "Pilihan: Makanan | Minuman | Snack | Paket Catroom"
-    - key: description
-      type: text
-      value: "Espresso dengan susu segar, sirup vanilla, dan saus karamel berbentuk jejak kaki kucing."
-    - key: price
-      type: text
+      disabled: false
+    - type: text
+      key: description
+      value: Espresso dengan susu segar, sirup vanilla, dan saus karamel berbentuk jejak kaki kucing.
+      disabled: false
+    - type: text
+      key: price
       value: "30000"
-      description: "Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)"
-    - key: variants
-      type: text
+      description: Harga dalam Rupiah (integer >= 0; opsional jika variants diisi)
+      disabled: false
+    - type: text
+      key: variants
       value: '[{"label":"R","price":18000},{"label":"L","price":22000}]'
       description: "Opsional: JSON array varian harga (maks 10, label unik case-insensitive)"
       disabled: true
-    - key: is_available
-      type: text
+    - type: text
+      key: is_available
       value: "true"
       description: "Pilihan: true | false"
-    - key: is_best_seller
-      type: text
+      disabled: false
+    - type: text
+      key: is_best_seller
       value: "false"
       description: "Pilihan: true | false (default: false)"
-    - key: images
-      type: file
-      src: ""
-      description: "Upload 1-5 file gambar (JPEG/PNG/WebP/GIF, maks 3MB/file)"
+      disabled: false
+    - type: file
+      key: images
+      src:
+        - ""
+      description: Upload 1-5 file gambar (JPEG/PNG/WebP/GIF, maks 3MB/file)
+      disabled: false
 auth:
   type: bearer
   credentials:

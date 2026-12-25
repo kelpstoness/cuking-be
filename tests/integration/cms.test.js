@@ -799,8 +799,8 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           price: 120000,
           note: 'Untuk 2 orang, durasi 1 jam',
           items: [
-            { menu_id: menuId1, quantity: 2 },
-            { menu_id: menuId2, quantity: 1 },
+            { menu_id: menuId1, variant_label: null, quantity: 2 },
+            { menu_id: menuId2, variant_label: null, quantity: 1 },
           ],
         },
         {
@@ -808,7 +808,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           htm_quantity: 1,
           price: null,
           note: null,
-          items: [{ menu_id: menuId1, quantity: 1 }],
+          items: [{ menu_id: menuId1, variant_label: null, quantity: 1 }],
         },
       ];
 
@@ -851,6 +851,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           items: [
             {
               menu_id: menuId1,
+              variant_label: null,
               quantity: 2,
               name: 'Catpuccino',
               category: 'Minuman',
@@ -861,6 +862,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
             },
             {
               menu_id: menuId2,
+              variant_label: null,
               quantity: 1,
               name: 'Croissant Tuna',
               category: 'Makanan',
@@ -883,6 +885,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           items: [
             {
               menu_id: menuId1,
+              variant_label: null,
               quantity: 1,
               name: 'Catpuccino',
               category: 'Minuman',
@@ -1213,6 +1216,132 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
         .set('Authorization', `Bearer ${adminToken}`)
         .send({ cat_area_rules: '[{title:broken' });
       expect(badJsonRes.status).toBe(422);
+    });
+
+    it('PUT /api/v1/site-settings should support variant_label per menu item in cat_area_htm_promos and reject missing/duplicate variants', async () => {
+      const menuId = '11111111-1111-4111-8111-111111111111';
+      const menuWithVariants = {
+        id: menuId,
+        name: 'Aren Cafe Latte',
+        category: 'Coffee',
+        price: 28000,
+        variants: [
+          { label: 'R', price: 28000 },
+          { label: 'L', price: 32000 },
+        ],
+        is_available: true,
+        image_urls: ['https://res.cloudinary.com/demo/latte.webp'],
+      };
+
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promos: [],
+      });
+      MenuRepository.findByIds.mockResolvedValueOnce([menuWithVariants]);
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        cat_area_htm_promos: JSON.parse(payload.cat_area_htm_promos),
+      }));
+
+      const okRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm: 30000,
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Berdua Mix Size',
+              htm_quantity: 2,
+              price: 130000,
+              items: [
+                { menu_id: menuId, variant_label: 'l', quantity: 2 },
+                { menu_id: menuId, variant_label: 'R', quantity: 1 },
+              ],
+            },
+          ],
+        });
+
+      expect(okRes.status).toBe(200);
+      expect(okRes.body.data.cat_area_htm_promos).toEqual([
+        {
+          title: 'Paket Berdua Mix Size',
+          htm_quantity: 2,
+          price: 130000,
+          htm_total: 60000,
+          items_total: 92000,
+          normal_price: 152000,
+          savings: 22000,
+          note: null,
+          items: [
+            {
+              menu_id: menuId,
+              variant_label: 'L',
+              quantity: 2,
+              name: 'Aren Cafe Latte',
+              category: 'Coffee',
+              unit_price: 32000,
+              subtotal: 64000,
+              is_available: true,
+              image_url: 'https://res.cloudinary.com/demo/latte.webp',
+            },
+            {
+              menu_id: menuId,
+              variant_label: 'R',
+              quantity: 1,
+              name: 'Aren Cafe Latte',
+              category: 'Coffee',
+              unit_price: 28000,
+              subtotal: 28000,
+              is_available: true,
+              image_url: 'https://res.cloudinary.com/demo/latte.webp',
+            },
+          ],
+        },
+      ]);
+
+      // Invalid: variant_label does not exist on menu -> 422
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promos: [],
+      });
+      MenuRepository.findByIds.mockResolvedValueOnce([menuWithVariants]);
+      const missingVariantRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Variant Salah',
+              price: 60000,
+              items: [{ menu_id: menuId, variant_label: 'XL', quantity: 1 }],
+            },
+          ],
+        });
+      expect(missingVariantRes.status).toBe(422);
+
+      // Invalid: duplicate (menu_id, variant_label) case-insensitive -> 422
+      mockAdminAuth();
+      const dupVariantRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Duplikat Variant',
+              price: 60000,
+              items: [
+                { menu_id: menuId, variant_label: 'L', quantity: 1 },
+                { menu_id: menuId, variant_label: 'l', quantity: 2 },
+              ],
+            },
+          ],
+        });
+      expect(dupVariantRes.status).toBe(422);
     });
   });
 

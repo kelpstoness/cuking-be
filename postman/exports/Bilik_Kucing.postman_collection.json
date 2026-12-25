@@ -7803,7 +7803,7 @@
                 {
                   "key": "name",
                   "type": "text",
-                  "value": "Caramel Paw Macchiato"
+                  "value": "Lemon Mojito"
                 },
                 {
                   "key": "category",
@@ -7844,7 +7844,9 @@
                 {
                   "key": "images",
                   "type": "file",
-                  "src": "",
+                  "src": [
+                    ""
+                  ],
                   "description": "Upload 1-5 file gambar (JPEG/PNG/WebP/GIF, maks 3MB/file)"
                 }
               ]
@@ -7874,7 +7876,7 @@
                     {
                       "key": "name",
                       "type": "text",
-                      "value": "Caramel Paw Macchiato"
+                      "value": "Lemon Mojito"
                     },
                     {
                       "key": "category",
@@ -7915,7 +7917,9 @@
                     {
                       "key": "images",
                       "type": "file",
-                      "src": "",
+                      "src": [
+                        ""
+                      ],
                       "description": "Upload 1-5 file gambar (JPEG/PNG/WebP/GIF, maks 3MB/file)"
                     }
                   ]
@@ -7955,7 +7959,7 @@
                     {
                       "key": "name",
                       "type": "text",
-                      "value": "Caramel Paw Macchiato"
+                      "value": "Lemon Mojito"
                     },
                     {
                       "key": "category",
@@ -7996,7 +8000,9 @@
                     {
                       "key": "images",
                       "type": "file",
-                      "src": "",
+                      "src": [
+                        ""
+                      ],
                       "description": "Upload 1-5 file gambar (JPEG/PNG/WebP/GIF, maks 3MB/file)"
                     }
                   ]
@@ -8036,7 +8042,7 @@
                     {
                       "key": "name",
                       "type": "text",
-                      "value": "Caramel Paw Macchiato"
+                      "value": "Lemon Mojito"
                     },
                     {
                       "key": "category",
@@ -8077,7 +8083,9 @@
                     {
                       "key": "images",
                       "type": "file",
-                      "src": "",
+                      "src": [
+                        ""
+                      ],
                       "description": "Upload 1-5 file gambar (JPEG/PNG/WebP/GIF, maks 3MB/file)"
                     }
                   ]
@@ -11460,7 +11468,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings retrieved successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"cat_area_htm\": 30000,\n    \"cat_area_htm_promos\": [\n      {\n        \"title\": \"Paket Berdua Hemat\",\n        \"htm_quantity\": 2,\n        \"price\": 100000,\n        \"htm_total\": 60000,\n        \"items_total\": 56000,\n        \"normal_price\": 116000,\n        \"savings\": 16000,\n        \"note\": \"Untuk 2 orang, durasi 1 jam\",\n        \"items\": [\n          {\n            \"menu_id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n            \"quantity\": 2,\n            \"name\": \"Catpuccino Latte\",\n            \"category\": \"Minuman\",\n            \"unit_price\": 28000,\n            \"subtotal\": 56000,\n            \"is_available\": true,\n            \"image_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n          }\n        ]\n      }\n    ],\n    \"cat_area_htm_note\": \"Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.\",\n    \"cat_area_max_guests\": 6,\n    \"cat_area_rules\": [\n      {\n        \"title\": \"Wajib Kaos Kaki\",\n        \"description\": \"Demi kebersihan area kucing\"\n      },\n      {\n        \"title\": \"Dilarang Mengangkat Kucing Paksa\",\n        \"description\": null\n      }\n    ],\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings retrieved successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"cat_area_htm\": 30000,\n    \"cat_area_htm_promos\": [\n      {\n        \"title\": \"Paket Berdua Hemat\",\n        \"htm_quantity\": 2,\n        \"price\": 100000,\n        \"htm_total\": 60000,\n        \"items_total\": 64000,\n        \"normal_price\": 124000,\n        \"savings\": 24000,\n        \"note\": \"Untuk 2 orang, durasi 1 jam\",\n        \"items\": [\n          {\n            \"menu_id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n            \"variant_label\": \"L\",\n            \"quantity\": 2,\n            \"name\": \"Catpuccino Latte\",\n            \"category\": \"Minuman\",\n            \"unit_price\": 32000,\n            \"subtotal\": 64000,\n            \"is_available\": true,\n            \"image_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n          }\n        ]\n      }\n    ],\n    \"cat_area_htm_note\": \"Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.\",\n    \"cat_area_max_guests\": 6,\n    \"cat_area_rules\": [\n      {\n        \"title\": \"Wajib Kaos Kaki\",\n        \"description\": \"Demi kebersihan area kucing\"\n      },\n      {\n        \"title\": \"Dilarang Mengangkat Kucing Paksa\",\n        \"description\": null\n      }\n    ],\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             }
           ]
         },
@@ -11571,8 +11579,8 @@
                 {
                   "key": "cat_area_htm_promos",
                   "type": "text",
-                  "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"quantity\":2}]}]",
-                  "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
+                  "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"variant_label\":\"L\",\"quantity\":2}]}]",
+                  "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid, variant_label opsional (mis. R/L), & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
                   "disabled": true
                 },
                 {
@@ -11616,7 +11624,7 @@
                 }
               ]
             },
-            "description": "# Update Pengaturan Situs (`PUT /api/v1/site-settings`)\n\nMemperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), pengaturan reservasi Cat Area (`cat_area_htm`, `cat_area_htm_promos`, `cat_area_htm_note`, `cat_area_max_guests`, `cat_area_rules`), Google Maps URL, email kontak, dan Knowledge Base Chatbot.\n\n- `cat_area_htm_promos`: JSON array (atau string JSON di `form-data`), maks 20 paket, format `[{ title, htm_quantity, price, note, items: [{ menu_id, quantity }] }]`. BE otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan), dan `savings`.\n- `cat_area_rules`: JSON array (atau string JSON di `form-data`), maks 30 poin, format `[{ title, description }]` (`description` opsional/nullable).\n- **Akses**: **Admin Only**"
+            "description": "# Update Pengaturan Situs (`PUT /api/v1/site-settings`)\n\nMemperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), pengaturan reservasi Cat Area (`cat_area_htm`, `cat_area_htm_promos`, `cat_area_htm_note`, `cat_area_max_guests`, `cat_area_rules`), Google Maps URL, email kontak, dan Knowledge Base Chatbot.\n\n- `cat_area_htm_promos`: JSON array (atau string JSON di `form-data`), maks 20 paket, format `[{ title, htm_quantity, price, note, items: [{ menu_id, variant_label, quantity }] }]`. `variant_label` opsional/nullable (mis. `\"R\"` atau `\"L\"`, divalidasi terhadap `menu.variants`). BE otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan), dan `savings`.\n- `cat_area_rules`: JSON array (atau string JSON di `form-data`), maks 30 poin, format `[{ title, description }]` (`description` opsional/nullable).\n- **Akses**: **Admin Only**"
           },
           "response": [
             {
@@ -11716,8 +11724,8 @@
                     {
                       "key": "cat_area_htm_promos",
                       "type": "text",
-                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"quantity\":2}]}]",
-                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
+                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"variant_label\":\"L\",\"quantity\":2}]}]",
+                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid, variant_label opsional (mis. R/L), & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
                       "disabled": true
                     },
                     {
@@ -11772,7 +11780,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"cat_area_htm\": 30000,\n    \"cat_area_htm_promos\": [\n      {\n        \"title\": \"Paket Berdua Hemat\",\n        \"htm_quantity\": 2,\n        \"price\": 100000,\n        \"htm_total\": 60000,\n        \"items_total\": 56000,\n        \"normal_price\": 116000,\n        \"savings\": 16000,\n        \"note\": \"Untuk 2 orang, durasi 1 jam\",\n        \"items\": [\n          {\n            \"menu_id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n            \"quantity\": 2,\n            \"name\": \"Catpuccino Latte\",\n            \"category\": \"Minuman\",\n            \"unit_price\": 28000,\n            \"subtotal\": 56000,\n            \"is_available\": true,\n            \"image_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n          }\n        ]\n      }\n    ],\n    \"cat_area_htm_note\": \"Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.\",\n    \"cat_area_max_guests\": 6,\n    \"cat_area_rules\": [\n      {\n        \"title\": \"Wajib Kaos Kaki\",\n        \"description\": \"Demi kebersihan area kucing\"\n      },\n      {\n        \"title\": \"Dilarang Mengangkat Kucing Paksa\",\n        \"description\": null\n      }\n    ],\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Site settings updated successfully\",\n  \"data\": {\n    \"id\": \"444deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n    \"cafe_name\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"tagline\": \"Tempat Nongkrong Hangat, Bermain Bersama Anabul, & Rumah Awal Adopsi Kucing Impianmu\",\n    \"logo_url\": \"https://bilikkucing.com/brand/logo-header-240.webp\",\n    \"hero_image_urls\": [\n      \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/site-settings/hero1.webp\"\n    ],\n    \"address\": \"Depok, Jawa Barat, Indonesia\",\n    \"google_maps_url\": \"https://maps.google.com\",\n    \"opening_hours\": \"Selasa - Minggu: 10.00 - 21.00 WIB (Senin Tutup)\",\n    \"whatsapp_number\": \"6281234567890\",\n    \"adoption_whatsapp_number\": \"6281298765432\",\n    \"email_contact\": \"halo@bilikkucing.com\",\n    \"instagram_handle\": \"@bilikkucing.catcafe\",\n    \"cat_area_htm\": 30000,\n    \"cat_area_htm_promos\": [\n      {\n        \"title\": \"Paket Berdua Hemat\",\n        \"htm_quantity\": 2,\n        \"price\": 100000,\n        \"htm_total\": 60000,\n        \"items_total\": 64000,\n        \"normal_price\": 124000,\n        \"savings\": 24000,\n        \"note\": \"Untuk 2 orang, durasi 1 jam\",\n        \"items\": [\n          {\n            \"menu_id\": \"111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n            \"variant_label\": \"L\",\n            \"quantity\": 2,\n            \"name\": \"Catpuccino Latte\",\n            \"category\": \"Minuman\",\n            \"unit_price\": 32000,\n            \"subtotal\": 64000,\n            \"is_available\": true,\n            \"image_url\": \"https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp\"\n          }\n        ]\n      }\n    ],\n    \"cat_area_htm_note\": \"Durasi 1 jam, wajib memakai kaos kaki. Promo berlaku weekday.\",\n    \"cat_area_max_guests\": 6,\n    \"cat_area_rules\": [\n      {\n        \"title\": \"Wajib Kaos Kaki\",\n        \"description\": \"Demi kebersihan area kucing\"\n      },\n      {\n        \"title\": \"Dilarang Mengangkat Kucing Paksa\",\n        \"description\": null\n      }\n    ],\n    \"chatbot_knowledge_base\": \"Bilik Kucing adalah Cat Cafe & Eatery sekaligus pusat adopsi kucing rescue.\",\n    \"default_meta_title\": \"Bilik Kucing — Cat Cafe & Eatery\",\n    \"default_meta_description\": \"Kunjungi Bilik Kucing Cat Cafe & Eatery di Depok.\",\n    \"updated_by\": \"a11b22c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c\",\n    \"updated_at\": \"2026-11-24T10:00:00.000Z\"\n  }\n}"
             },
             {
               "name": "403 Forbidden - Non-Admin",
@@ -11871,8 +11879,8 @@
                     {
                       "key": "cat_area_htm_promos",
                       "type": "text",
-                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"quantity\":2}]}]",
-                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
+                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"variant_label\":\"L\",\"quantity\":2}]}]",
+                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid, variant_label opsional (mis. R/L), & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
                       "disabled": true
                     },
                     {
@@ -12026,8 +12034,8 @@
                     {
                       "key": "cat_area_htm_promos",
                       "type": "text",
-                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"quantity\":2}]}]",
-                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
+                      "value": "[{\"title\":\"Paket Berdua Hemat\",\"htm_quantity\":2,\"price\":120000,\"note\":\"Untuk 2 orang, durasi 1 jam\",\"items\":[{\"menu_id\":\"{{ID_MENU}}\",\"variant_label\":\"L\",\"quantity\":2}]}]",
+                      "description": "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid, variant_label opsional (mis. R/L), & quantity (1-50). Kosongkan/null untuk menghapus semua paket.",
                       "disabled": true
                     },
                     {

@@ -198,7 +198,11 @@ export class RagService {
                 const bundleParts = [`${p.htm_quantity} HTM`];
                 const itemLabels = p.items
                   .filter((item) => item.name)
-                  .map((item) => `${item.quantity}x ${item.name}`);
+                  .map((item) =>
+                    item.variant_label
+                      ? `${item.quantity}x ${item.name} (${item.variant_label})`
+                      : `${item.quantity}x ${item.name}`
+                  );
                 if (itemLabels.length > 0) {
                   bundleParts.push(itemLabels.join(', '));
                 }

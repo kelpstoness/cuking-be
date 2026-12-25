@@ -35,18 +35,19 @@ response:
               "htm_quantity": 2,
               "price": 100000,
               "htm_total": 60000,
-              "items_total": 56000,
-              "normal_price": 116000,
-              "savings": 16000,
+              "items_total": 64000,
+              "normal_price": 124000,
+              "savings": 24000,
               "note": "Untuk 2 orang, durasi 1 jam",
               "items": [
                 {
                   "menu_id": "111deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                  "variant_label": "L",
                   "quantity": 2,
                   "name": "Catpuccino Latte",
                   "category": "Minuman",
-                  "unit_price": 28000,
-                  "subtotal": 56000,
+                  "unit_price": 32000,
+                  "subtotal": 64000,
                   "is_available": true,
                   "image_url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp"
                 }
