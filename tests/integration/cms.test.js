@@ -802,6 +802,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
             { menu_id: menuId1, variant_label: null, quantity: 2 },
             { menu_id: menuId2, variant_label: null, quantity: 1 },
           ],
+          choice_groups: [],
         },
         {
           title: 'Paket HTM + Minum',
@@ -809,6 +810,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           price: null,
           note: null,
           items: [{ menu_id: menuId1, variant_label: null, quantity: 1 }],
+          choice_groups: [],
         },
       ];
 
@@ -846,7 +848,11 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           htm_total: 60000,
           items_total: 91000,
           normal_price: 151000,
+          normal_price_min: 151000,
+          normal_price_max: 151000,
           savings: 31000,
+          savings_min: 31000,
+          savings_max: 31000,
           note: 'Untuk 2 orang, durasi 1 jam',
           items: [
             {
@@ -872,6 +878,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
               image_url: null,
             },
           ],
+          choice_groups: [],
         },
         {
           title: 'Paket HTM + Minum',
@@ -880,7 +887,11 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           htm_total: 30000,
           items_total: 28000,
           normal_price: 58000,
+          normal_price_min: 58000,
+          normal_price_max: 58000,
           savings: 0,
+          savings_min: 0,
+          savings_max: 0,
           note: null,
           items: [
             {
@@ -895,6 +906,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
               image_url: 'https://res.cloudinary.com/demo/catpuccino.webp',
             },
           ],
+          choice_groups: [],
         },
       ]);
 
@@ -926,7 +938,14 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
 
       // Accept JSON string (multipart/form-data compatibility)
       const jsonStringPromos = [
-        { title: 'Paket Weekday', htm_quantity: 1, price: 25000, note: null, items: [] },
+        {
+          title: 'Paket Weekday',
+          htm_quantity: 1,
+          price: 25000,
+          note: null,
+          items: [],
+          choice_groups: [],
+        },
       ];
       mockAdminAuth();
       SiteSettingRepository.getFirst.mockResolvedValueOnce({
@@ -962,9 +981,14 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           htm_total: null,
           items_total: 0,
           normal_price: null,
+          normal_price_min: null,
+          normal_price_max: null,
           savings: 0,
+          savings_min: 0,
+          savings_max: 0,
           note: null,
           items: [],
+          choice_groups: [],
         },
       ]);
 
@@ -1273,7 +1297,11 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           htm_total: 60000,
           items_total: 92000,
           normal_price: 152000,
+          normal_price_min: 152000,
+          normal_price_max: 152000,
           savings: 22000,
+          savings_min: 22000,
+          savings_max: 22000,
           note: null,
           items: [
             {
@@ -1299,6 +1327,7 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
               image_url: 'https://res.cloudinary.com/demo/latte.webp',
             },
           ],
+          choice_groups: [],
         },
       ]);
 
@@ -1342,6 +1371,274 @@ describe('CMS Endpoints Integration Tests (/menus, /promos, /articles, /site-set
           ],
         });
       expect(dupVariantRes.status).toBe(422);
+    });
+
+    it('PUT /api/v1/site-settings should support choice_groups for pick-N packages with min/max totals and validate options', async () => {
+      const mojitoId = '11111111-1111-4111-8111-111111111111';
+      const latteId = '22222222-2222-4222-8222-222222222222';
+      const wingsId = '33333333-3333-4333-8333-333333333333';
+      const pastaId = '44444444-4444-4444-8444-444444444444';
+      const missingId = '55555555-5555-4555-8555-555555555555';
+
+      const menuRows = [
+        {
+          id: mojitoId,
+          name: 'Lemon Mojito',
+          category: 'Soda Based',
+          price: 15000,
+          variants: [],
+          is_available: true,
+          image_urls: [],
+        },
+        {
+          id: latteId,
+          name: 'Vanilla Latte',
+          category: 'Coffee',
+          price: 20000,
+          variants: [
+            { label: 'R', price: 20000 },
+            { label: 'L', price: 24000 },
+          ],
+          is_available: true,
+          image_urls: ['https://res.cloudinary.com/demo/vanilla-latte.webp'],
+        },
+        {
+          id: wingsId,
+          name: 'Spicy BBQ Wings',
+          category: 'Makanan',
+          price: 28000,
+          variants: [],
+          is_available: true,
+          image_urls: [],
+        },
+        {
+          id: pastaId,
+          name: 'Chilli Aglio Olio',
+          category: 'Makanan',
+          price: 32000,
+          variants: [],
+          is_available: true,
+          image_urls: [],
+        },
+      ];
+
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promos: [],
+      });
+      MenuRepository.findByIds.mockResolvedValueOnce(menuRows);
+      SiteSettingRepository.update.mockImplementationOnce(async (_id, payload) => ({
+        id: sampleId,
+        ...payload,
+        cat_area_htm_promos: JSON.parse(payload.cat_area_htm_promos),
+      }));
+
+      const okRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm: 30000,
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Plong',
+              htm_quantity: 1,
+              price: 58000,
+              choice_groups: [
+                {
+                  label: 'Minuman Pilihan',
+                  pick_count: 1,
+                  options: [
+                    { menu_id: mojitoId },
+                    { menu_id: latteId, variant_label: 'r' },
+                  ],
+                },
+                {
+                  label: 'Makanan Pilihan',
+                  pick_count: 1,
+                  options: [{ menu_id: wingsId }, { menu_id: pastaId }],
+                },
+              ],
+            },
+          ],
+        });
+
+      expect(okRes.status).toBe(200);
+      expect(MenuRepository.findByIds).toHaveBeenLastCalledWith([
+        mojitoId,
+        latteId,
+        wingsId,
+        pastaId,
+      ]);
+      expect(okRes.body.data.cat_area_htm_promos).toEqual([
+        {
+          title: 'Paket Plong',
+          htm_quantity: 1,
+          price: 58000,
+          htm_total: 30000,
+          items_total: 0,
+          normal_price: 73000,
+          normal_price_min: 73000,
+          normal_price_max: 82000,
+          savings: 15000,
+          savings_min: 15000,
+          savings_max: 24000,
+          note: null,
+          items: [],
+          choice_groups: [
+            {
+              label: 'Minuman Pilihan',
+              pick_count: 1,
+              min_subtotal: 15000,
+              max_subtotal: 20000,
+              options: [
+                {
+                  menu_id: mojitoId,
+                  variant_label: null,
+                  name: 'Lemon Mojito',
+                  category: 'Soda Based',
+                  unit_price: 15000,
+                  is_available: true,
+                  image_url: null,
+                },
+                {
+                  menu_id: latteId,
+                  variant_label: 'R',
+                  name: 'Vanilla Latte',
+                  category: 'Coffee',
+                  unit_price: 20000,
+                  is_available: true,
+                  image_url: 'https://res.cloudinary.com/demo/vanilla-latte.webp',
+                },
+              ],
+            },
+            {
+              label: 'Makanan Pilihan',
+              pick_count: 1,
+              min_subtotal: 28000,
+              max_subtotal: 32000,
+              options: [
+                {
+                  menu_id: wingsId,
+                  variant_label: null,
+                  name: 'Spicy BBQ Wings',
+                  category: 'Makanan',
+                  unit_price: 28000,
+                  is_available: true,
+                  image_url: null,
+                },
+                {
+                  menu_id: pastaId,
+                  variant_label: null,
+                  name: 'Chilli Aglio Olio',
+                  category: 'Makanan',
+                  unit_price: 32000,
+                  is_available: true,
+                  image_url: null,
+                },
+              ],
+            },
+          ],
+        },
+      ]);
+
+      // Invalid: empty options -> 422
+      mockAdminAuth();
+      const emptyOptionsRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Kosong',
+              price: 50000,
+              choice_groups: [{ label: 'Minuman Pilihan', pick_count: 1, options: [] }],
+            },
+          ],
+        });
+      expect(emptyOptionsRes.status).toBe(422);
+
+      // Invalid: duplicate option in same choice group -> 422
+      mockAdminAuth();
+      const dupOptionRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Duplikat',
+              price: 50000,
+              choice_groups: [
+                {
+                  label: 'Minuman Pilihan',
+                  pick_count: 1,
+                  options: [
+                    { menu_id: latteId, variant_label: 'R' },
+                    { menu_id: latteId, variant_label: 'r' },
+                  ],
+                },
+              ],
+            },
+          ],
+        });
+      expect(dupOptionRes.status).toBe(422);
+
+      // Invalid: missing menu_id in choice group -> 422
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promos: [],
+      });
+      MenuRepository.findByIds.mockResolvedValueOnce([menuRows[0]]);
+      const missingMenuRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Missing Menu',
+              price: 50000,
+              choice_groups: [
+                {
+                  label: 'Minuman Pilihan',
+                  pick_count: 1,
+                  options: [{ menu_id: mojitoId }, { menu_id: missingId }],
+                },
+              ],
+            },
+          ],
+        });
+      expect(missingMenuRes.status).toBe(422);
+
+      // Invalid: non-existent variant_label in choice group -> 422
+      mockAdminAuth();
+      SiteSettingRepository.getFirst.mockResolvedValueOnce({
+        id: sampleId,
+        cat_area_htm: 30000,
+        cat_area_htm_promos: [],
+      });
+      MenuRepository.findByIds.mockResolvedValueOnce([menuRows[1]]);
+      const missingVarRes = await request(app)
+        .put('/api/v1/site-settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          cat_area_htm_promos: [
+            {
+              title: 'Paket Missing Variant',
+              price: 50000,
+              choice_groups: [
+                {
+                  label: 'Minuman Pilihan',
+                  pick_count: 1,
+                  options: [{ menu_id: latteId, variant_label: 'XL' }],
+                },
+              ],
+            },
+          ],
+        });
+      expect(missingVarRes.status).toBe(422);
     });
   });
 

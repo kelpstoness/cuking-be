@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { RagRepository } from '../repositories/rag.repository.js';
 import { MenuRepository } from '../repositories/menu.repository.js';
-import { enrichCatAreaHtmPromos } from './siteSetting.service.js';
+import { enrichCatAreaHtmPromos, SiteSettingService } from './siteSetting.service.js';
 import { env } from '../config/env.js';
 import { redis } from '../config/redis.js';
 import { AppError } from '../utils/appError.js';
@@ -149,13 +149,9 @@ export class RagService {
 
     const missingPromoMenuIds = new Set();
     for (const s of raw.siteSettings || []) {
-      if (!Array.isArray(s.cat_area_htm_promos)) continue;
-      for (const p of s.cat_area_htm_promos) {
-        if (!Array.isArray(p?.items)) continue;
-        for (const item of p.items) {
-          if (item?.menu_id && !menuMap.has(item.menu_id)) {
-            missingPromoMenuIds.add(item.menu_id);
-          }
+      for (const menuId of SiteSettingService.collectPromoMenuIds(s.cat_area_htm_promos)) {
+        if (!menuMap.has(menuId)) {
+          missingPromoMenuIds.add(menuId);
         }
       }
     }
@@ -192,8 +188,14 @@ export class RagService {
           ? `Paket Promo HTM Cat Area: ${enrichedPromos
               .map((p) => {
                 const details = [];
-                if (p.normal_price !== null && p.savings > 0) {
-                  details.push(`harga normal ${formatRupiah(p.normal_price)}`);
+                if (p.normal_price_max !== null && p.savings_max > 0) {
+                  if (p.normal_price_min === p.normal_price_max) {
+                    details.push(`harga normal ${formatRupiah(p.normal_price_min)}`);
+                  } else {
+                    details.push(
+                      `harga normal ${formatRupiah(p.normal_price_min)} - ${formatRupiah(p.normal_price_max)}`
+                    );
+                  }
                 }
                 const bundleParts = [`${p.htm_quantity} HTM`];
                 const itemLabels = p.items
@@ -205,6 +207,18 @@ export class RagService {
                   );
                 if (itemLabels.length > 0) {
                   bundleParts.push(itemLabels.join(', '));
+                }
+                for (const group of p.choice_groups || []) {
+                  const optionLabels = (group.options || [])
+                    .filter((opt) => opt.name)
+                    .map((opt) =>
+                      opt.variant_label ? `${opt.name} (${opt.variant_label})` : opt.name
+                    );
+                  if (optionLabels.length > 0) {
+                    bundleParts.push(
+                      `Pilih ${group.pick_count} ${group.label} (${optionLabels.join(', ')})`
+                    );
+                  }
                 }
                 const bundleText = bundleParts.join(' + ');
                 const priceLabel = p.price !== null ? formatRupiah(p.price) : 'Harga belum diatur';

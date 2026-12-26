@@ -78,7 +78,7 @@ flowchart LR
 | **Media & Spreadsheet** | Cloudinary, Multer, SheetJS (`xlsx`) | Upload single/multi-gambar (WebP), parse/export `.xlsx`/`.xls`/`.csv` |
 | **Email & Queue** | Nodemailer, BullMQ | Email OTP (`otp-email.html`), email reservasi HTML + plain-text (`reservation-email.html`), & antrean async email/WA via BullMQ Redis |
 | **Keamanan & Tracing** | Helmet, CORS, `express-rate-limit` (In-Memory), `sanitize-html`, Winston, Morgan | Proteksi header HTTP, multi-origin CORS (`exposedHeaders: ['X-Request-Id']`), sanitasi HTML artikel, `X-Request-Id` tracing, & audit log (`logs/security.log`) |
-| **Testing** | Vitest + Supertest | **29 test suites / 256 unit & integration tests** |
+| **Testing** | Vitest + Supertest | **29 test suites / 257 unit & integration tests** |
 | **Containerization** | Docker & Docker Compose | Orchestration container App, PostgreSQL 16, dan Redis 7 |
 
 ---
@@ -102,7 +102,7 @@ flowchart LR
    - Katalog kucing sinkron 23 kolom Data Dictionary tim Data Science (tanpa `maks_ditinggal`, `weight_kg` opsional/nullable, dan menyertakan `shelter_name` di level atas respons) dengan filter usia, gender, energi, shelter, status kafe, sorting (`sort_by` = `cat_code` | `name` | `created_at`, `sort_order` = `asc` | `desc`), serta protected AI feed `/cats/ai-feed`.
    - Mitra shelter (`/api/v1/shelters`) mendukung informasi lokasi (`address`, `google_maps_url`) dan daftar rekening bank/e-wallet donasi (`donation_accounts`: `[{ bank_name, account_number, account_name }]`).
    - Menu kafe (`/api/v1/menus`) mendukung penanda `is_best_seller`, filter `?is_best_seller=true|false`, endpoint cepat `PATCH /api/v1/menus/:id/best-seller`, serta opsi varian harga `variants` (`[{ label, price }]`, mis. ukuran `R`/`L`; jika `price` dikosongkan otomatis memakai harga varian terendah). Setiap perubahan atau penghapusan menu otomatis menginvalidasi cache `site_settings` agar harga/status menu pada paket promo HTM tetap sinkron.
-   - Pengaturan situs (`/api/v1/site-settings`) menyimpan informasi dinamis reservasi Cat Area: `cat_area_htm`, `cat_area_htm_promos` (paket promo HTM terhubung ke beberapa menu beserta `quantity` dan `htm_quantity`, dengan kalkulasi otomatis `htm_total`, `items_total`, `normal_price`, `price`, dan `savings`), `cat_area_htm_note`, `cat_area_max_guests` (divalidasi pada reservasi `Catroom Area` dengan error `422 CAT_AREA_MAX_GUESTS_EXCEEDED`), serta `cat_area_rules` (`[{ title, description }]`, maks 30 poin peraturan Catroom).
+   - Pengaturan situs (`/api/v1/site-settings`) menyimpan informasi dinamis reservasi Cat Area: `cat_area_htm`, `cat_area_htm_promos` (paket promo HTM mendukung item tetap `items` dan grup pilihan `choice_groups` "pilih N dari daftar" lengkap dengan `variant_label`, kalkulasi otomatis `htm_total`, `items_total`, `normal_price`/`normal_price_min`/`normal_price_max`, `price`, dan `savings`/`savings_min`/`savings_max`), `cat_area_htm_note`, `cat_area_max_guests` (divalidasi pada reservasi `Catroom Area` dengan error `422 CAT_AREA_MAX_GUESTS_EXCEEDED`), serta `cat_area_rules` (`[{ title, description }]`, maks 30 poin peraturan Catroom).
    - Kontrol sesi WhatsApp admin (`/api/v1/whatsapp`) memungkinkan Admin mengecek status koneksi & QR code Base64 dari `cuking-wa`, mereset sesi QR, serta mengirim pesan tes langsung dari dashboard.
    - Artikel mendukung upload gambar konten inline (`POST /articles/content-images` mengembalikan `url`, `public_id`, `width`, `height`), sanitasi HTML otomatis (`sanitize-html`, mengizinkan atribut `class` saja dan `<img>` khusus `https://res.cloudinary.com/`), kolom SEO (`focus_keyword`, `tags`, `is_noindex`), penguncian `slug` setelah `Published`, serta penghapusan gambar inline Cloudinary saat artikel dihapus. Artikel `Draft` otomatis disembunyikan dari publik/user biasa (`GET /articles` hanya menampilkan `Published`; `GET /articles/:idOrSlug` mengembalikan `404` untuk non-admin).
    - Reservasi meja mendukung **Guest (`user_id: null`)** maupun **User Login** dengan kode 8-hex (`RSV-YYYY-XXXXXXXX`), pembatalan mandiri (`PATCH /reservations/:id/cancel`), validasi jam `HH:mm`, batas tamu dinamis `cat_area_max_guests` khusus `Catroom Area`, tautan konfirmasi WhatsApp kontekstual, **cek status publik tersaring tanpa PII (`GET /reservations/code/:code`, dibatasi 20 req/15m)**, dan **email notifikasi *visit pass*** otomatis saat `created`, `confirmed` (beserta alamat, Google Maps, & Google Calendar), dan `cancelled` (terpisah antara pembatalan Admin vs mandiri).
@@ -644,6 +644,24 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
       "note": "Untuk 2 orang, durasi 1 jam",
       "items": [
         { "menu_id": "11111111-1111-4111-8111-111111111111", "variant_label": "L", "quantity": 2 }
+      ],
+      "choice_groups": []
+    },
+    {
+      "title": "Paket Plong",
+      "htm_quantity": 1,
+      "price": 58000,
+      "note": null,
+      "items": [],
+      "choice_groups": [
+        {
+          "label": "Minuman Pilihan",
+          "pick_count": 1,
+          "options": [
+            { "menu_id": "22222222-2222-4222-8222-222222222222", "variant_label": null },
+            { "menu_id": "33333333-3333-4333-8333-333333333333", "variant_label": "R" }
+          ]
+        }
       ]
     }
   ],
@@ -658,7 +676,7 @@ Artikel berstatus `Draft` hanya dapat dilihat oleh Admin (`optionalAuthenticate`
 }
 ```
 
-BE memvalidasi keberadaan setiap `menu_id` serta `variant_label` opsional terhadap `menu.variants` (unik per kombinasi `(menu_id, variant_label)`), memakai harga varian terpilih sebagai `unit_price` (fallback ke `menu.price` bila `variant_label` kosong/`null`), serta otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan dan `cat_area_htm` tersedia), dan `savings` pada respons `GET`/`PUT /api/v1/site-settings`.
+BE memvalidasi keberadaan setiap `menu_id` serta `variant_label` opsional terhadap `menu.variants` baik pada `items` maupun `choice_groups[].options` (unik per kombinasi `(menu_id, variant_label)` dalam satu list/grup), memakai harga varian terpilih sebagai `unit_price` (fallback ke `menu.price` bila `variant_label` kosong/`null`), serta otomatis menghitung `htm_total`, `items_total`, `min_subtotal`/`max_subtotal` per grup pilihan, `normal_price` (`normal_price_min`/`normal_price_max`), `price` (fallback ke `normal_price` jika dikosongkan dan `cat_area_htm` tersedia), dan `savings` (`savings_min`/`savings_max`) pada respons `GET`/`PUT /api/v1/site-settings`.
 </details>
 
 ---
@@ -757,7 +775,7 @@ Seluruh endpoint di bawah ini memproksikan permintaan ke layanan terpisah `cukin
 npm test
 ```
 
-Seluruh **29 suite test (256 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
+Seluruh **29 suite test (257 tests)** berjalan terisolasi tanpa ketergantungan jaringan ke PostgreSQL, Redis, Cloudinary, atau Hugging Face Spaces.
 
 ### Import & Setup Koleksi Postman
 

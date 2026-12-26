@@ -4,7 +4,7 @@ description: |-
 
   Memperbarui profil kafe, nomor WA Admin (`whatsapp_number`), nomor WA khusus Tim Adopsi (`adoption_whatsapp_number`, opsional; fallback ke `whatsapp_number` bila kosong), pengaturan reservasi Cat Area (`cat_area_htm`, `cat_area_htm_promos`, `cat_area_htm_note`, `cat_area_max_guests`, `cat_area_rules`), Google Maps URL, email kontak, dan Knowledge Base Chatbot.
 
-  - `cat_area_htm_promos`: JSON array (atau string JSON di `form-data`), maks 20 paket, format `[{ title, htm_quantity, price, note, items: [{ menu_id, variant_label, quantity }] }]`. `variant_label` opsional/nullable (mis. `"R"` atau `"L"`, divalidasi terhadap `menu.variants`). BE otomatis menghitung `htm_total`, `items_total`, `normal_price`, `price` (fallback ke `normal_price` jika dikosongkan), dan `savings`.
+  - `cat_area_htm_promos`: JSON array (atau string JSON di `form-data`), maks 20 paket, format `[{ title, htm_quantity, price, note, items: [{ menu_id, variant_label, quantity }], choice_groups: [{ label, pick_count, options: [{ menu_id, variant_label }] }] }]`. `variant_label` opsional/nullable (mis. `"R"` atau `"L"`, divalidasi terhadap `menu.variants`). `choice_groups` opsional untuk paket "pilih N dari daftar" (maks 10 grup, maks 30 opsi/grup). BE otomatis menghitung `htm_total`, `items_total`, `normal_price` (`normal_price_min`/`normal_price_max`), `price` (fallback ke `normal_price` jika dikosongkan), dan `savings` (`savings_min`/`savings_max`).
   - `cat_area_rules`: JSON array (atau string JSON di `form-data`), maks 30 poin, format `[{ title, description }]` (`description` opsional/nullable).
   - **Akses**: **Admin Only**
 url: "{{LOCAL_BILIK}}api/v1/site-settings"
@@ -65,8 +65,8 @@ body:
       disabled: true
     - type: text
       key: cat_area_htm_promos
-      value: '[{"title":"Paket Berdua Hemat","htm_quantity":2,"price":120000,"note":"Untuk 2 orang, durasi 1 jam","items":[{"menu_id":"{{ID_MENU}}","variant_label":"L","quantity":2}]}]'
-      description: "Opsional: JSON array paket promo HTM (maks 20 paket). Tiap item menu butuh menu_id UUID valid, variant_label opsional (mis. R/L), & quantity (1-50). Kosongkan/null untuk menghapus semua paket."
+      value: '[{"title":"Paket Berdua Hemat","htm_quantity":2,"price":120000,"note":"Untuk 2 orang, durasi 1 jam","items":[{"menu_id":"{{ID_MENU}}","variant_label":"L","quantity":2}],"choice_groups":[]},{"title":"Paket Kenalan","htm_quantity":1,"price":37000,"note":"Pilih 1 minuman","items":[],"choice_groups":[{"label":"Minuman Pilihan","pick_count":1,"options":[{"menu_id":"{{ID_MENU}}","variant_label":"R"}]}]}]'
+      description: "Opsional: JSON array paket promo HTM (maks 20 paket). Mendukung item tetap (`items`) dan grup pilihan (`choice_groups`). Tiap ref menu butuh menu_id UUID valid & variant_label opsional (mis. R/L). Kosongkan/null untuk menghapus semua paket."
       disabled: true
     - type: text
       key: cat_area_htm_note
