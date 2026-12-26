@@ -37,7 +37,11 @@ response:
               "htm_total": 60000,
               "items_total": 64000,
               "normal_price": 124000,
+              "normal_price_min": 124000,
+              "normal_price_max": 124000,
               "savings": 24000,
+              "savings_min": 24000,
+              "savings_max": 24000,
               "note": "Untuk 2 orang, durasi 1 jam",
               "items": [
                 {
@@ -50,6 +54,50 @@ response:
                   "subtotal": 64000,
                   "is_available": true,
                   "image_url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m1.webp"
+                }
+              ],
+              "choice_groups": []
+            },
+            {
+              "title": "Paket Kenalan",
+              "htm_quantity": 1,
+              "price": 37000,
+              "htm_total": 30000,
+              "items_total": 0,
+              "normal_price": 45000,
+              "normal_price_min": 45000,
+              "normal_price_max": 50000,
+              "savings": 8000,
+              "savings_min": 8000,
+              "savings_max": 13000,
+              "note": null,
+              "items": [],
+              "choice_groups": [
+                {
+                  "label": "Minuman Pilihan",
+                  "pick_count": 1,
+                  "min_subtotal": 15000,
+                  "max_subtotal": 20000,
+                  "options": [
+                    {
+                      "menu_id": "222deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                      "variant_label": null,
+                      "name": "Lemon Mojito",
+                      "category": "Soda Based",
+                      "unit_price": 15000,
+                      "is_available": true,
+                      "image_url": null
+                    },
+                    {
+                      "menu_id": "333deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                      "variant_label": "R",
+                      "name": "Vanilla Cafe Latte",
+                      "category": "Coffee",
+                      "unit_price": 20000,
+                      "is_available": true,
+                      "image_url": "https://res.cloudinary.com/demo/image/upload/v1/cat-cafe/menus/m2.webp"
+                    }
+                  ]
                 }
               ]
             }

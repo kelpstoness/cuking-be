@@ -52,6 +52,32 @@ const findMenuVariant = (menu, variantLabel) => {
   );
 };
 
+const hydratePromoMenuRef = (ref, menuMap) => {
+  const menu = menuMap.get(ref.menu_id);
+  const requestedVariant = ref.variant_label ? String(ref.variant_label).trim() : null;
+  const matchedVariant = requestedVariant ? findMenuVariant(menu, requestedVariant) : null;
+  const unitPrice = !menu
+    ? null
+    : requestedVariant
+      ? matchedVariant
+        ? Number(matchedVariant.price)
+        : null
+      : Number(menu.price);
+  const isAvailable = menu
+    ? Boolean(menu.is_available) && (!requestedVariant || Boolean(matchedVariant))
+    : false;
+  return {
+    menu_id: ref.menu_id,
+    variant_label: matchedVariant ? matchedVariant.label : requestedVariant,
+    name: menu ? menu.name : null,
+    category: menu ? menu.category : null,
+    unit_price: unitPrice,
+    is_available: isAvailable,
+    image_url:
+      menu && Array.isArray(menu.image_urls) && menu.image_urls[0] ? menu.image_urls[0] : null,
+  };
+};
+
 export function enrichCatAreaHtmPromos(promos, catAreaHtm, menuMap = new Map()) {
   if (!Array.isArray(promos)) return [];
   const hasNormalHtm = catAreaHtm !== null && catAreaHtm !== undefined;
@@ -60,43 +86,58 @@ export function enrichCatAreaHtmPromos(promos, catAreaHtm, menuMap = new Map()) 
     const htmQuantity = Number.isInteger(p.htm_quantity) && p.htm_quantity >= 1 ? p.htm_quantity : 1;
     const rawItems = Array.isArray(p.items) ? p.items : [];
     const enrichedItems = rawItems.map((item) => {
-      const menu = menuMap.get(item.menu_id);
+      const hydrated = hydratePromoMenuRef(item, menuMap);
       const quantity = Number(item.quantity) || 1;
-      const requestedVariant = item.variant_label ? String(item.variant_label).trim() : null;
-      const matchedVariant = requestedVariant ? findMenuVariant(menu, requestedVariant) : null;
-      const unitPrice = !menu
-        ? null
-        : requestedVariant
-          ? matchedVariant
-            ? Number(matchedVariant.price)
-            : null
-          : Number(menu.price);
-      const subtotal = unitPrice !== null ? unitPrice * quantity : null;
-      const isAvailable = menu
-        ? Boolean(menu.is_available) && (!requestedVariant || Boolean(matchedVariant))
-        : false;
+      const subtotal = hydrated.unit_price !== null ? hydrated.unit_price * quantity : null;
       return {
-        menu_id: item.menu_id,
-        variant_label: matchedVariant ? matchedVariant.label : requestedVariant,
+        menu_id: hydrated.menu_id,
+        variant_label: hydrated.variant_label,
         quantity,
-        name: menu ? menu.name : null,
-        category: menu ? menu.category : null,
-        unit_price: unitPrice,
+        name: hydrated.name,
+        category: hydrated.category,
+        unit_price: hydrated.unit_price,
         subtotal,
-        is_available: isAvailable,
-        image_url:
-          menu && Array.isArray(menu.image_urls) && menu.image_urls[0] ? menu.image_urls[0] : null,
+        is_available: hydrated.is_available,
+        image_url: hydrated.image_url,
+      };
+    });
+
+    const rawChoiceGroups = Array.isArray(p.choice_groups) ? p.choice_groups : [];
+    const enrichedChoiceGroups = rawChoiceGroups.map((group) => {
+      const pickCount = Number.isInteger(group.pick_count) && group.pick_count >= 1 ? group.pick_count : 1;
+      const options = (Array.isArray(group.options) ? group.options : []).map((opt) =>
+        hydratePromoMenuRef(opt, menuMap)
+      );
+      const priced = options
+        .map((opt) => opt.unit_price)
+        .filter((val) => val !== null && val !== undefined);
+      const minSubtotal = priced.length > 0 ? Math.min(...priced) * pickCount : 0;
+      const maxSubtotal = priced.length > 0 ? Math.max(...priced) * pickCount : 0;
+      return {
+        label: group.label,
+        pick_count: pickCount,
+        min_subtotal: minSubtotal,
+        max_subtotal: maxSubtotal,
+        options,
       };
     });
 
     const itemsTotal = enrichedItems.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+    const choicesMinTotal = enrichedChoiceGroups.reduce((sum, g) => sum + g.min_subtotal, 0);
+    const choicesMaxTotal = enrichedChoiceGroups.reduce((sum, g) => sum + g.max_subtotal, 0);
     const htmTotal = hasNormalHtm ? Number(catAreaHtm) * htmQuantity : null;
-    const normalPrice = hasNormalHtm ? htmTotal + itemsTotal : null;
+    const normalPriceMin = hasNormalHtm ? htmTotal + itemsTotal + choicesMinTotal : null;
+    const normalPriceMax = hasNormalHtm ? htmTotal + itemsTotal + choicesMaxTotal : null;
+    const normalPrice = normalPriceMin;
     const explicitPrice = p.price !== null && p.price !== undefined ? Number(p.price) : null;
     const effectivePrice = explicitPrice !== null ? explicitPrice : normalPrice;
-    const savings =
-      normalPrice !== null && effectivePrice !== null && normalPrice > effectivePrice
-        ? normalPrice - effectivePrice
+    const savingsMin =
+      normalPriceMin !== null && effectivePrice !== null && normalPriceMin > effectivePrice
+        ? normalPriceMin - effectivePrice
+        : 0;
+    const savingsMax =
+      normalPriceMax !== null && effectivePrice !== null && normalPriceMax > effectivePrice
+        ? normalPriceMax - effectivePrice
         : 0;
 
     return {
@@ -106,9 +147,14 @@ export function enrichCatAreaHtmPromos(promos, catAreaHtm, menuMap = new Map()) 
       htm_total: htmTotal,
       items_total: itemsTotal,
       normal_price: normalPrice,
-      savings,
+      normal_price_min: normalPriceMin,
+      normal_price_max: normalPriceMax,
+      savings: savingsMin,
+      savings_min: savingsMin,
+      savings_max: savingsMax,
       note: p.note ?? null,
       items: enrichedItems,
+      choice_groups: enrichedChoiceGroups,
     };
   });
 }
@@ -118,9 +164,18 @@ export class SiteSettingService {
     if (!Array.isArray(promos)) return [];
     const ids = new Set();
     for (const promo of promos) {
-      if (!Array.isArray(promo?.items)) continue;
-      for (const item of promo.items) {
-        if (item?.menu_id) ids.add(item.menu_id);
+      if (Array.isArray(promo?.items)) {
+        for (const item of promo.items) {
+          if (item?.menu_id) ids.add(item.menu_id);
+        }
+      }
+      if (Array.isArray(promo?.choice_groups)) {
+        for (const group of promo.choice_groups) {
+          if (!Array.isArray(group?.options)) continue;
+          for (const opt of group.options) {
+            if (opt?.menu_id) ids.add(opt.menu_id);
+          }
+        }
       }
     }
     return [...ids];
@@ -236,18 +291,27 @@ export class SiteSettingService {
         }
 
         const menuById = new Map(preloadedMenus.map((m) => [m.id, m]));
+        const validateVariantRef = (ref) => {
+          if (!ref.variant_label) return;
+          const menu = menuById.get(ref.menu_id);
+          const matchedVariant = findMenuVariant(menu, ref.variant_label);
+          if (!matchedVariant) {
+            throw new AppError(
+              `Variant "${ref.variant_label}" not found for menu "${menu.name}"`,
+              HttpStatus.UNPROCESSABLE_ENTITY
+            );
+          }
+          ref.variant_label = matchedVariant.label;
+        };
+
         for (const promo of updateData.cat_area_htm_promos) {
           for (const item of promo.items || []) {
-            if (!item.variant_label) continue;
-            const menu = menuById.get(item.menu_id);
-            const matchedVariant = findMenuVariant(menu, item.variant_label);
-            if (!matchedVariant) {
-              throw new AppError(
-                `Variant "${item.variant_label}" not found for menu "${menu.name}"`,
-                HttpStatus.UNPROCESSABLE_ENTITY
-              );
+            validateVariantRef(item);
+          }
+          for (const group of promo.choice_groups || []) {
+            for (const opt of group.options || []) {
+              validateVariantRef(opt);
             }
-            item.variant_label = matchedVariant.label;
           }
         }
       }

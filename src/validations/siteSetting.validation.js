@@ -37,21 +37,23 @@ const nullableIntField = (min, max, label) =>
       .optional()
   );
 
+const nullableVariantLabelField = z.preprocess(
+  (val) => {
+    if (val === undefined || val === null) return null;
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      return trimmed ? trimmed : null;
+    }
+    return val;
+  },
+  z.string().max(30, 'Variant label must be at most 30 characters').nullable()
+);
+
 const catAreaHtmPromoMenuItemSchema = z.object({
   menu_id: z
     .string({ required_error: 'Menu ID is required' })
     .uuid('Menu ID must be a valid UUID'),
-  variant_label: z.preprocess(
-    (val) => {
-      if (val === undefined || val === null) return null;
-      if (typeof val === 'string') {
-        const trimmed = val.trim();
-        return trimmed ? trimmed : null;
-      }
-      return val;
-    },
-    z.string().max(30, 'Variant label must be at most 30 characters').nullable()
-  ),
+  variant_label: nullableVariantLabelField,
   quantity: z.preprocess(
     (val) => {
       if (typeof val === 'string') {
@@ -68,6 +70,56 @@ const catAreaHtmPromoMenuItemSchema = z.object({
       .max(50, 'Menu item quantity must be at most 50')
   ),
 });
+
+const catAreaHtmPromoChoiceOptionSchema = z.object({
+  menu_id: z
+    .string({ required_error: 'Menu ID is required' })
+    .uuid('Menu ID must be a valid UUID'),
+  variant_label: nullableVariantLabelField,
+});
+
+const catAreaHtmPromoChoiceGroupSchema = z
+  .object({
+    label: z
+      .string({ required_error: 'Choice group label is required' })
+      .trim()
+      .min(2, 'Choice group label must be at least 2 characters')
+      .max(80, 'Choice group label must be at most 80 characters'),
+    pick_count: z.preprocess(
+      (val) => {
+        if (val === undefined || val === null || val === '') return 1;
+        if (typeof val === 'string') {
+          const trimmed = val.trim();
+          return trimmed ? Number(trimmed) : 1;
+        }
+        return val;
+      },
+      z
+        .number({ invalid_type_error: 'pick_count must be an integer' })
+        .int('pick_count must be an integer')
+        .min(1, 'pick_count must be at least 1')
+        .max(20, 'pick_count must be at most 20')
+    ),
+    options: z
+      .array(catAreaHtmPromoChoiceOptionSchema)
+      .min(1, 'Each choice group must have at least 1 menu option')
+      .max(30, 'Maximum 30 menu options per choice group'),
+  })
+  .superRefine((group, ctx) => {
+    const seen = new Set();
+    for (const opt of group.options) {
+      const compositeKey = `${opt.menu_id}:${(opt.variant_label || '').toLowerCase()}`;
+      if (seen.has(compositeKey)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['options'],
+          message: 'Duplicate menu_id and variant_label in the same choice group',
+        });
+        return;
+      }
+      seen.add(compositeKey);
+    }
+  });
 
 const catAreaHtmPromoItemSchema = z
   .object({
@@ -121,6 +173,10 @@ const catAreaHtmPromoItemSchema = z
     items: z.preprocess(
       (val) => (val === undefined || val === null ? [] : val),
       z.array(catAreaHtmPromoMenuItemSchema).max(20, 'Maximum 20 menu items per promo package')
+    ),
+    choice_groups: z.preprocess(
+      (val) => (val === undefined || val === null ? [] : val),
+      z.array(catAreaHtmPromoChoiceGroupSchema).max(10, 'Maximum 10 choice groups per promo package')
     ),
   })
   .superRefine((promo, ctx) => {
